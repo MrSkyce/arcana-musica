@@ -1,0 +1,46 @@
+name: Repeat tests
+
+# Finds the tests that fail at random: 10 times each, on 5 machines. On demand only, as it is long.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/repeat-tests.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repeat:
+    name: machine ${{ matrix.machine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # Every failure is worth knowing.
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.6
+          enable-cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: uv sync --frozen --all-packages
+      - run: npm ci
+      # A failure does not hide the ones of the next steps.
+      - run: uv run --frozen pytest && uv run --frozen pytest
+      - if: ${{ !cancelled() }}
+        run: npm test --workspace frontend && npm test --workspace frontend
+      - if: ${{ !cancelled() }}
+        run: npm run e2e -- --repeat-each 2
