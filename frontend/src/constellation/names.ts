@@ -14,8 +14,8 @@ export const NAME_SIZE = 11;
 const LONGEST_NAME = 20;
 const LETTER_WIDTH = 6;
 const HEIGHT = 16;
-/** Below this zoom, bands without weight would only hide the others. */
-const CLOSE_ENOUGH = 0.8;
+/** Below this zoom, the names of the bands without weight would only hide the others. */
+export const CLOSE_ENOUGH = 0.6;
 
 export const shorten = (name: string) =>
   name.length > LONGEST_NAME ? `${name.slice(0, LONGEST_NAME - 1).trimEnd()}…` : name;
@@ -23,9 +23,10 @@ export const shorten = (name: string) =>
 /** The bands that can be named at this zoom without any overlap. Names keep their size. */
 export function chooseNames(labels: Label[], zoom: number): Set<string> {
   const chosen = new Set<string>();
+  const namesAll = zoom >= CLOSE_ENOUGH || labels.every(({ weight }) => weight === 0);
   const lines = new Map<number, [number, number][]>();
   for (const { id, name, weight, at, size } of [...labels].sort((a, b) => b.weight - a.weight)) {
-    if (weight === 0 && zoom < CLOSE_ENOUGH) continue;
+    if (weight === 0 && !namesAll) continue;
     const half = (shorten(name).length * LETTER_WIDTH) / 2;
     const [from, to] = [at.x * zoom - half, at.x * zoom + half];
     // A name covers one line, or is astride two of them.

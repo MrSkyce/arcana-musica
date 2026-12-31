@@ -83,6 +83,7 @@ function View({
   const known = useMemo(() => countStyles(graph), [graph]);
   const shown = useMemo(() => filterStyles(graph, styles), [graph, styles]);
   const neighbours = useMemo(() => neighbourhoods(shown), [shown]);
+  const alone = [...neighbours.values()].filter((links) => links.length === 0).length;
   const selection = selected && !asList ? select(shown, neighbours, selected) : undefined;
 
   return (
@@ -148,6 +149,7 @@ function View({
       </div>
       <p role="status" className="muted small">
         {count(shown.nodes.length, 'groupe')}, {count(shown.links.length, 'lien')}.
+        {alone > 0 && ` ${count(alone, 'groupe est', 'groupes sont')} sans lien connu.`}
         {graph.pending > 0 &&
           ` Des liens peuvent manquer : ${count(graph.pending, 'groupe reste', 'groupes restent')} à lire.`}
       </p>
@@ -156,8 +158,7 @@ function View({
       ) : (
         <Suspense fallback={<div className="graph" />}>
           <Graph
-            graph={graph}
-            shown={shown}
+            graph={shown}
             selected={selected}
             onSelect={(id) => {
               onChange('choix', id ? [id] : []);

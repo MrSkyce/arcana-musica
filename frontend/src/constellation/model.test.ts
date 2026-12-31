@@ -101,6 +101,10 @@ test('names the most important bands first, and more of them when zoomed in', ()
 
   expect([...chooseNames(labels, 1)]).toEqual(['b', 'c']);
   expect(chooseNames(labels, 3).size).toBe(3);
-  expect(chooseNames([label('a', 0, 0)], 0.5).size).toBe(0);
-  expect(chooseNames([label('a', 0, 0)], 1).size).toBe(1);
+
+  // From afar, the bands without any link are not named, unless there is nothing else.
+  const alone = label('d', 0, 2000);
+  expect(chooseNames([...labels, alone], 0.5).has('d')).toBe(false);
+  expect(chooseNames([...labels, alone], 1).has('d')).toBe(true);
+  expect(chooseNames([alone], 0.5).has('d')).toBe(true);
 });

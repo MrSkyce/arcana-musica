@@ -54,6 +54,10 @@ Le système SHALL permettre de limiter le graphe à un ou plusieurs styles. Le s
 - **WHEN** l'utilisateur choisit un style alors que les projets parallèles sont affichés
 - **THEN** seuls restent les projets parallèles liés à un groupe affiché, quel que soit leur style
 
+#### Scenario: Filtre et groupes sans lien
+- **WHEN** des groupes du style choisi n'ont aucun lien entre eux
+- **THEN** ils sont visibles à côté des autres, et leur nombre est indiqué
+
 ### Requirement: Fluidité sur mobile
 Le graphe SHALL être affiché en moins de 3 secondes et rester manipulable au doigt (déplacement, zoom) pour 300 groupes et 1 000 liens, sur un téléphone de milieu de gamme.
 
