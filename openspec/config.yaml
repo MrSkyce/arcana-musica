@@ -1,0 +1,59 @@
+schema: spec-driven
+
+context: |
+  Language: French
+  All artifacts must be written in French.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  ## Projet
+  Arcana Musica : application web personnelle de suivi musical, mono-utilisateur
+  et auto-hébergée. Source de référence, à lire avant toute proposition : SPEC.md.
+  Les décisions prises depuis sont dans le design.md du changement concerné et
+  l'emportent sur SPEC.md.
+
+  ## Contraintes
+  - Dépôt PUBLIC : aucun secret, jeton, identifiant de compte AWS, nom de domaine
+    privé, adresse e-mail, nom d'utilisateur ListenBrainz ni donnée d'écoute
+    réelle dans le code, les artefacts OpenSpec, les jeux de test ou l'historique
+    Git. Configuration par variables d'environnement ou SSM, avec un fichier
+    d'exemple.
+  - Interface en français, pensée d'abord pour mobile, installable (PWA).
+  - Hébergement AWS, région eu-west-3. Accès AWS par SSO, sans clés en dur.
+  - Lire `cdk diff` et obtenir l'accord de l'utilisateur avant tout `cdk deploy`.
+  - Les données saisies par l'utilisateur (notes, tags, statuts, possession,
+    corrections) ne sont jamais écrasées par une synchronisation.
+  - MusicBrainz : 1 requête par seconde au plus, User-Agent identifiable.
+
+  ## Stack
+  - Front : React, TypeScript, Vite, Cytoscape.js. S3 privé et CloudFront.
+  - API : API Gateway HTTP, Cognito, Lambda Python. Données : DynamoDB.
+  - Infrastructure : CDK Python.
+
+  ## Vocabulaire
+  - Groupe : artiste au sens de MusicBrainz, artiste solo compris.
+  - Album : release group MusicBrainz. Morceau : recording MusicBrainz.
+
+  ## Hors V1
+  Statistiques détaillées, scan de code-barres, export de playlists, e-mails.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

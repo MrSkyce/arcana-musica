@@ -1,0 +1,87 @@
+# Tasks
+
+## 1. Socle du dépôt
+
+- [ ] 1.1 Créer `backend/`, `frontend/` et `infra/` avec leurs dépendances figées ; vérifier que l'installation et un test vide passent dans chacun
+- [ ] 1.2 Compléter `.gitignore` (`.env`, `cdk.context.json`, `config.json`, `cdk.out`) et ajouter `.env.example` commenté, dont `APP_DOMAIN` avec une valeur d'exemple ; vérifier avec `git check-ignore` que ces fichiers sont ignorés
+- [ ] 1.3 Ajouter Gitleaks en hook de pre-commit ; vérifier qu'un faux jeton est bloqué
+- [ ] 1.4 Ajouter le workflow GitHub Actions (lint, tests, Gitleaks, `cdk synth`, sans accès AWS) ; vérifier qu'il passe au vert
+- [ ] 1.5 Écrire dans le README l'installation locale et les commandes de test ; vérifier en les suivant depuis un clone neuf
+
+## 2. Infrastructure, connexion et cadre de l'application
+
+- [ ] 2.1 Écrire la pile `data` (table, index, restauration à 35 jours, protection contre la suppression) ; vérifier par assertions CDK
+- [ ] 2.2 Écrire Cognito (TOTP obligatoire, inscription désactivée, PKCE, renouvellement 30 jours) ; vérifier par assertions CDK
+- [ ] 2.3 Écrire l'API HTTP (JWT, limitation de débit) avec une route `/api/me` ; vérifier par test qu'aucune route n'est ouverte sans autorisation
+- [ ] 2.4 Écrire S3 privé, CloudFront, `/api/*`, les en-têtes de sécurité et la génération de `config.json` ; vérifier par assertions CDK que le bucket n'est pas public
+- [ ] 2.5 Écrire la pile `certificate` (`us-east-1`), le domaine lu dans `APP_DOMAIN`, la redirection depuis `cloudfront.net` et l'adresse de retour Cognito ; vérifier par assertions CDK avec un domaine d'exemple
+- [ ] 2.6 Écrire l'alerte de budget, montant et destinataire lus dans la configuration ; vérifier que `cdk synth` échoue clairement s'ils manquent
+- [ ] 2.7 Créer le cadre React en français (navigation mobile, connexion, déconnexion, erreurs) ; vérifier par tests de composants et à 360 px de large
+- [ ] 2.8 Ajouter le manifeste, les icônes et le service worker (interface seule) ; vérifier l'ouverture hors ligne avec le message d'absence de réseau
+- [ ] 2.9 Documenter dans `docs/deploiement.md` : SSO, enregistrements DNS, paramètres SSM, création du compte, réinitialisation du TOTP ; vérifier en suivant la procédure en 2.10
+- [ ] 2.10 Présenter `cdk diff`, puis déployer après accord de l'utilisateur ; vérifier l'accès en HTTPS par le domaine choisi, la connexion avec TOTP, le refus sans session (401) et l'installation sur téléphone
+
+## 3. Écoutes ListenBrainz
+
+- [ ] 3.1 Définir `ListenSource`, l'écoute normalisée et le jeu de tests commun ; vérifier avec une source factice
+- [ ] 3.2 Réaliser `ListenBrainzSource` (pagination, limites de débit, erreurs) ; vérifier avec des réponses enregistrées, dont un changement de page au milieu d'une même seconde
+- [ ] 3.3 Réaliser l'enregistrement des écoutes avec écriture conditionnelle ; vérifier que rejouer une page ne crée aucun doublon
+- [ ] 3.4 Réaliser la reprise de l'historique avec position enregistrée ; vérifier qu'une interruption simulée reprend sans perte
+- [ ] 3.5 Réaliser la synchronisation horaire avec recouvrement de 7 jours, planification flexible et déclenchement manuel ; vérifier qu'une écoute tardive est importée
+- [ ] 3.6 Exposer l'historique paginé et l'état de la synchronisation ; vérifier par tests d'API
+- [ ] 3.7 Créer l'écran d'historique (défilement, source, état, bouton de synchronisation) ; vérifier par tests de composants, dont le cas d'échec
+- [ ] 3.8 Présenter `cdk diff`, puis déployer après accord ; vérifier que le nombre d'écoutes importées égale celui annoncé par ListenBrainz
+
+## 4. Enrichissement et fiche groupe
+
+- [ ] 4.1 Réaliser le limiteur partagé d'une requête par seconde ; vérifier par un test à deux appelants simultanés
+- [ ] 4.2 Réaliser le client MusicBrainz (User-Agent configuré, 503, fusions d'identifiants) ; vérifier avec des réponses enregistrées
+- [ ] 4.3 Réaliser le rattachement des écoutes (MBID fournis, recherche de correspondance, plusieurs artistes, non reconnues) ; vérifier un test par scénario
+- [ ] 4.4 Réaliser les dépôts séparés pour les données externes et les saisies ; vérifier qu'une synchronisation ne peut pas écrire un élément `USER` ou `CORRECTION`
+- [ ] 4.5 Réaliser la file d'enrichissement (groupes, puis musiciens, 30 jours, file d'erreurs) ; vérifier qu'un message en échec ne bloque pas les suivants
+- [ ] 4.6 Réaliser le client Wikidata et Wikipédia (français, puis anglais, puis rien) ; vérifier les trois cas
+- [ ] 4.7 Exposer la fiche groupe, l'album avec ses morceaux chargés à la demande, et l'actualisation ; vérifier par tests d'API
+- [ ] 4.8 Créer l'écran de fiche groupe (identité, membres regroupés, discographie par type, pochettes, liens) ; vérifier les cas « en cours », information absente et artiste solo
+- [ ] 4.9 Créer la liste des écoutes non reconnues et leur correction ; vérifier que la correction s'applique aux écoutes passées et futures
+- [ ] 4.10 Présenter `cdk diff`, puis déployer après accord ; vérifier sur l'historique réel que l'enrichissement avance sans réponse 503 répétée
+
+## 5. Bibliothèque, notes et saisie manuelle
+
+- [ ] 5.1 Réaliser les statuts choisis et par défaut ; vérifier un test par scénario de `music-library`
+- [ ] 5.2 Réaliser les tags avec normalisation et suggestions ; vérifier la réutilisation malgré la casse et les espaces
+- [ ] 5.3 Réaliser les notes en demi-points et la moyenne du groupe ; vérifier les valeurs refusées et l'exemple 4, 5 et 3,5 donnant 4,2
+- [ ] 5.4 Réaliser le cœur, lié au statut « adoré » ; vérifier que la note reste inchangée et que le retrait rend le statut par défaut
+- [ ] 5.5 Créer l'écran de bibliothèque (recherche, filtres combinés) ; vérifier la recherche sans accents et l'absence de résultat
+- [ ] 5.6 Créer les commandes de note, statut, tag et cœur dans la fiche, l'album et l'historique ; vérifier par tests de composants, clavier compris
+- [ ] 5.7 Réaliser la recherche et l'ajout d'un groupe ou d'un album ; vérifier l'absence de doublon
+- [ ] 5.8 Réaliser la possession par support et la saisie libre ; vérifier l'ajout, le retrait et le rattachement ultérieur
+- [ ] 5.9 Réaliser les écoutes d'album saisies à la main (date, support, suppression) ; vérifier leur place dans l'historique
+- [ ] 5.10 Réaliser le report des saisies lors d'une fusion ou d'un rattachement ; vérifier le cas où les deux éléments portent une note
+- [ ] 5.11 Présenter `cdk diff`, puis déployer après accord ; vérifier sur téléphone la note, le cœur et l'ajout d'un vinyle
+
+## 6. Constellation
+
+- [ ] 6.1 Réaliser le calcul du graphe (musiciens communs, artistes solo, projets parallèles) ; vérifier sur un jeu inventé couvrant chaque scénario
+- [ ] 6.2 Exposer le graphe et ses filtres ; vérifier par tests d'API
+- [ ] 6.3 Créer la vue Cytoscape.js (sélection, détail d'un lien, styles, projets parallèles) ; vérifier par tests de composants
+- [ ] 6.4 Créer la vue en liste ; vérifier qu'elle contient les mêmes liens et se lit au lecteur d'écran
+- [ ] 6.5 Mesurer l'affichage avec 300 groupes et 1 000 liens inventés ; vérifier moins de 3 secondes sur téléphone de milieu de gamme
+- [ ] 6.6 Présenter `cdk diff`, puis déployer après accord ; vérifier sur la bibliothèque réelle
+
+## 7. Découverte
+
+- [ ] 7.1 Réaliser les groupes proches (choix des points de départ, classement, explication, rejet) ; vérifier un test par scénario de `discovery`
+- [ ] 7.2 Réaliser la lecture quotidienne des nouvelles sorties, filtrée et conservée 90 jours ; vérifier avec une réponse enregistrée réduite
+- [ ] 7.3 Compléter les sorties d'un groupe tout juste ajouté depuis sa discographie ; vérifier l'absence de doublon
+- [ ] 7.4 Créer l'écran de découverte (groupes proches, sorties, à venir, bibliothèque vide) ; vérifier par tests de composants
+- [ ] 7.5 Présenter `cdk diff`, puis déployer après accord ; vérifier les deux listes sur la bibliothèque réelle
+
+## 8. Contrôle d'ensemble
+
+- [ ] 8.1 Dérouler sur téléphone le parcours complet, de l'écoute à la constellation ; vérifier chaque écran à 360 px et noter les écarts
+- [ ] 8.2 Rechercher dans tout l'historique Git les secrets, identifiants privés et données réelles ; vérifier que Gitleaks et la relecture ne trouvent rien
+- [ ] 8.3 Relever le coût AWS après 7 jours d'usage ; vérifier qu'il reste sous le montant de l'alerte
+
+## Workflow follow-up
+
+- Archiver le changement une fois la V1 validée par l'utilisateur.
