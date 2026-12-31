@@ -11,5 +11,10 @@
   "devDependencies": {
     "@fission-ai/openspec": "2.5.0",
     "aws-cdk": "2.1153.0"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "15.0.20"
+    }
   }
 }

@@ -1,4 +1,7 @@
 {
   "app": "uv run --frozen python app.py",
-  "output": "cdk.out"
+  "output": "cdk.out",
+  "context": {
+    "@aws-cdk/core:defaultCrossStackReferences": "strong"
+  }
 }

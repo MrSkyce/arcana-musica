@@ -62,6 +62,13 @@ Une interface unique, `ListenSource`, avec deux opérations : lire les écoutes 
 
 *Écarté* : ne lire que depuis la dernière écoute connue. Plus économe, mais perd les écoutes envoyées en retard.
 
+**Import Google Takeout** : le navigateur lit `watch-history.json`, garde les entrées YouTube Music et envoie des lots d'écoutes normalisées à l'API. Le fichier contient aussi l'historique vidéo : il ne quitte pas l'appareil, et aucun stockage de fichier n'est nécessaire. *Écarté* : le dépôt du fichier dans S3 et son traitement par Lambda.
+
+- **Format** : tableau d'entrées avec `header`, `title`, `titleUrl`, `subtitles` et `time`. Google ne documente ni la valeur `YouTube Music` de `header`, ni le suffixe ` - Topic` des noms d'artistes, ni les formules traduites en tête de titre. Ces conventions viennent d'outils communautaires et sont à confirmer sur un export réel de l'utilisateur, qui n'entre jamais dans le dépôt.
+- **Rejouable** : identifiant tiré de l'horodatage et de la vidéo, avec la même écriture conditionnelle.
+- **Rapprochement avec ListenBrainz** : même artiste et même titre normalisés à moins de 10 minutes, dans les deux sens. Si ListenBrainz arrive en second, l'écoute Takeout est remplacée.
+- **Rattachement** : l'export ne donne pas l'album ; les écoutes suivent la recherche de correspondance ordinaire.
+
 ### 4. DynamoDB, une table, saisies séparées des données externes
 
 | Clé de partition | Clé de tri | Contenu |
@@ -107,14 +114,14 @@ Affichage avec Cytoscape.js : tactile, filtres et mises en page d'origine, vue e
 ### 8. Accès et exposition
 
 - CloudFront sert le front (S3 privé) et l'API sous `/api/*` : même origine, donc pas de CORS et une politique de sécurité de contenu stricte.
-- Cognito avec page de connexion hébergée, code d'autorisation et PKCE. TOTP obligatoire, inscription désactivée, jeton de renouvellement de 30 jours. Le compte est créé par une commande documentée.
+- Cognito avec page de connexion hébergée, code d'autorisation et PKCE. TOTP obligatoire, inscription désactivée, jeton de renouvellement de 30 jours. Le compte est créé par une commande documentée. Les jetons sont gardés dans le stockage local du navigateur, seul moyen de rester connecté 30 jours sans serveur de session ; la politique de sécurité de contenu, qui interdit tout script extérieur, en limite le risque.
 - L'API HTTP vérifie le jeton JWT et limite le débit.
 - Le front ne contient aucune donnée. Les identifiants techniques sont écrits dans un `config.json` généré au déploiement et absent du dépôt.
 - Les pochettes sont chargées par le navigateur depuis Cover Art Archive et gardées par le service worker. *Écarté* : les copier dans S3, ce qui revient à redistribuer des images protégées.
 
 ### 9. Infrastructure et coûts
 
-Trois piles CDK : `data` (table DynamoDB, protection contre la suppression, restauration à 35 jours), `certificate` (certificat TLS, en `us-east-1` comme l'impose CloudFront) et `app` (tout le reste, reconstructible). Alerte de budget dont le montant et le destinataire viennent de la configuration.
+Trois piles CDK : `data` (table DynamoDB, protection contre la suppression, restauration à 35 jours), `certificate` (certificat TLS, en `us-east-1` comme l'impose CloudFront) et `app` (tout le reste, reconstructible). Alerte de budget dont le montant et le destinataire viennent de la configuration. Le compte AWS héberge d'autres projets : l'alerte ne compte que les ressources portant l'étiquette `project`, à activer une fois dans la facturation.
 
 Le jeton ListenBrainz est un `SecureString` SSM créé hors CDK ; le code n'en connaît que le nom. Déploiement depuis le poste de l'utilisateur, par SSO, après lecture de `cdk diff`.
 
@@ -134,11 +141,12 @@ Le projet est publié sous GPL v3, déjà présente dans `LICENSE`. Les dépenda
 
 - [L'outil qui envoie les écoutes de YouTube Music à ListenBrainz cesse de fonctionner] → date de la dernière écoute visible dans l'historique ; connecteur isolé, Last.fm en repli.
 - [Premier enrichissement long, plus de 30 minutes pour 300 groupes] → traitement en arrière-plan, groupes les plus écoutés d'abord, état « en cours » affiché.
+- [Google change le format de Takeout ou livre un fichier tronqué] → lecture isolée dans un module, refus avec message clair, import rejouable avec un nouvel export.
 - [Mauvaise correspondance automatique] → valeurs d'origine conservées, correction manuelle appliquée à toutes les écoutes identiques.
 - [`lb-radio` ou `fresh-releases` change ou s'arrête] → appels isolés dans les connecteurs ; la dernière liste obtenue reste affichée.
 - [Membres incomplets dans MusicBrainz, liens manquants] → limite assumée ; l'utilisateur peut compléter MusicBrainz, puis actualiser le groupe.
 - [Fuite d'une donnée privée dans le dépôt public] → Gitleaks, fichiers ignorés, jeux de test inventés. Gitleaks ne reconnaît pas un nom d'utilisateur ni une écoute : la relecture avant commit reste nécessaire.
-- [Perte du téléphone TOTP] → réinitialisation du second facteur par l'administrateur AWS, documentée.
+- [Perte du téléphone TOTP] → suppression et recréation du compte, documentées ; les données n'y sont pas rattachées.
 - [Lecture de toute la bibliothèque à chaque filtre] → acceptable jusqu'à quelques milliers d'éléments, à revoir au-delà.
 
 ## Migration Plan
