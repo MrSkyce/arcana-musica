@@ -3,6 +3,7 @@ from typing import Any
 
 import boto3
 import pytest
+from fake_api import Api
 from moto import mock_aws
 
 
@@ -34,3 +35,8 @@ def table(monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
                 }
             ],
         )
+
+
+@pytest.fixture
+def api(table: Any) -> Api:
+    return Api(table)

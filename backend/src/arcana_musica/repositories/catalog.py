@@ -22,6 +22,15 @@ class ArtistRecord:
     merged_into: str | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class Outline:
+    """The little that the whole library needs to know about the artists."""
+
+    genres: Mapping[str, tuple[str, ...]]
+    merged: Mapping[str, str]
+    """New identifiers, by former one."""
+
+
 class CatalogRepository:
     def __init__(self, table: Any) -> None:
         self._table = table
@@ -36,10 +45,28 @@ class CatalogRepository:
         keys = ((f"{ARTIST}#{mbid}", META) for mbid in mbids)
         return dict(map(_read_artist, get_many(self._table, keys)))
 
-    def merged_into(self, mbid: str) -> set[str]:
-        """Former identifiers of an artist, that listens may still use."""
-        records = map(_read_artist, of_type(self._table, ARTIST))
-        return {old for old, record in records if record.merged_into == mbid}
+    def name_in_relations(self, mbid: str) -> str | None:
+        """The name of an artist that was never read, as the artists linked to it give it."""
+        return next(
+            (
+                relation["name"]
+                for item in of_type(self._table, ARTIST, "artist.relations")
+                for relation in item.get("artist", {}).get("relations", [])
+                if relation["mbid"] == mbid
+            ),
+            None,
+        )
+
+    def outline(self) -> Outline:
+        genres: dict[str, tuple[str, ...]] = {}
+        merged: dict[str, str] = {}
+        for item in of_type(self._table, ARTIST, "pk", "merged_into", "artist.genres"):
+            mbid = item["pk"].removeprefix(f"{ARTIST}#")
+            if "merged_into" in item:
+                merged[mbid] = item["merged_into"]
+            elif found := item.get("artist", {}).get("genres"):
+                genres[mbid] = tuple(found)
+        return Outline(genres, merged)
 
     def albums(self, artist_mbid: str) -> list[Album]:
         item = self._get(f"{ARTIST}#{artist_mbid}", ALBUMS)

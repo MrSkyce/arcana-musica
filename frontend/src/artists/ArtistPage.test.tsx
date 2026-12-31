@@ -7,6 +7,7 @@ import { ApiError } from '../api/client';
 import { fakeApi, renderWithApi } from '../test-api';
 import type { Album, Artist, Relation } from './api';
 import { ArtistPage } from './ArtistPage';
+import { nothing } from '../library/fixtures';
 
 const BAND: Artist = {
   id: 'band-1',
@@ -15,9 +16,15 @@ const BAND: Artist = {
   solo: false,
   country: 'FR',
   genres: ['rock', 'trip hop'],
-  summary: { text: 'Un groupe inventé.', url: 'https://fr.wikipedia.org/wiki/X', language: 'fr' },
+  summary: {
+    text: 'Un groupe inventé.',
+    url: 'https://fr.wikipedia.org/wiki/X',
+    language: 'fr',
+  },
   relations: [],
   albums: [],
+  personal: nothing('artist', 'band-1'),
+  average: null,
   listenCount: 1,
   latestListens: [{ id: 'l1', listenedAt: 1_750_000_000, title: 'Marée basse' }],
 };
@@ -41,6 +48,7 @@ const album = (title: string, kind: Album['kind'], released: string | null): Alb
   title,
   kind,
   released,
+  personal: nothing('album', `id-${title}`),
 });
 
 function render(api: ReturnType<typeof fakeApi>) {
@@ -58,7 +66,11 @@ function open(artist: Partial<Artist>) {
   const api = fakeApi();
   api.get.mockImplementation((path) => {
     const id = path.split('/').at(-1) ?? '';
-    return Promise.resolve({ ...BAND, ...artist, ...(id !== 'band-1' && { name: `Page ${id}` }) });
+    return Promise.resolve({
+      ...BAND,
+      ...artist,
+      ...(id !== 'band-1' && { name: `Page ${id}` }),
+    });
   });
   return render(api);
 }
@@ -81,7 +93,13 @@ test('shows who the band is', async () => {
 });
 
 test('tells when the summary is in English', async () => {
-  open({ summary: { text: 'A band.', url: 'https://en.wikipedia.org/wiki/X', language: 'en' } });
+  open({
+    summary: {
+      text: 'A band.',
+      url: 'https://en.wikipedia.org/wiki/X',
+      language: 'en',
+    },
+  });
 
   expect(await screen.findByRole('link', { name: /en anglais/ })).toBeInTheDocument();
   expect(screen.getByText(/A band\./)).toHaveAttribute('lang', 'en');
@@ -116,13 +134,14 @@ test('separates current and former members, once each with all their periods', a
         ],
         otherBands: [{ id: 'other-1', name: 'Autre groupe' }],
       }),
-      relation('Bob', { current: false, periods: [{ begin: null, end: null, ended: true }] }),
+      relation('Bob', {
+        current: false,
+        periods: [{ begin: null, end: null, ended: true }],
+      }),
     ],
   });
 
-  expect(
-    await screen.findByText('chant, theremin · 1990 – 1995, depuis 2001'),
-  ).toBeInTheDocument();
+  expect(await screen.findByText('chant, theremin · 1990 – 1995, depuis 2001')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Actuels' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Anciens' })).toBeInTheDocument();
   expect(screen.getByText('période inconnue')).toBeInTheDocument();
@@ -187,7 +206,16 @@ test('loads the tracks of an album when it is opened, and again after a failure'
   const api = open({ albums: [album('Premier', 'album', '1991')] });
   await screen.findByText('Premier');
   api.get.mockRejectedValueOnce(new ApiError('source')).mockResolvedValueOnce({
-    tracks: [{ mbid: 't', title: 'Ouverture', disc: 1, position: 1, milliseconds: 125_400 }],
+    tracks: [
+      {
+        mbid: 't',
+        title: 'Ouverture',
+        disc: 1,
+        position: 1,
+        milliseconds: 125_400,
+        personal: nothing('track', 't'),
+      },
+    ],
   });
 
   await userEvent.click(screen.getByRole('button', { name: /Premier/ }));
@@ -197,6 +225,35 @@ test('loads the tracks of an album when it is opened, and again after a failure'
   expect(await screen.findByText('Ouverture')).toBeInTheDocument();
   expect(screen.getByText('2:05')).toBeInTheDocument();
   expect(api.get).toHaveBeenLastCalledWith('/api/albums/id-Premier/tracks');
+});
+
+test('shows the average, and counts it again after a rating', async () => {
+  const api = open({
+    albums: [album('Premier', 'album', '1991')],
+    average: { rating: 4.2, count: 3 },
+  });
+  api.patch.mockResolvedValue({ rating: 5, status: null, tags: [], media: [] });
+  expect(await screen.findByText('4,2 sur 5')).toBeInTheDocument();
+  expect(screen.getByText(/3 notes/)).toBeInTheDocument();
+
+  api.get.mockResolvedValueOnce({ tracks: [] });
+  await userEvent.click(screen.getByRole('button', { name: /Premier/ }));
+  await screen.findByText(/liste des morceaux est inconnue/);
+  api.get.mockResolvedValueOnce({
+    ...BAND,
+    average: { rating: 4.4, count: 4 },
+  });
+  await userEvent.selectOptions(
+    within(screen.getAllByRole('group')[0] as HTMLElement).getByLabelText('Note'),
+    '5 sur 5',
+  );
+
+  expect(await screen.findByText('4,4 sur 5')).toBeInTheDocument();
+  expect(api.patch).toHaveBeenCalledWith('/api/library/album/id-Premier', {
+    name: 'Premier',
+    artists: [{ id: 'band-1', name: 'Les Phares' }],
+    rating: 5,
+  });
 });
 
 test('asks for a refresh', async () => {

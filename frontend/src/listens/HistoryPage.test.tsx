@@ -26,6 +26,9 @@ function listen(title: string, listenedAt = NOON, source = 'listenbrainz'): List
     source,
     recognition: 'pending',
     artists: [],
+    trackId: null,
+    albumId: null,
+    loved: false,
   };
 }
 
@@ -80,6 +83,57 @@ test('links recognised listens to their artists, and any listen to its correctio
   );
 });
 
+test('one touch on a heart shows on every listen of the track', async () => {
+  const again = { recognition: 'matched' as const, trackId: 'rec-1' };
+  const listens: Listen[] = [
+    { ...listen('Marée'), ...again },
+    { ...listen('Marée', NOON - 60), ...again },
+  ];
+  const api = open({ pages: [{ listens, next: null }], sync: [DONE] });
+  api.patch.mockResolvedValueOnce({}).mockRejectedValueOnce(new ApiError('offline'));
+  const hearts = await screen.findAllByRole('button', {
+    name: 'Adorer « Marée »',
+  });
+  const pressed = () => hearts.map((heart) => heart.getAttribute('aria-pressed'));
+
+  await userEvent.click(hearts[0] as HTMLElement);
+  expect(pressed()).toEqual(['true', 'true']);
+  expect(api.patch).toHaveBeenCalledWith('/api/library/track/rec-1', {
+    name: 'Marée',
+    artists: [],
+    status: 'loved',
+  });
+
+  await userEvent.click(hearts[1] as HTMLElement);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Modification non enregistrée.');
+  expect(pressed()).toEqual(['true', 'true']);
+});
+
+test('deletes the listen of an album typed by mistake, after a confirmation', async () => {
+  const typed = {
+    source: 'vinyl',
+    recognition: 'typed' as const,
+    albumId: 'local:1',
+  };
+  const listens: Listen[] = [{ ...listen('Démo'), ...typed }, listen('Marée', NOON - 60)];
+  const api = open({ pages: [{ listens, next: null }], sync: [DONE] });
+  api.delete.mockResolvedValue({});
+
+  expect(await screen.findByRole('link', { name: 'Démo' })).toHaveAttribute(
+    'href',
+    '/albums/local%3A1',
+  );
+  expect(screen.getByText(/écouté en vinyle/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Supprimer.*Marée/ })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Supprimer l’écoute de « Démo »' }));
+  expect(api.delete).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button', { name: 'Supprimer ?' }));
+
+  expect(api.delete).toHaveBeenCalledWith(`/api/listens?id=${String(NOON)}%23D%C3%A9mo`);
+  expect(screen.queryByText('Démo')).not.toBeInTheDocument();
+  expect(screen.getByText('Marée')).toBeInTheDocument();
+});
+
 test('loads older listens after the ones shown', async () => {
   const api = open({
     pages: [
@@ -98,11 +152,14 @@ test('loads older listens after the ones shown', async () => {
 });
 
 test('explains what to do when there is no listen', async () => {
-  open({ pages: [{ listens: [], next: null }], sync: [{ ...DONE, succeededAt: null }] });
+  open({
+    pages: [{ listens: [], next: null }],
+    sync: [{ ...DONE, succeededAt: null }],
+  });
 
   expect(await screen.findByText(/Aucune écoute pour l’instant/)).toBeInTheDocument();
   expect(await screen.findByText(/Aucune synchronisation/)).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /Takeout/ })).toHaveAttribute('href', '/ecoutes/import');
+  expect(screen.getByText(/importez un historique depuis le menu/)).toBeInTheDocument();
 });
 
 test('a failed loading can be tried again', async () => {
@@ -118,7 +175,10 @@ test('a failed loading can be tried again', async () => {
 });
 
 test('shows a failed synchronisation and the last successful one', async () => {
-  open({ pages: [{ listens: [], next: null }], sync: [{ ...DONE, error: 'unauthorized' }] });
+  open({
+    pages: [{ listens: [], next: null }],
+    sync: [{ ...DONE, error: 'unauthorized' }],
+  });
 
   expect(await screen.findByRole('alert')).toHaveTextContent('refuse le jeton');
   expect(screen.getByText(/Dernière synchronisation : 1 mars 2026/)).toBeInTheDocument();
@@ -126,7 +186,9 @@ test('shows a failed synchronisation and the last successful one', async () => {
 
 test('synchronising follows the job, then shows the new listens', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
-  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+  const user = userEvent.setup({
+    advanceTimers: vi.advanceTimersByTime.bind(vi),
+  });
   const api = open({
     pages: [
       { listens: [], next: null },

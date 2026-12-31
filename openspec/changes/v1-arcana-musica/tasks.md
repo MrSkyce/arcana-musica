@@ -50,17 +50,17 @@
 
 ## 5. Bibliothèque, notes et saisie manuelle
 
-- [ ] 5.1 Réaliser les statuts choisis et par défaut ; vérifier un test par scénario de `music-library`
-- [ ] 5.2 Réaliser les tags avec normalisation et suggestions ; vérifier la réutilisation malgré la casse et les espaces
-- [ ] 5.3 Réaliser les notes en demi-points et la moyenne du groupe ; vérifier les valeurs refusées et l'exemple 4, 5 et 3,5 donnant 4,2
-- [ ] 5.4 Réaliser le cœur, lié au statut « adoré » ; vérifier que la note reste inchangée et que le retrait rend le statut par défaut
-- [ ] 5.5 Créer l'écran de bibliothèque (recherche, filtres combinés) ; vérifier la recherche sans accents et l'absence de résultat
-- [ ] 5.6 Créer les commandes de note, statut, tag et cœur dans la fiche, l'album et l'historique ; vérifier par tests de composants, clavier compris
-- [ ] 5.7 Réaliser la recherche et l'ajout d'un groupe ou d'un album ; vérifier l'absence de doublon
-- [ ] 5.8 Réaliser la possession par support et la saisie libre ; vérifier l'ajout, le retrait et le rattachement ultérieur
-- [ ] 5.9 Réaliser les écoutes d'album saisies à la main (date, support, suppression) ; vérifier leur place dans l'historique
-- [ ] 5.10 Réaliser le report des saisies lors d'une fusion ou d'un rattachement ; vérifier le cas où les deux éléments portent une note
-- [ ] 5.11 Créer le menu de l'en-tête (bouton burger à la place de « Se déconnecter »), y déplacer l'import Takeout et la déconnexion ; vérifier par tests de composants, clavier compris, et sur un écran de 360 px
+- [x] 5.1 Réaliser les statuts choisis et par défaut ; vérifier un test par scénario de `music-library`
+- [x] 5.2 Réaliser les tags avec normalisation et suggestions ; vérifier la réutilisation malgré la casse et les espaces
+- [x] 5.3 Réaliser les notes en demi-points et la moyenne du groupe ; vérifier les valeurs refusées et l'exemple 4, 5 et 3,5 donnant 4,2
+- [x] 5.4 Réaliser le cœur, lié au statut « adoré » ; vérifier que la note reste inchangée et que le retrait rend le statut par défaut
+- [x] 5.5 Créer l'écran de bibliothèque (recherche, filtres combinés) ; vérifier la recherche sans accents et l'absence de résultat
+- [x] 5.6 Créer les commandes de note, statut, tag et cœur dans la fiche, l'album et l'historique ; vérifier par tests de composants, clavier compris
+- [x] 5.7 Réaliser la recherche et l'ajout d'un groupe ou d'un album ; vérifier l'absence de doublon
+- [x] 5.8 Réaliser la possession par support et la saisie libre ; vérifier l'ajout, le retrait et le rattachement ultérieur
+- [x] 5.9 Réaliser les écoutes d'album saisies à la main (date, support, suppression) ; vérifier leur place dans l'historique
+- [x] 5.10 Réaliser le report des saisies lors d'une fusion ou d'un rattachement ; vérifier le cas où les deux éléments portent une note
+- [x] 5.11 Créer le menu de l'en-tête (bouton burger à la place de « Se déconnecter »), y déplacer l'import Takeout et la déconnexion ; vérifier par tests de composants, clavier compris, et sur un écran de 360 px
 - [ ] 5.12 Présenter `cdk diff`, puis déployer après accord ; vérifier sur téléphone la note, le cœur et l'ajout d'un vinyle
 
 ## 6. Constellation

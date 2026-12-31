@@ -1,12 +1,13 @@
 import type { AlbumKind, Period } from './api';
 
-export const ALBUM_KINDS: [AlbumKind, string][] = [
-  ['album', 'Albums studio'],
-  ['ep', 'EP'],
-  ['single', 'Singles'],
-  ['live', 'Lives'],
-  ['compilation', 'Compilations'],
-  ['other', 'Autres'],
+/** With the name of a group of albums, then of a single one. */
+export const ALBUM_KINDS: [AlbumKind, string, string][] = [
+  ['album', 'Albums studio', 'Album studio'],
+  ['ep', 'EP', 'EP'],
+  ['single', 'Singles', 'Single'],
+  ['live', 'Lives', 'Live'],
+  ['compilation', 'Compilations', 'Compilation'],
+  ['other', 'Autres', 'Autre'],
 ];
 
 /** MusicBrainz only names roles in English. The others are shown as they are. */
@@ -45,7 +46,10 @@ const ROLES: Record<string, string> = {
 
 export const roleName = (role: string) => ROLES[role] ?? role;
 
-const regions = new Intl.DisplayNames('fr', { type: 'region', fallback: 'none' });
+const regions = new Intl.DisplayNames('fr', {
+  type: 'region',
+  fallback: 'none',
+});
 
 /** Undefined for the special codes of MusicBrainz, such as "worldwide". */
 export function countryName(code: string): string | undefined {

@@ -12,6 +12,8 @@ from arcana_musica.domain.catalog import (
     AlbumKind,
     Artist,
     Credit,
+    FoundAlbum,
+    FoundArtist,
     Match,
     Period,
     Relation,
@@ -119,6 +121,19 @@ class MusicBrainz:
         recordings.sort(key=lambda item: (-item.get("score", 0), _rank(_best_release(item))))
         return [_match(recording) for recording in recordings]
 
+    def find_artists(self, words: str) -> list[FoundArtist]:
+        data = self._get("artist", query=" AND ".join(_words(words)), limit=str(SEARCH_SIZE))
+        return _read(lambda page: [_found_artist(item) for item in page["artists"]], data)
+
+    def find_albums(self, words: str) -> list[FoundAlbum]:
+        """Each word may come from the title or from the artist."""
+        query = " AND ".join(f"(releasegroup:{word} OR artist:{word})" for word in _words(words))
+        data = self._get("release-group", query=query, limit=str(SEARCH_SIZE))
+        groups = _read(lambda page: list(page["release-groups"]), data)
+        # Studio albums first, then the closest names.
+        groups.sort(key=lambda group: (KIND_RANKS[_kind(group)], -group.get("score", 0)))
+        return _read(lambda items: [_found_album(item) for item in items], groups)
+
     def _same(self, query: str, artist: str, core: str) -> list[dict[str, Any]]:
         return [
             recording
@@ -146,6 +161,11 @@ def _quote(text: str) -> str:
     return text.replace("\\", "\\\\").replace('"', '\\"')
 
 
+def _words(text: str) -> list[str]:
+    """Quoted, because a name may be made of symbols only."""
+    return [f'"{_quote(word)}"' for word in text.split()]
+
+
 def _escape(text: str) -> str:
     """Words only: operators such as "AND" or "~" would change the meaning of the search."""
     return " ".join(track_key("", text).removeprefix("|").split())
@@ -166,6 +186,22 @@ def _artist(data: dict[str, Any]) -> Artist:
         genres=tuple(genre["name"] for genre in genres[:MAX_GENRES]),
         relations=_relations(data.get("relations", [])),
         wikidata_id=wikidata[0] if wikidata else None,
+    )
+
+
+def _found_artist(data: dict[str, Any]) -> FoundArtist:
+    return FoundArtist(
+        data["id"], data["name"], data.get("country"), data.get("disambiguation") or None
+    )
+
+
+def _found_album(data: dict[str, Any]) -> FoundAlbum:
+    return FoundAlbum(_album(data), _credits(data))
+
+
+def _credits(data: dict[str, Any]) -> tuple[Credit, ...]:
+    return tuple(
+        Credit(credit["artist"]["id"], credit["artist"]["name"]) for credit in data["artist-credit"]
     )
 
 
@@ -259,10 +295,7 @@ def _match(recording: dict[str, Any]) -> Match:
     return Match(
         recording_mbid=recording["id"],
         title=recording["title"],
-        artists=tuple(
-            Credit(credit["artist"]["id"], credit["artist"]["name"])
-            for credit in recording["artist-credit"]
-        ),
+        artists=_credits(recording),
         release_group_mbid=release["release-group"]["id"] if release else None,
         album=(release["release-group"].get("title") or release["title"]) if release else None,
     )

@@ -1,18 +1,14 @@
 import type { Auth } from '../auth/auth';
 
 export type ApiErrorKind =
-  | 'offline'
-  | 'signed-out'
-  | 'too-many-requests'
-  | 'not-found'
-  | 'source'
-  | 'server';
+  'offline' | 'signed-out' | 'too-many-requests' | 'not-found' | 'invalid' | 'source' | 'server';
 
 const MESSAGES: Record<ApiErrorKind, string> = {
   offline: 'Pas de connexion. Vérifiez votre réseau, puis réessayez.',
   'signed-out': 'Votre session a expiré. Connectez-vous de nouveau.',
   'too-many-requests': 'Trop de demandes à la fois. Patientez quelques secondes, puis réessayez.',
   'not-found': 'Cet élément est introuvable.',
+  invalid: 'Cette saisie n’est pas acceptée. Vérifiez-la, puis réessayez.',
   source: 'La source musicale ne répond pas. Réessayez dans quelques minutes.',
   server: 'Le service ne répond pas correctement. Réessayez dans quelques minutes.',
 };
@@ -31,6 +27,8 @@ export interface ApiClient {
   get(path: string): Promise<unknown>;
   post(path: string, body?: unknown): Promise<unknown>;
   put(path: string, body: unknown): Promise<unknown>;
+  patch(path: string, body: unknown): Promise<unknown>;
+  delete(path: string): Promise<unknown>;
 }
 
 export function createApiClient(auth: Auth, onSignedOut: () => void): ApiClient {
@@ -54,6 +52,7 @@ export function createApiClient(auth: Auth, onSignedOut: () => void): ApiClient 
     }
     if (response.status === 401) return signedOut();
     if (response.status === 429) throw new ApiError('too-many-requests');
+    if (response.status === 400) throw new ApiError('invalid');
     if (response.status === 404) throw new ApiError('not-found');
     if (response.status === 502) throw new ApiError('source');
     if (!response.ok) throw new ApiError('server');
@@ -71,6 +70,8 @@ export function createApiClient(auth: Auth, onSignedOut: () => void): ApiClient 
     get: (path) => send(path),
     post: (path, body = {}) => sendJson('POST', path, body),
     put: (path, body) => sendJson('PUT', path, body),
+    patch: (path, body) => sendJson('PATCH', path, body),
+    delete: (path) => send(path, { method: 'DELETE' }),
   };
 }
 

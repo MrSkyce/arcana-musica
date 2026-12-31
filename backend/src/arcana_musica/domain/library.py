@@ -1,0 +1,169 @@
+"""The bands, albums and tracks of the user, with what they think of them."""
+
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field, replace
+from typing import Literal, get_args
+
+from arcana_musica.domain.catalog import Credit, Match
+from arcana_musica.domain.enrichment import Attachment
+from arcana_musica.domain.listens import Listen
+
+type Kind = Literal["artist", "album", "track"]
+type Status = Literal["to_discover", "listened", "loved"]
+type Medium = Literal["cd", "vinyl", "file"]
+type Key = tuple[Kind, str]
+
+KINDS: tuple[Kind, ...] = get_args(Kind.__value__)
+STATUSES: tuple[Status, ...] = get_args(Status.__value__)
+MEDIA: tuple[Medium, ...] = get_args(Medium.__value__)
+
+# Albums that no source knows have an identifier of ours.
+LOCAL = "local:"
+
+
+@dataclass(frozen=True, slots=True)
+class Entry:
+    """What the user typed about an element. No job may change it."""
+
+    kind: Kind
+    id: str
+    name: str
+    artists: tuple[Credit, ...] = ()
+    """Empty for an artist. Without identifier when typed by hand."""
+    added: bool = False
+    """Kept in the library even without any listen."""
+    rating: int | None = None
+    """In half points, from 1 to 10: no rounding."""
+    status: Status | None = None
+    """Only when chosen: the default one depends on the listens."""
+    tags: tuple[str, ...] = ()
+    media: tuple[Medium, ...] = ()
+
+    @property
+    def key(self) -> Key:
+        return self.kind, self.id
+
+    @property
+    def is_kept(self) -> bool:
+        return bool(self.added or self.rating or self.status or self.tags or self.media)
+
+
+@dataclass(slots=True)
+class Item:
+    """An element of the library, listened to or not."""
+
+    kind: Kind
+    id: str
+    name: str
+    artists: tuple[Credit, ...]
+    entry: Entry | None = None
+    listens: list[Listen] = field(default_factory=list)
+
+
+def merge(kept: Entry, other: Entry) -> Entry:
+    """Two elements turn out to be the same: nothing typed is lost, `kept` wins."""
+    return replace(
+        kept,
+        added=kept.added or other.added,
+        rating=kept.rating or other.rating,
+        status=kept.status or other.status,
+        tags=reuse_tags([*kept.tags, *other.tags], []),
+        media=tuple(medium for medium in MEDIA if medium in {*kept.media, *other.media}),
+    )
+
+
+def reuse_tags(tags: Iterable[str], known: Iterable[str]) -> tuple[str, ...]:
+    """Cleaned, without duplicates, spelled as the tags that already exist."""
+    spellings: dict[str, str] = {}
+    for tag in known:
+        spellings.setdefault(_fold(tag), tag)
+    cleaned = (" ".join(tag.split()) for tag in tags)
+    return tuple(dict.fromkeys(spellings.setdefault(_fold(tag), tag) for tag in cleaned if tag))
+
+
+def _fold(tag: str) -> str:
+    return " ".join(tag.casefold().split())
+
+
+def average(ratings: Iterable[int]) -> tuple[float, int] | None:
+    """From half points to a mark out of 5, rounded to the nearest tenth, with their number."""
+    values = list(ratings)
+    if not values:
+        return None
+    # Whole numbers only: 4.25 must always give 4.3.
+    tenths = (10 * sum(values) + len(values)) // (2 * len(values))
+    return tenths / 10, len(values)
+
+
+class Library:
+    """Computed on reading: what was heard, plus what the user added or commented."""
+
+    def __init__(
+        self,
+        entries: Mapping[Key, Entry],
+        listens: Iterable[Listen],
+        attachments: Mapping[str, Attachment],
+        merged: Mapping[str, str],
+    ) -> None:
+        """`merged` gives the new identifier of the artists that have changed it."""
+        self._merged = merged
+        self._entries = self._gather(entries.values())
+        self._items: dict[Key, Item] = {}
+        for listen in sorted(listens, key=lambda listen: listen.key, reverse=True):
+            attachment = None if listen.is_album else attachments.get(listen.track_key)
+            for item in self._heard(listen, attachment.match if attachment else None):
+                item.listens.append(listen)
+        for entry in self._entries.values():
+            if entry.is_kept or entry.key in self._items:
+                self._item(entry.kind, entry.id, entry.name, entry.artists).entry = entry
+
+    def get(self, kind: Kind, identifier: str) -> Item | None:
+        return self._items.get((kind, identifier))
+
+    def items(self) -> Iterable[Item]:
+        return self._items.values()
+
+    def ratings_of(self, artist_id: str) -> list[int]:
+        """Of the albums and tracks of an artist. Not the rating of the artist."""
+        return [
+            entry.rating
+            for entry in self._entries.values()
+            if entry.rating and any(credit.mbid == artist_id for credit in entry.artists)
+        ]
+
+    def _gather(self, entries: Iterable[Entry]) -> dict[Key, Entry]:
+        gathered: dict[Key, Entry] = {}
+        # Those of the current identifiers first: they win.
+        for entry in sorted(entries, key=lambda entry: entry.id in self._merged):
+            identifier = self._merged.get(entry.id, entry.id)
+            current = replace(entry, id=identifier, artists=self._current(entry.artists))
+            known = gathered.get(current.key)
+            gathered[current.key] = merge(known, current) if known else current
+        return gathered
+
+    def _heard(self, listen: Listen, match: Match | None) -> Iterable[Item]:
+        album_id = listen.release_group_mbid
+        if listen.is_album and album_id:
+            entry = self._entries.get(("album", album_id))
+            artists = entry.artists if entry else ()
+            yield self._item("album", album_id, listen.title, artists)
+        elif match:
+            artists = self._current(match.artists)
+            yield self._item("track", match.recording_mbid, match.title, artists)
+            if match.release_group_mbid and match.album:
+                # Guests on a track do not sign the album.
+                yield self._item("album", match.release_group_mbid, match.album, artists[:1])
+        else:
+            return
+        for artist in artists:
+            if artist.mbid:
+                yield self._item("artist", artist.mbid, artist.name, ())
+
+    def _item(self, kind: Kind, identifier: str, name: str, artists: tuple[Credit, ...]) -> Item:
+        return self._items.setdefault((kind, identifier), Item(kind, identifier, name, artists))
+
+    def _current(self, artists: Iterable[Credit]) -> tuple[Credit, ...]:
+        credits = (
+            Credit(self._merged.get(artist.mbid, artist.mbid), artist.name) for artist in artists
+        )
+        return tuple(dict.fromkeys(credits))

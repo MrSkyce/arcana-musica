@@ -60,7 +60,7 @@ class ListenRepository:
             if replaced:
                 # A single listen replaces a single listen, the closest one.
                 closest = min(replaced, key=lambda o: abs(o.listened_at - listen.listened_at))
-                self._delete(closest)
+                self.delete(closest.key)
                 by_track[listen.track_key].remove(closest)
             else:
                 added += 1
@@ -68,13 +68,10 @@ class ListenRepository:
 
     def page(self, before: str | None, limit: int) -> tuple[list[Listen], str | None]:
         """Newest first. `before` is the value returned with the previous page."""
-        newest, oldest = self._edge(newest=True), self._edge(newest=False)
-        if newest is None or oldest is None:
-            return [], None
-        partition = min(newest, _partition(int(before.split("#")[0]))) if before else newest
+        partition = _partition(int(before.split("#")[0])) if before else self._newest()
 
         items: list[dict[str, Any]] = []
-        while partition >= oldest and len(items) <= limit:
+        while partition and len(items) <= limit:
             condition = Key("pk").eq(partition)
             if before:
                 condition &= Key("sk").lt(before)
@@ -86,7 +83,7 @@ class ListenRepository:
             )
             items += response["Items"]
             if "LastEvaluatedKey" not in response or len(items) > limit:
-                partition = _previous(partition)
+                partition = self._newest(before=partition)
             else:
                 before = response["LastEvaluatedKey"]["sk"]
         page = [_from_item(item) for item in items[:limit]]
@@ -112,12 +109,13 @@ class ListenRepository:
                 arguments["ExclusiveStartKey"] = response["LastEvaluatedKey"]
             partition = _previous(partition)
 
-    def _edge(self, *, newest: bool) -> str | None:
+    def _newest(self, before: str | None = None) -> str | None:
+        """The last month with listens. Someone may recall a listen from decades ago."""
+        condition = Key("type").eq(TYPE)
+        if before:
+            condition &= Key("pk").lt(before)
         response = self._table.query(
-            IndexName="by-type",
-            KeyConditionExpression=Key("type").eq(TYPE),
-            ScanIndexForward=not newest,
-            Limit=1,
+            IndexName="by-type", KeyConditionExpression=condition, ScanIndexForward=False, Limit=1
         )
         return response["Items"][0]["pk"] if response["Items"] else None
 
@@ -132,8 +130,8 @@ class ListenRepository:
             raise
         return True
 
-    def _delete(self, listen: Listen) -> None:
-        self._table.delete_item(Key={"pk": _partition(listen.listened_at), "sk": listen.key})
+    def delete(self, key: str) -> None:
+        self._table.delete_item(Key={"pk": _partition(int(key.split("#")[0])), "sk": key})
 
 
 def _to_item(listen: Listen) -> dict[str, Any]:

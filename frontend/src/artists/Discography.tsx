@@ -1,15 +1,22 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
-import { useApi } from '../api/ApiContext';
+import { Editor } from '../library/Editor';
+import { usePersonal } from '../library/usePersonal';
+import type { Credit } from '../listens/api';
 import { formatNumber } from '../ui/format';
-import { LoadError } from '../ui/LoadError';
-import { useLoad } from '../ui/useLoad';
-import { type Album, fetchTracks } from './api';
-import { ALBUM_KINDS, duration } from './labels';
+import type { Album } from './api';
+import { ALBUM_KINDS } from './labels';
+import { Tracks } from './Tracks';
 
 const byDate = (a: Album, b: Album) => (b.released ?? '').localeCompare(a.released ?? '');
 
-export function Discography({ albums }: { albums: Album[] }) {
+interface Props {
+  artist: Credit;
+  albums: Album[];
+  onSaved: () => void;
+}
+
+export function Discography({ artist, albums, onSaved }: Props) {
   return ALBUM_KINDS.map(([kind, label]) => {
     const shown = albums.filter((album) => album.kind === kind).sort(byDate);
     if (shown.length === 0) return null;
@@ -20,7 +27,7 @@ export function Discography({ albums }: { albums: Album[] }) {
         </summary>
         <ul className="albums">
           {shown.map((album) => (
-            <AlbumRow key={album.mbid} album={album} />
+            <AlbumRow key={album.mbid} album={album} artist={artist} onSaved={onSaved} />
           ))}
         </ul>
       </details>
@@ -28,8 +35,16 @@ export function Discography({ albums }: { albums: Album[] }) {
   });
 }
 
-function AlbumRow({ album }: { album: Album }) {
+interface RowProps {
+  artist: Credit;
+  album: Album;
+  onSaved: () => void;
+}
+
+function AlbumRow({ album, artist, onSaved }: RowProps) {
   const [open, setOpen] = useState(false);
+  const named = { name: album.title, artists: [artist] };
+  const editing = usePersonal(album.personal, named, onSaved);
   return (
     <li>
       <button
@@ -46,7 +61,12 @@ function AlbumRow({ album }: { album: Album }) {
           {album.released && <span className="muted small">{album.released.slice(0, 4)}</span>}
         </span>
       </button>
-      {open && <Tracks albumId={album.mbid} />}
+      {open && (
+        <>
+          <Editor editing={editing} onListened={onSaved} />
+          <Tracks albumId={album.mbid} artists={[artist]} onSaved={onSaved} />
+        </>
+      )}
     </li>
   );
 }
@@ -72,26 +92,5 @@ function Cover({ album }: { album: Album }) {
         setMissing(true);
       }}
     />
-  );
-}
-
-function Tracks({ albumId }: { albumId: string }) {
-  const api = useApi();
-  const load = useCallback(() => fetchTracks(api, albumId), [api, albumId]);
-  const { data: tracks, error, reload } = useLoad(load);
-
-  if (error) return <LoadError message={error} onRetry={reload} />;
-  if (!tracks) return <p className="muted">Chargement des morceaux…</p>;
-  if (tracks.length === 0) return <p className="muted">La liste des morceaux est inconnue.</p>;
-  return (
-    <ol className="tracks">
-      {tracks.map((track) => (
-        <li key={`${String(track.disc)}-${String(track.position)}`}>
-          <span className="muted">{track.position}</span>
-          <span>{track.title}</span>
-          <span className="muted">{duration(track.milliseconds)}</span>
-        </li>
-      ))}
-    </ol>
   );
 }

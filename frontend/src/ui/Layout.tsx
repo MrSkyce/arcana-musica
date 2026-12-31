@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router';
 
 import { ConstellationIcon, DiscoveryIcon, HistoryIcon, LibraryIcon } from './icons';
+import { Menu } from './Menu';
 import { useOnline } from './useOnline';
 
 const SECTIONS = [
@@ -17,14 +18,10 @@ export function Layout({ onSignOut }: { onSignOut: () => void }) {
     <div className="layout">
       <header className="top-bar">
         <span className="brand">Arcana Musica</span>
-        <button type="button" className="quiet" onClick={onSignOut}>
-          Se déconnecter
-        </button>
+        <Menu onSignOut={onSignOut} />
       </header>
       <div role="status">
-        {!online && (
-          <p className="banner">Pas de réseau : vos données ne sont pas disponibles.</p>
-        )}
+        {!online && <p className="banner">Pas de réseau : vos données ne sont pas disponibles.</p>}
       </div>
       <main>
         <Outlet />

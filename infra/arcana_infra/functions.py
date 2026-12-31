@@ -18,7 +18,9 @@ USER_AGENT = "ArcanaMusica/0.1 (https://github.com/MrSkyce/arcana-musica)"
 class BackendFunction(lambda_.Function):
     """Runs a handler of the backend package."""
 
-    def __init__(self, scope: Construct, construct_id: str, module: str, **kwargs: Any) -> None:
+    def __init__(
+        self, scope: Construct, construct_id: str, module: str, *, memory: int = 512, **kwargs: Any
+    ) -> None:
         super().__init__(
             scope,
             construct_id,
@@ -26,7 +28,7 @@ class BackendFunction(lambda_.Function):
             architecture=lambda_.Architecture.ARM_64,
             handler=f"arcana_musica.handlers.{module}.handler",
             code=lambda_.Code.from_asset(str(BACKEND_SOURCE), exclude=["**/__pycache__"]),
-            memory_size=512,
+            memory_size=memory,
             log_group=logs.LogGroup(
                 scope,
                 "Logs",

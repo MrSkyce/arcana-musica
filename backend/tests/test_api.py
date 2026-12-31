@@ -2,60 +2,13 @@ import json
 from typing import Any
 
 import pytest
-from factories import NOON, FakeHttp, FakeQueue, answer, listen, recorded
+from factories import NOON, answer, listen, recorded
+from fake_api import Api
 
-from arcana_musica.connectors.musicbrainz import MusicBrainz
 from arcana_musica.domain.catalog import Album, Artist, Credit, Match, Period, Relation, Summary
 from arcana_musica.domain.enrichment import FRESH_SECONDS, Task, TrackName
 from arcana_musica.domain.sync import SyncState
-from arcana_musica.handlers.api import PAGE_SIZE, Services, handle
-from arcana_musica.repositories.catalog import CatalogRepository
-from arcana_musica.repositories.listens import ListenRepository
-from arcana_musica.repositories.matches import (
-    AttachmentReader,
-    CorrectionRepository,
-    MatchRepository,
-)
-from arcana_musica.repositories.sync_state import SyncStateRepository
-
-
-class Api:
-    def __init__(self, table: Any) -> None:
-        self.started = 0
-        self.queue = FakeQueue()
-        self.http = FakeHttp()
-        self.services = Services(
-            ListenRepository(table),
-            SyncStateRepository(table),
-            self._start,
-            AttachmentReader(table),
-            CorrectionRepository(table),
-            CatalogRepository(table),
-            MusicBrainz("Test/1", lambda: None, self.http, lambda _: None),  # type: ignore[arg-type]
-            self.queue,
-            lambda: NOON,
-        )
-        self.matches = MatchRepository(table)
-
-    def _start(self) -> None:
-        self.started += 1
-
-    def call(self, route: str, body: Any = None, mbid: str = "", **query: str) -> tuple[int, Any]:
-        event = {
-            "routeKey": route,
-            "queryStringParameters": query or None,
-            "pathParameters": {"id": mbid} if mbid else None,
-            "body": body if isinstance(body, str) else json.dumps(body),
-            "requestContext": {"authorizer": {"jwt": {"claims": {"sub": "user-1"}}}},
-        }
-        response = handle(event, self.services)
-        assert response["headers"]["cache-control"] == "no-store"
-        return response["statusCode"], json.loads(response["body"])
-
-
-@pytest.fixture
-def api(table: Any) -> Api:
-    return Api(table)
+from arcana_musica.handlers.api import PAGE_SIZE
 
 
 def sent(**changes: Any) -> dict[str, Any]:
@@ -90,6 +43,9 @@ def test_history_is_paginated(api: Api) -> None:
         "source": "listenbrainz",
         "recognition": "pending",
         "artists": [],
+        "trackId": None,
+        "albumId": None,
+        "loved": False,
     }
 
 
@@ -228,6 +184,32 @@ def test_artist_waiting_for_its_details(api: Api) -> None:
     page = api.call("GET /api/artists/{id}", mbid=BAND)[1]
 
     assert (page["name"], page["pending"], page["listenCount"]) == ("Les Phares", True, 1)
+
+
+def test_other_band_of_a_member(api: Api) -> None:
+    enriched(api)
+
+    status, page = api.call("GET /api/artists/{id}", mbid=OLD)
+
+    assert (status, page["name"], page["pending"], page["listenCount"]) == (200, "B", True, 0)
+    # Nobody listens to it: opening its page is what asks for the rest.
+    assert api.queue.tasks == [Task("artist", mbid=OLD)]
+
+
+def test_musician_only_known_as_a_member(api: Api) -> None:
+    enriched(api)
+
+    page = api.call("GET /api/artists/{id}", mbid=PERSON)[1]
+
+    assert (page["name"], page["pending"]) == ("Ada", True)
+    assert api.queue.tasks == [Task("artist", mbid=PERSON)]
+
+
+def test_complete_artist_is_not_queued(api: Api) -> None:
+    enriched(api)
+
+    assert api.call("GET /api/artists/{id}", mbid=BAND)[0] == 200
+    assert api.queue.tasks == []
 
 
 def test_former_identifier_of_an_artist(api: Api) -> None:

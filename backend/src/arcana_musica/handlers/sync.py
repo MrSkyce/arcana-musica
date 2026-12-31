@@ -12,6 +12,7 @@ from arcana_musica.domain.enrichment import TrackName, plan
 from arcana_musica.domain.sync import synchronize
 from arcana_musica.handlers.token import listenbrainz_token
 from arcana_musica.repositories.catalog import CatalogRepository
+from arcana_musica.repositories.library import LibraryRepository
 from arcana_musica.repositories.listens import ListenRepository
 from arcana_musica.repositories.matches import AttachmentReader
 from arcana_musica.repositories.sync_state import SyncStateRepository
@@ -55,9 +56,13 @@ def _plan_enrichment(table: Any, listens: ListenRepository) -> None:
     names = [
         TrackName(listen.artist, listen.title, listen.recording_mbid)
         for listen in listens.everything()
+        if not listen.is_album
     ]
+    entries = LibraryRepository(table).all().values()
+    chosen = [entry.id for entry in entries if entry.kind == "artist"]
+    chosen += [credit.mbid for entry in entries for credit in entry.artists if credit.mbid]
     attachments = AttachmentReader(table).all()
     artists = CatalogRepository(table).all_known()
-    tasks = plan(names, attachments, artists, int(time.time()))
+    tasks = plan(names, attachments, artists, int(time.time()), chosen)
     queue.send(tasks)
     logger.info("Enrichment planned, tasks: %s", len(tasks))

@@ -7,11 +7,15 @@ export function ArtistLinks({ artists }: { artists: Credit[] }) {
   return (
     <span>
       {artists.map(({ id, name }, index) => (
-        <Fragment key={id}>
+        <Fragment key={id ?? name}>
           {index > 0 && ', '}
-          <Link className="touch" to={`/groupes/${id}`}>
-            {name}
-          </Link>
+          {id ? (
+            <Link className="touch" to={`/groupes/${id}`}>
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
         </Fragment>
       ))}
     </span>
