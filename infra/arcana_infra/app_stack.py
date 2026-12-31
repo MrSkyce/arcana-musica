@@ -4,11 +4,13 @@ from typing import Any
 from aws_cdk import CfnOutput, Stack
 from aws_cdk import aws_budgets as budgets
 from aws_cdk import aws_certificatemanager as acm
+from aws_cdk import aws_dynamodb as dynamodb
 from constructs import Construct
 
 from arcana_infra.api import Api
 from arcana_infra.auth import Auth
 from arcana_infra.config import Config
+from arcana_infra.sync import Sync
 from arcana_infra.web import Web
 
 PROJECT_TAG = ("project", "arcana-musica")
@@ -24,13 +26,15 @@ class AppStack(Stack):
         *,
         config: Config,
         certificate: acm.ICertificate,
+        table: dynamodb.ITableV2,
         frontend_dist: Path,
         **kwargs: Any,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
         auth = Auth(self, "Auth", config, self.region)
-        api = Api(self, "Api", auth, self.region)
+        sync = Sync(self, "Sync", config, table)
+        api = Api(self, "Api", auth=auth, table=table, sync=sync, region=self.region)
         Web(
             self,
             "Web",

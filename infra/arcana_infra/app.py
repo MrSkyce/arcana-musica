@@ -15,7 +15,7 @@ def build_app(config: Config, frontend_dist: Path, account: str | None = None) -
     app = App()
     env = Environment(account=account, region=REGION)
 
-    DataStack(app, "ArcanaMusicaData", env=env)
+    data = DataStack(app, "ArcanaMusicaData", env=env)
     certificate = CertificateStack(
         app,
         "ArcanaMusicaCertificate",
@@ -28,6 +28,7 @@ def build_app(config: Config, frontend_dist: Path, account: str | None = None) -
         "ArcanaMusicaApp",
         config=config,
         certificate=certificate.certificate,
+        table=data.table,
         frontend_dist=frontend_dist,
         env=env,
         cross_region_references=True,

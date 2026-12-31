@@ -30,8 +30,14 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
 
 [tool.mypy]
 strict = true
+mypy_path = ["backend/tests"]
 exclude = ["cdk\\.out"]
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
 testpaths = ["backend/tests", "infra/tests"]
+pythonpath = ["backend/tests"]

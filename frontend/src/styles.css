@@ -135,3 +135,120 @@ button.quiet {
   stroke-linejoin: round;
   stroke-width: 1.75;
 }
+
+h2 {
+  margin: 1.5rem 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+h2::first-letter {
+  text-transform: uppercase;
+}
+
+a {
+  color: var(--accent);
+}
+
+main p > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+button.secondary {
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+}
+
+.small {
+  font-size: 0.8125rem;
+}
+
+.error {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+}
+
+.panel {
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.panel p {
+  margin-top: 0;
+}
+
+.listens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listens li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.listens time {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.listens div {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.choice {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.choice input {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.file {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.file input {
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 400;
+}
+
+progress {
+  width: 100%;
+  accent-color: var(--accent);
+}

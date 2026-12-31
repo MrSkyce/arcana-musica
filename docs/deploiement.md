@@ -79,6 +79,8 @@ aws ce update-cost-allocation-tags-status \
 
 ### Enregistrer le jeton ListenBrainz
 
+La synchronisation horaire lit ce jeton : sans lui, elle échoue. Le nom du compte ListenBrainz est la variable `LISTENBRAINZ_USER` de `.env`.
+
 Le jeton se trouve sur <https://listenbrainz.org/settings/>. La commande le demande sans l'afficher ni le garder dans l'historique du terminal :
 
 ```bash

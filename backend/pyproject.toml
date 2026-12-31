@@ -4,7 +4,8 @@ version = "0.0.0"
 description = "Arcana Musica API and synchronisation jobs"
 license = "GPL-3.0-only"
 requires-python = ">=3.14,<3.15"
-dependencies = ["boto3==1.45.11"]
+# Both are provided by the Lambda runtime.
+dependencies = ["boto3==1.45.11", "urllib3>=2.5,<3"]
 
 [dependency-groups]
 dev = ["moto[dynamodb]==5.2.7"]

@@ -8,6 +8,7 @@ VALID = {
     "DNS_ZONE_ID": "Z0000000EXAMPLE",
     "BUDGET_LIMIT_USD": "10",
     "BUDGET_EMAIL": "me@example.com",
+    "LISTENBRAINZ_USER": "someone",
 }
 
 

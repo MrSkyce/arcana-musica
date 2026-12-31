@@ -1,7 +1,7 @@
 # arcana-musica
 Arcana Musica: a self-hosted music companion. Track what you listen to (streaming, CDs, vinyl), rate bands, albums and tracks, explore the links between bands through shared musicians, and discover new releases.
 
-> Work in progress: the V1 is specified in [`openspec/`](openspec/changes/v1-arcana-musica/), and only sign-in, navigation and the infrastructure exist so far.
+> Work in progress: the V1 is specified in [`openspec/`](openspec/changes/v1-arcana-musica/), and only sign-in, the listening history (ListenBrainz and Google Takeout) and the infrastructure exist so far.
 
 ## Repository layout
 
@@ -35,7 +35,8 @@ The same checks run on GitHub for each pull request.
 # Python: lint, format, types, tests
 uv run ruff check
 uv run ruff format --check
-uv run mypy backend infra
+uv run mypy backend
+uv run mypy infra
 uv run pytest
 
 # Frontend: lint, tests, build

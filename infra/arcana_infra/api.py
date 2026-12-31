@@ -1,38 +1,49 @@
-from pathlib import Path
-
-from aws_cdk import Duration, RemovalPolicy
+from aws_cdk import Duration
 from aws_cdk import aws_apigatewayv2 as apigw
-from aws_cdk import aws_lambda as lambda_
-from aws_cdk import aws_logs as logs
+from aws_cdk import aws_dynamodb as dynamodb
 from aws_cdk.aws_apigatewayv2_authorizers import HttpJwtAuthorizer
 from aws_cdk.aws_apigatewayv2_integrations import HttpLambdaIntegration
 from constructs import Construct
 
 from arcana_infra.auth import Auth
+from arcana_infra.functions import BackendFunction
+from arcana_infra.sync import Sync
 
-BACKEND_SOURCE = Path(__file__).parents[2] / "backend" / "src"
+GET, POST = apigw.HttpMethod.GET, apigw.HttpMethod.POST
+ROUTES = [
+    (GET, "/api/me"),
+    (GET, "/api/listens"),
+    (GET, "/api/sync"),
+    (POST, "/api/sync"),
+    (POST, "/api/imports/takeout"),
+]
 
 
 class Api(Construct):
-    def __init__(self, scope: Construct, construct_id: str, auth: Auth, region: str) -> None:
+    def __init__(
+        self,
+        scope: Construct,
+        construct_id: str,
+        *,
+        auth: Auth,
+        table: dynamodb.ITableV2,
+        sync: Sync,
+        region: str,
+    ) -> None:
         super().__init__(scope, construct_id)
 
-        function = lambda_.Function(
+        function = BackendFunction(
             self,
             "Function",
-            runtime=lambda_.Runtime.PYTHON_3_14,
-            architecture=lambda_.Architecture.ARM_64,
-            handler="arcana_musica.handlers.api.handler",
-            code=lambda_.Code.from_asset(str(BACKEND_SOURCE), exclude=["**/__pycache__"]),
-            memory_size=512,
-            timeout=Duration.seconds(10),
-            log_group=logs.LogGroup(
-                self,
-                "Logs",
-                retention=logs.RetentionDays.ONE_MONTH,
-                removal_policy=RemovalPolicy.DESTROY,
-            ),
+            "api",
+            timeout=Duration.seconds(20),
+            environment={
+                "TABLE_NAME": table.table_name,
+                "SYNC_FUNCTION_NAME": sync.function.function_name,
+            },
         )
+        table.grant_read_write_data(function)
+        sync.function.grant_invoke(function)
 
         self.http_api = apigw.HttpApi(
             self,
@@ -52,9 +63,7 @@ class Api(Construct):
             auto_deploy=True,
             throttle=apigw.ThrottleSettings(rate_limit=20, burst_limit=40),
         )
-        self.http_api.add_routes(
-            path="/api/me",
-            methods=[apigw.HttpMethod.GET],
-            integration=HttpLambdaIntegration("Integration", function),
-        )
+        integration = HttpLambdaIntegration("Integration", function)
+        for method, path in ROUTES:
+            self.http_api.add_routes(path=path, methods=[method], integration=integration)
         self.origin_domain = f"{self.http_api.api_id}.execute-api.{region}.amazonaws.com"
