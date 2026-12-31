@@ -154,6 +154,7 @@ def test_pages_forbid_foreign_scripts_and_framing(web_app: Template) -> None:
     text = json.dumps(policy)
 
     assert "default-src 'none'" in text
+    assert "img-src 'self' data: https://coverartarchive.org https://archive.org" in text
     assert "script-src 'self';" in text
     assert "frame-ancestors 'none'" in text
     assert "unsafe" not in text
@@ -198,12 +199,23 @@ def test_token_is_only_known_by_name(web_app: Template) -> None:
     )
 
 
-def test_only_the_synchronisation_reads_the_token(web_app: Template) -> None:
+def test_the_api_cannot_read_the_token(web_app: Template) -> None:
     policies = web_app.find_resources("AWS::IAM::Policy")
     readers = [name for name, policy in policies.items() if "listenbrainz-token" in str(policy)]
 
-    assert len(readers) == 1
-    assert readers[0].startswith("SyncFunction")
+    assert len(readers) == 2
+    assert not [name for name in readers if not name.startswith(("SyncFunction", "Enrichment"))]
+
+
+def test_a_failing_task_is_set_apart_after_three_attempts(web_app: Template) -> None:
+    web_app.resource_properties_count_is("AWS::SQS::Queue", {"FifoQueue": True}, 2)
+    web_app.has_resource_properties(
+        "AWS::SQS::Queue", {"RedrivePolicy": Match.object_like({"maxReceiveCount": 3})}
+    )
+
+
+def test_tasks_run_one_at_a_time(web_app: Template) -> None:
+    web_app.has_resource_properties("AWS::Lambda::EventSourceMapping", {"BatchSize": 1})
 
 
 def test_every_api_route_is_handled(web_app: Template) -> None:

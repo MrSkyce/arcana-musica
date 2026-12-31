@@ -1,0 +1,934 @@
+{
+ "created": "2026-12-31T17:52:40.530Z",
+ "count": 28,
+ "offset": 0,
+ "recordings": [
+  {
+   "id": "1d346f37-86ad-4f1f-9822-195efbf175d9",
+   "score": 100,
+   "title": "Glory Box",
+   "length": 215173,
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead"
+     }
+    }
+   ],
+   "first-release-date": "1995",
+   "releases": [
+    {
+     "id": "98400b75-8985-4c98-81be-299ab2aa3ecd",
+     "count": 1,
+     "title": "HITS 95, Volume 1",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "name": "Various Artists",
+       "artist": {
+        "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+        "name": "Various Artists",
+        "disambiguation": "add compilations to this artist"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "e92b21d3-d695-44d5-bd0d-afd74ad25bbe",
+      "title": "HITS 95 vol 1",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     },
+     "date": "1995",
+     "country": "FR",
+     "track-count": 21,
+     "media": [
+      {
+       "id": "8088e57c-54b8-32d7-a76b-7e68f724ecc7",
+       "position": 1,
+       "format": "CD",
+       "track": [
+        {
+         "id": "1f7fada2-9cc0-4074-8ddf-b5ab58470c69",
+         "number": "19",
+         "title": "Glory Box",
+         "length": 215173
+        }
+       ],
+       "track-count": 21,
+       "track-offset": 18
+      }
+     ]
+    }
+   ],
+   "tags": [
+    {
+     "count": 1,
+     "name": "electronic"
+    },
+    {
+     "count": 1,
+     "name": "downtempo"
+    },
+    {
+     "count": 1,
+     "name": "trip hop"
+    }
+   ]
+  },
+  {
+   "id": "b8d338d2-545b-4f97-a943-f8391f2bfb09",
+   "score": 100,
+   "title": "Glory Box",
+   "length": 332000,
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead"
+     }
+    }
+   ],
+   "first-release-date": "2024-04-26",
+   "releases": [
+    {
+     "id": "88bf8e9b-be05-43ce-b026-93b74e10c228",
+     "count": 2,
+     "title": "Roseland NYC Live",
+     "status": "Official",
+     "disambiguation": "Limited Edition, Remastered, 25th Anniversary Edition",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "ce61f4a8-db95-3608-93de-53f9ecb1b8d2",
+      "title": "Roseland NYC Live",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Live"
+      ]
+     },
+     "date": "2024-04-26",
+     "country": "XE",
+     "track-count": 14,
+     "media": [
+      {
+       "id": "e6e1f22b-a9f1-44e6-be78-31add1c75cb0",
+       "position": 2,
+       "format": "12\" Vinyl",
+       "track": [
+        {
+         "id": "8f9d9475-7ea5-4a88-a379-5008143c79e1",
+         "number": "C1",
+         "title": "Glory Box",
+         "length": 332000
+        }
+       ],
+       "track-count": 7,
+       "track-offset": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "6c7fadb6-2cca-4a20-b8df-9994e7008cb2",
+   "score": 100,
+   "title": "Glory Box",
+   "length": 337200,
+   "disambiguation": "live, 1997‐07‐24: Roseland Ballroom, New York, NY, USA",
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead"
+     }
+    }
+   ],
+   "first-release-date": "1998-11-02",
+   "releases": [
+    {
+     "id": "ee9cbd4e-9624-4c2a-ab9a-015e119ba5ff",
+     "count": 1,
+     "title": "Roseland NYC Live 25",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "ce61f4a8-db95-3608-93de-53f9ecb1b8d2",
+      "title": "Roseland NYC Live",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Live"
+      ]
+     },
+     "date": "2023-11-02",
+     "country": "XW",
+     "track-count": 14,
+     "media": [
+      {
+       "id": "c404530f-0787-3037-b0d2-1e08d23e5bdd",
+       "position": 1,
+       "format": "Digital Media",
+       "track": [
+        {
+         "id": "03dcc54e-9f60-4b62-9b96-c26f2ad26cc0",
+         "number": "8",
+         "title": "Glory Box",
+         "length": 331000
+        }
+       ],
+       "track-count": 14,
+       "track-offset": 7
+      }
+     ]
+    },
+    {
+     "id": "450d91d8-13e5-4d4d-acd5-166ce9b7edd0",
+     "count": 1,
+     "title": "Roseland NYC Live",
+     "status": "Official",
+     "disambiguation": "25th anniversary edition",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "ce61f4a8-db95-3608-93de-53f9ecb1b8d2",
+      "title": "Roseland NYC Live",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Live"
+      ]
+     },
+     "date": "2024-04-26",
+     "country": "XE",
+     "track-count": 14,
+     "media": [
+      {
+       "id": "020f478f-29e2-3b59-9b22-f5b0c205fc95",
+       "position": 1,
+       "format": "CD",
+       "track": [
+        {
+         "id": "8791d681-e5a0-445b-8a53-ac0fbbf3811f",
+         "number": "8",
+         "title": "Glory Box",
+         "length": 331533
+        }
+       ],
+       "track-count": 14,
+       "track-offset": 7
+      }
+     ]
+    },
+    {
+     "id": "d3f1b3cb-8d67-42e1-bfbd-d06e4e1708c4",
+     "count": 1,
+     "title": "Roseland NYC Live",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "ce61f4a8-db95-3608-93de-53f9ecb1b8d2",
+      "title": "Roseland NYC Live",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Live"
+      ]
+     },
+     "date": "1998-11-26",
+     "country": "JP",
+     "track-count": 11,
+     "media": [
+      {
+       "id": "190aabb9-8631-3c5f-8f49-b8db2e496d00",
+       "position": 1,
+       "format": "CD",
+       "track": [
+        {
+         "id": "b28dff90-0ecf-4e81-b42e-e246eec444a0",
+         "number": "8",
+         "title": "Glory Box",
+         "length": 337200
+        }
+       ],
+       "track-count": 11,
+       "track-offset": 7
+      }
+     ]
+    },
+    {
+     "id": "3f7fbde4-259c-4652-b244-f4b420d93543",
+     "count": 1,
+     "title": "Roseland NYC Live",
+     "status": "Official",
+     "disambiguation": "made in Germany by PMDC",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "ce61f4a8-db95-3608-93de-53f9ecb1b8d2",
+      "title": "Roseland NYC Live",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Live"
+      ]
+     },
+     "date": "1998",
+     "country": "XE",
+     "track-count": 11,
+     "media": [
+      {
+       "id": "24521b6c-6889-367b-85c7-de884efb6774",
+       "position": 1,
+       "format": "CD",
+       "track": [
+        {
+         "id": "1d23bdc7-7c4c-4e77-b832-5856c8762c00",
+         "number": "8",
+         "title": "Glory Box",
+         "length": 337200
+        }
+       ],
+       "track-count": 11,
+       "track-offset": 7
+      }
+     ]
+    },
+    {
+     "id": "37ddc22b-055f-4db7-a691-3dcd62bc4ed2",
+     "count": 1,
+     "title": "The Ultimate Headphone & Hi‐Fi Album",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "name": "Various Artists",
+       "artist": {
+        "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+        "name": "Various Artists",
+        "disambiguation": "add compilations to this artist"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "9404fd83-b418-42ab-8cf1-6b8aedabddf4",
+      "title": "The Ultimate Headphone & Hi‐Fi Album",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     },
+     "date": "2019-11-01",
+     "country": "DZ",
+     "track-count": 33,
+     "media": [
+      {
+       "id": "dc7ab83e-ac31-3ff3-bae5-a6793dd98353",
+       "position": 1,
+       "format": "Digital Media",
+       "track": [
+        {
+         "id": "8c023286-0509-4306-b173-d6646421ba34",
+         "number": "3",
+         "title": "Glory Box (live)",
+         "length": 337200
+        }
+       ],
+       "track-count": 33,
+       "track-offset": 2
+      }
+     ]
+    }
+   ],
+   "tags": [
+    {
+     "count": 0,
+     "name": "trip-hop"
+    },
+    {
+     "count": 4,
+     "name": "electronic"
+    },
+    {
+     "count": 2,
+     "name": "downtempo"
+    },
+    {
+     "count": 0,
+     "name": "alternative rock"
+    },
+    {
+     "count": 1,
+     "name": "ambient"
+    },
+    {
+     "count": 1,
+     "name": "dance"
+    },
+    {
+     "count": 0,
+     "name": "electronica"
+    },
+    {
+     "count": 3,
+     "name": "acid jazz"
+    },
+    {
+     "count": 1,
+     "name": "classical crossover"
+    },
+    {
+     "count": 5,
+     "name": "trip hop"
+    },
+    {
+     "count": 0,
+     "name": "pop/rock"
+    },
+    {
+     "count": 0,
+     "name": "alternative/indie rock"
+    },
+    {
+     "count": 0,
+     "name": "alternative pop/rock"
+    },
+    {
+     "count": 0,
+     "name": "adult alternative pop/rock"
+    }
+   ]
+  },
+  {
+   "id": "12c5c027-4dd8-4ae5-94f8-6783b0b316a8",
+   "score": 100,
+   "title": "Glory Box",
+   "length": 196000,
+   "disambiguation": "part of \"The Late Night Mix\" DJ mix",
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead"
+     }
+    }
+   ],
+   "first-release-date": "2000",
+   "releases": [
+    {
+     "id": "7773573f-d6ee-42fc-b0c1-f1cdbaebc2e3",
+     "count": 2,
+     "title": "The Late Night Mix",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "name": "Various Artists",
+       "artist": {
+        "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+        "name": "Various Artists",
+        "disambiguation": "add compilations to this artist"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "802202c1-00a9-30af-8e66-37699512a509",
+      "title": "The Late Night Mix",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation",
+       "DJ-mix"
+      ]
+     },
+     "date": "2000",
+     "country": "GB",
+     "track-count": 38,
+     "media": [
+      {
+       "id": "35ada100-6a34-3c3b-9fe5-eb1084b4f670",
+       "position": 1,
+       "format": "CD",
+       "track": [
+        {
+         "id": "1f9af803-4eb3-38c1-8bbf-ac502858026f",
+         "number": "2",
+         "title": "Glory Box",
+         "length": 199000
+        }
+       ],
+       "track-count": 19,
+       "track-offset": 1
+      }
+     ]
+    },
+    {
+     "id": "4bcf4f01-d72e-4b45-9805-a3d5b5a96162",
+     "count": 2,
+     "title": "The Late Night Mix",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "name": "Various Artists",
+       "artist": {
+        "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+        "name": "Various Artists",
+        "disambiguation": "add compilations to this artist"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "802202c1-00a9-30af-8e66-37699512a509",
+      "title": "The Late Night Mix",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation",
+       "DJ-mix"
+      ]
+     },
+     "date": "2000",
+     "country": "AU",
+     "track-count": 29,
+     "media": [
+      {
+       "id": "c63108ec-2a17-383f-837d-a37d1a450e0f",
+       "position": 1,
+       "format": "CD",
+       "track": [
+        {
+         "id": "8000e5c2-0529-3633-8e5b-3912f4f124b0",
+         "number": "2",
+         "title": "Glory Box",
+         "length": 196000
+        }
+       ],
+       "track-count": 15,
+       "track-offset": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b942a0e0-0be7-495c-a60e-9d63610d0c98",
+   "score": 100,
+   "title": "Glory Box",
+   "length": 289000,
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead"
+     }
+    }
+   ],
+   "first-release-date": "1994-10-17",
+   "releases": [
+    {
+     "id": "50e0d4c5-d860-401a-aed2-f70ac9962373",
+     "count": 2,
+     "title": "2 for 1: Dummy / Portishead",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "d84632c7-1cd0-4cc5-ab7e-a7f77128306f",
+      "title": "Dummy / Portishead",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     },
+     "date": "2009",
+     "country": "ZA",
+     "track-count": 21,
+     "media": [
+      {
+       "id": "8ae51a53-ef06-3f81-a9e7-468ad5bf4a7d",
+       "position": 1,
+       "format": "CD",
+       "track": [
+        {
+         "id": "0ba2f1be-bfbc-4295-92ea-ebf32c12411d",
+         "number": "10",
+         "title": "Glory Box",
+         "length": 289000
+        }
+       ],
+       "track-count": 10,
+       "track-offset": 9
+      }
+     ]
+    },
+    {
+     "id": "29a14c78-74ad-44d0-9d51-1613701248cb",
+     "count": 1,
+     "title": "Dummy",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "48140466-cff6-3222-bd55-63c27e43190d",
+      "title": "Dummy",
+      "primary-type": "Album"
+     },
+     "date": "2008-03-24",
+     "country": "GB",
+     "track-count": 10,
+     "media": [
+      {
+       "id": "6193907d-7f10-399a-98ed-fe488c55a825",
+       "position": 1,
+       "format": "12\" Vinyl",
+       "track": [
+        {
+         "id": "8da83018-56ab-41fb-b83b-81a1e39fc75f",
+         "number": "B5",
+         "title": "Glory Box",
+         "length": 289000
+        }
+       ],
+       "track-count": 10,
+       "track-offset": 9
+      }
+     ]
+    },
+    {
+     "id": "f3f1fbda-df20-4ee3-af8b-b64ebf9605cf",
+     "count": 1,
+     "title": "Dummy",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "48140466-cff6-3222-bd55-63c27e43190d",
+      "title": "Dummy",
+      "primary-type": "Album"
+     },
+     "date": "1994-10-17",
+     "country": "GB",
+     "track-count": 10,
+     "media": [
+      {
+       "id": "c271f523-f883-3933-bb82-42bc132b8ad4",
+       "position": 1,
+       "format": "12\" Vinyl",
+       "track": [
+        {
+         "id": "027c31b1-2b5c-3350-a82e-83b852afa8d1",
+         "number": "B5",
+         "title": "Glory Box",
+         "length": 289000
+        }
+       ],
+       "track-count": 10,
+       "track-offset": 9
+      }
+     ]
+    },
+    {
+     "id": "f5804905-6e8d-45dc-bae9-b36c64ccc99b",
+     "count": 1,
+     "title": "Dummy",
+     "status": "Official",
+     "disambiguation": "20th Anniversary Reissue 180gram",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "48140466-cff6-3222-bd55-63c27e43190d",
+      "title": "Dummy",
+      "primary-type": "Album"
+     },
+     "date": "2014-08-25",
+     "country": "GB",
+     "track-count": 10,
+     "media": [
+      {
+       "id": "d44a03bb-6e51-459d-965d-cb8d166bc447",
+       "position": 1,
+       "format": "12\" Vinyl",
+       "track": [
+        {
+         "id": "7c421b01-8ea2-49f6-9882-e34282988758",
+         "number": "B5",
+         "title": "Glory Box",
+         "length": 289000
+        }
+       ],
+       "track-count": 10,
+       "track-offset": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b62f1d39-8a65-429c-a5bc-c822fe0261ce",
+   "score": 99,
+   "title": "Glory Box",
+   "length": 305440,
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead"
+     }
+    }
+   ],
+   "first-release-date": "2001-05-07",
+   "releases": [
+    {
+     "id": "dc684860-849c-4f07-aaa2-73cca42bb699",
+     "count": 2,
+     "title": "Sounds of Mystery",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "name": "Various Artists",
+       "artist": {
+        "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+        "name": "Various Artists",
+        "disambiguation": "add compilations to this artist"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "cd0abca5-ccea-4c5c-ae80-a09e17a1a488",
+      "title": "Sounds of Mystery",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     },
+     "date": "2001-05-07",
+     "country": "XE",
+     "track-count": 34,
+     "media": [
+      {
+       "id": "b1cc020c-9c7d-3983-87e2-a03d383ceacc",
+       "position": 2,
+       "format": "CD",
+       "track": [
+        {
+         "id": "3bc41729-0841-4011-8ccd-5f3bed659561",
+         "number": "1",
+         "title": "Glory Box",
+         "length": 305440
+        }
+       ],
+       "track-count": 17,
+       "track-offset": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c5a40fa7-5aca-40b5-8249-a838a35839d8",
+   "score": 99,
+   "title": "Glory Box",
+   "length": 54000,
+   "disambiguation": "part of “Apple Music 100 Best Albums” DJ‐mix",
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead"
+     }
+    }
+   ],
+   "first-release-date": "2024-05-22",
+   "releases": [
+    {
+     "id": "ab8b0d32-691d-48e4-bc85-6cd9af5539c8",
+     "count": 1,
+     "title": "Apple Music 100 Best Albums",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "joinphrase": " & ",
+       "name": "Zane Lowe",
+       "artist": {
+        "id": "60c693ce-2121-47c5-bc20-975e43137e48",
+        "name": "Zane Lowe",
+        "disambiguation": "radio DJ, live DJ, record producer and television presenter"
+       }
+      },
+      {
+       "name": "Gus Mejia",
+       "artist": {
+        "id": "4acd55bc-c320-48e8-95b9-8c8b863474e6",
+        "name": "Gus Mejia"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "2231529b-504a-4dcb-9d43-8e2aece92b15",
+      "title": "Apple Music 100 Best Albums",
+      "primary-type": "Album",
+      "secondary-types": [
+       "DJ-mix"
+      ]
+     },
+     "date": "2024-05-22",
+     "country": "XW",
+     "track-count": 69,
+     "media": [
+      {
+       "id": "81eab89e-e6a5-307b-a7e8-d8bd06398665",
+       "position": 1,
+       "format": "Digital Media",
+       "track": [
+        {
+         "id": "b80ae366-0d76-4fba-b9ce-99af7bc80c86",
+         "number": "62",
+         "title": "Glory Box",
+         "length": 54000
+        }
+       ],
+       "track-count": 69,
+       "track-offset": 61
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "8f88fcfa-b6ba-4c9b-ac41-769bd910da25",
+   "score": 99,
+   "title": "Glory Box",
+   "length": 294000,
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead"
+     }
+    }
+   ],
+   "first-release-date": "2009",
+   "releases": [
+    {
+     "id": "2ac44ff8-8c3b-47bb-b59b-2feaaaa6757f",
+     "count": 2,
+     "title": "Collect Your Classic Albums",
+     "status": "Official",
+     "artist-credit": [
+      {
+       "name": "Various Artists",
+       "artist": {
+        "id": "89ad4ac3-39f7-470e-963a-56509c546377",
+        "name": "Various Artists",
+        "disambiguation": "add compilations to this artist"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "dfdbde54-ada5-44e0-b647-5089dbf5afe2",
+      "title": "Collect Your Classic Albums",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     },
+     "date": "2009",
+     "country": "NL",
+     "track-count": 40,
+     "media": [
+      {
+       "id": "86d508df-0fa5-3b79-8169-28717f5cce54",
+       "position": 2,
+       "format": "CD",
+       "track": [
+        {
+         "id": "fecf5505-0026-40a8-91f3-d23a5ea7951c",
+         "number": "19",
+         "title": "Glory Box",
+         "length": 294000
+        }
+       ],
+       "track-count": 20,
+       "track-offset": 18
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -10,6 +10,7 @@ from constructs import Construct
 from arcana_infra.api import Api
 from arcana_infra.auth import Auth
 from arcana_infra.config import Config
+from arcana_infra.enrichment import Enrichment
 from arcana_infra.sync import Sync
 from arcana_infra.web import Web
 
@@ -33,8 +34,17 @@ class AppStack(Stack):
         super().__init__(scope, construct_id, **kwargs)
 
         auth = Auth(self, "Auth", config, self.region)
-        sync = Sync(self, "Sync", config, table)
-        api = Api(self, "Api", auth=auth, table=table, sync=sync, region=self.region)
+        enrichment = Enrichment(self, "Enrichment", table)
+        sync = Sync(self, "Sync", config, table, enrichment)
+        api = Api(
+            self,
+            "Api",
+            auth=auth,
+            table=table,
+            sync=sync,
+            enrichment=enrichment,
+            region=self.region,
+        )
         Web(
             self,
             "Web",

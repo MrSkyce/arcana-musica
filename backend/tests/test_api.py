@@ -2,28 +2,49 @@ import json
 from typing import Any
 
 import pytest
-from factories import NOON, listen
+from factories import NOON, FakeHttp, FakeQueue, answer, listen, recorded
 
+from arcana_musica.connectors.musicbrainz import MusicBrainz
+from arcana_musica.domain.catalog import Album, Artist, Credit, Match, Period, Relation, Summary
+from arcana_musica.domain.enrichment import FRESH_SECONDS, Task, TrackName
 from arcana_musica.domain.sync import SyncState
 from arcana_musica.handlers.api import PAGE_SIZE, Services, handle
+from arcana_musica.repositories.catalog import CatalogRepository
 from arcana_musica.repositories.listens import ListenRepository
+from arcana_musica.repositories.matches import (
+    AttachmentReader,
+    CorrectionRepository,
+    MatchRepository,
+)
 from arcana_musica.repositories.sync_state import SyncStateRepository
 
 
 class Api:
     def __init__(self, table: Any) -> None:
         self.started = 0
+        self.queue = FakeQueue()
+        self.http = FakeHttp()
         self.services = Services(
-            ListenRepository(table), SyncStateRepository(table), self._start, lambda: NOON
+            ListenRepository(table),
+            SyncStateRepository(table),
+            self._start,
+            AttachmentReader(table),
+            CorrectionRepository(table),
+            CatalogRepository(table),
+            MusicBrainz("Test/1", lambda: None, self.http, lambda _: None),  # type: ignore[arg-type]
+            self.queue,
+            lambda: NOON,
         )
+        self.matches = MatchRepository(table)
 
     def _start(self) -> None:
         self.started += 1
 
-    def call(self, route: str, body: Any = None, **query: str) -> tuple[int, Any]:
+    def call(self, route: str, body: Any = None, mbid: str = "", **query: str) -> tuple[int, Any]:
         event = {
             "routeKey": route,
             "queryStringParameters": query or None,
+            "pathParameters": {"id": mbid} if mbid else None,
             "body": body if isinstance(body, str) else json.dumps(body),
             "requestContext": {"authorizer": {"jwt": {"claims": {"sub": "user-1"}}}},
         }
@@ -67,6 +88,8 @@ def test_history_is_paginated(api: Api) -> None:
         "title": "Titre 0",
         "album": None,
         "source": "listenbrainz",
+        "recognition": "pending",
+        "artists": [],
     }
 
 
@@ -135,3 +158,169 @@ def test_imports_takeout_listens_once(api: Api) -> None:
 def test_refuses_an_invalid_import_as_a_whole(api: Api, body: Any) -> None:
     assert api.call("POST /api/imports/takeout", body)[0] == 400
     assert api.call("GET /api/listens")[1]["listens"] == []
+
+
+BAND, PERSON, OLD, ALBUM, RECORDING = (f"{i}0000000-0000-4000-8000-000000000000" for i in range(5))
+NAME = TrackName("Les Phares Imaginaires", "Marée basse")
+FOUND = Match(RECORDING, "Marée basse", (Credit(BAND, "Les Phares"),), ALBUM, "Grandes marées")
+
+
+def enriched(api: Api) -> None:
+    catalog = api.services.catalog
+    member = Relation(
+        "member", PERSON, "Ada", True, False, ("guitar",), (Period("1990", "1995", True),)
+    )
+    band = Artist(BAND, "Les Phares", False, "FR", ("rock",), (member,), "Q1")
+    albums = [Album(ALBUM, "Grandes marées", "album", "1991")]
+    catalog.save_artist(band, albums, Summary("Un groupe.", "https://fr.example", "fr"), NOON)
+    bands = [
+        Relation("member", mbid, name, False, True) for mbid, name in ((BAND, "A"), (OLD, "B"))
+    ]
+    catalog.save_member(Artist(PERSON, "Ada", True, relations=tuple(bands)), NOON)
+
+
+def test_history_tells_what_was_recognised(api: Api) -> None:
+    api.services.listens.save([listen(NOON), listen(NOON - 60, "Inconnu"), listen(NOON - 90, "?")])
+    api.matches.save(NAME, FOUND, NOON)
+    api.matches.save(TrackName(NAME.artist, "Inconnu"), None, NOON)
+
+    first, second, third = api.call("GET /api/listens")[1]["listens"]
+
+    assert first["recognition"] == "matched"
+    assert first["artists"] == [{"id": BAND, "name": "Les Phares"}]
+    assert first["album"] == "Grandes marées"
+    assert (second["recognition"], second["title"]) == ("unmatched", "Inconnu")
+    assert third["recognition"] == "pending"
+
+
+def test_artist_page(api: Api) -> None:
+    api.services.listens.save([listen(NOON), listen(NOON - 60), listen(NOON - 90, "Autre")])
+    api.matches.save(NAME, FOUND, NOON)
+    enriched(api)
+
+    status, page = api.call("GET /api/artists/{id}", mbid=BAND)
+
+    assert status == 200
+    assert (page["name"], page["country"], page["genres"]) == ("Les Phares", "FR", ["rock"])
+    assert not page["pending"]
+    assert page["summary"] == {"text": "Un groupe.", "url": "https://fr.example", "language": "fr"}
+    assert page["listenCount"] == 2
+    assert page["latestListens"][0]["listenedAt"] == NOON
+    assert page["albums"][0]["title"] == "Grandes marées"
+    assert page["relations"] == [
+        {
+            "kind": "member",
+            "id": PERSON,
+            "name": "Ada",
+            "outgoing": False,
+            "roles": ["guitar"],
+            "periods": [{"begin": "1990", "end": "1995", "ended": True}],
+            "current": False,
+            "otherBands": [{"id": OLD, "name": "B"}],
+        }
+    ]
+
+
+def test_artist_waiting_for_its_details(api: Api) -> None:
+    api.services.listens.save([listen(NOON)])
+    api.matches.save(NAME, FOUND, NOON)
+
+    page = api.call("GET /api/artists/{id}", mbid=BAND)[1]
+
+    assert (page["name"], page["pending"], page["listenCount"]) == ("Les Phares", True, 1)
+
+
+def test_former_identifier_of_an_artist(api: Api) -> None:
+    former = Match(RECORDING, "Marée basse", (Credit(OLD, "Les Phares"),))
+    api.services.listens.save([listen(NOON)])
+    api.matches.save(NAME, former, NOON)
+    enriched(api)
+    api.services.catalog.save_merge(OLD, BAND, NOON)
+
+    page = api.call("GET /api/artists/{id}", mbid=OLD)[1]
+
+    assert (page["id"], page["listenCount"]) == (BAND, 1)
+
+
+def test_unknown_artist(api: Api) -> None:
+    assert api.call("GET /api/artists/{id}", mbid=BAND)[0] == 404
+    assert api.call("GET /api/artists/{id}", mbid="oops")[0] == 400
+
+
+def test_refresh_is_queued(api: Api) -> None:
+    assert api.call("POST /api/artists/{id}/refresh", mbid=BAND)[0] == 202
+    assert api.queue.tasks == [Task("artist", mbid=BAND, force=True)]
+
+
+def test_tracks_are_read_once_a_month(api: Api) -> None:
+    api.http.responses = [recorded("musicbrainz_releases")]
+
+    first = api.call("GET /api/albums/{id}/tracks", mbid=ALBUM)[1]
+    second = api.call("GET /api/albums/{id}/tracks", mbid=ALBUM)[1]
+
+    assert first == second
+    assert first["tracks"][0]["title"] == "Mysterons"
+    assert len(api.http.requests) == 1
+
+
+def test_old_tracks_are_shown_when_the_source_fails(api: Api) -> None:
+    api.services.catalog.save_tracks(ALBUM, [], NOON - FRESH_SECONDS)
+    api.http.responses = [answer({}, status=400)]
+
+    assert api.call("GET /api/albums/{id}/tracks", mbid=ALBUM) == (200, {"tracks": []})
+
+
+def test_source_failure_is_told(api: Api) -> None:
+    api.http.responses = [answer({}, status=400)]
+
+    assert api.call("GET /api/albums/{id}/tracks", mbid=ALBUM)[0] == 502
+
+
+def test_unmatched_tracks_most_heard_first(api: Api) -> None:
+    titles = ["Une fois", "Deux fois", "Deux fois"]
+    api.services.listens.save(listen(NOON - i * 60, title) for i, title in enumerate(titles))
+    for title in titles:
+        api.matches.save(TrackName(NAME.artist, title), None, NOON)
+
+    tracks = api.call("GET /api/listens/unmatched")[1]["tracks"]
+
+    assert [(track["title"], track["listenCount"]) for track in tracks] == [
+        ("Deux fois", 2),
+        ("Une fois", 1),
+    ]
+
+
+def test_suggestions(api: Api) -> None:
+    api.http.responses = [recorded("musicbrainz_search_official")]
+
+    query = {"artist": "Portishead", "title": "Glory Box"}
+    tracks = api.call("GET /api/tracks/suggestions", **query)[1]["tracks"]
+
+    assert tracks[0]["album"] == "Dummy"
+    assert tracks[0]["artists"][0]["name"] == "Portishead"
+    assert api.call("GET /api/tracks/suggestions", artist="A")[0] == 400
+
+
+def test_correction_applies_to_past_and_future_listens(api: Api) -> None:
+    api.services.listens.save([listen(NOON - 60)])
+    api.matches.save(NAME, None, NOON)
+    recording = json.loads(recorded("musicbrainz_search_official").data)["recordings"][0]
+    api.http.responses = [answer(recording)]
+    body = {"artist": NAME.artist, "title": NAME.title, "recordingId": RECORDING}
+
+    assert api.call("PUT /api/corrections", body)[0] == 200
+    api.services.listens.save([listen(NOON)])
+    # The source changes its mind: the choice of the user stays.
+    api.matches.save(NAME, FOUND, NOON)
+
+    listens = api.call("GET /api/listens")[1]["listens"]
+    assert [item["recognition"] for item in listens] == ["corrected", "corrected"]
+    assert {item["artists"][0]["name"] for item in listens} == {"Portishead"}
+    assert api.call("GET /api/listens/unmatched")[1]["tracks"] == []
+    assert [task.kind for task in api.queue.tasks] == ["artist"]
+
+
+def test_invalid_correction_is_refused(api: Api) -> None:
+    body = {"artist": "A", "title": "B", "recordingId": "x"}
+
+    assert api.call("PUT /api/corrections", body)[0] == 400

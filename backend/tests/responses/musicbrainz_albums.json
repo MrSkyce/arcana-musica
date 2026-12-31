@@ -1,0 +1,224 @@
+{
+ "release-groups": [
+  {
+   "id": "163339ab-813b-3d29-bba8-e1d5acf63cab",
+   "primary-type": "Album",
+   "first-release-date": "2008-04-08",
+   "title": "Third",
+   "secondary-types": [],
+   "disambiguation": ""
+  },
+  {
+   "disambiguation": "",
+   "secondary-types": [],
+   "title": "All Mine",
+   "primary-type": "Single",
+   "first-release-date": "1997-09-08",
+   "id": "193a4b3e-1dd0-31e0-9323-e3fc5b1b448b"
+  },
+  {
+   "id": "19d8fec6-6761-407d-b335-2b610e6063c4",
+   "secondary-types": [],
+   "first-release-date": "1994-12-20",
+   "primary-type": "Single",
+   "title": "Glory Box",
+   "disambiguation": ""
+  },
+  {
+   "secondary-types": [],
+   "primary-type": "Single",
+   "first-release-date": "2008-03-18",
+   "title": "Machine Gun",
+   "disambiguation": "",
+   "id": "1d1e0002-95ed-3c2c-b206-7bea41ef557d"
+  },
+  {
+   "disambiguation": "",
+   "title": "Over",
+   "first-release-date": "1997-11-10",
+   "primary-type": "Single",
+   "secondary-types": [],
+   "id": "3ac98669-3237-312d-b044-8e211abf3501"
+  },
+  {
+   "id": "46b38f09-e90b-39eb-b04f-002da20f7f96",
+   "disambiguation": "",
+   "secondary-types": [],
+   "title": "Portishead",
+   "primary-type": "Album",
+   "first-release-date": "1997-09-29"
+  },
+  {
+   "id": "48140466-cff6-3222-bd55-63c27e43190d",
+   "secondary-types": [],
+   "title": "Dummy",
+   "first-release-date": "1994-08-22",
+   "primary-type": "Album",
+   "disambiguation": ""
+  },
+  {
+   "id": "4f3c05cf-1a8b-483e-b1ab-9642b9cee99c",
+   "secondary-types": [
+    "Remix"
+   ],
+   "first-release-date": "2021-05-07",
+   "primary-type": "Single",
+   "title": "SOS (Diamond Setter Edit)",
+   "disambiguation": ""
+  },
+  {
+   "id": "5b4a33d5-7381-4b83-8ca9-b5bb0cff564a",
+   "disambiguation": "",
+   "title": "All Mine",
+   "first-release-date": "1997-09-08",
+   "primary-type": "EP",
+   "secondary-types": []
+  },
+  {
+   "primary-type": "Album",
+   "first-release-date": "2025-07-04",
+   "title": "Live in Paris 1997",
+   "secondary-types": [
+    "Live"
+   ],
+   "disambiguation": "",
+   "id": "68807aee-2631-480e-a55e-7a53eb94f3f3"
+  },
+  {
+   "id": "8029f958-4fa7-4bf5-841c-9fe06c07cf82",
+   "disambiguation": "",
+   "title": "SOS",
+   "first-release-date": "2016-06-22",
+   "primary-type": "Single",
+   "secondary-types": []
+  },
+  {
+   "id": "82fc8d35-3146-4d5e-bd8b-d97f1ae7693c",
+   "first-release-date": "2008-06-09",
+   "primary-type": "Single",
+   "title": "The Rip",
+   "secondary-types": [],
+   "disambiguation": ""
+  },
+  {
+   "id": "8a399961-ca70-3c62-b000-3684fb0fd73b",
+   "primary-type": "Single",
+   "first-release-date": "1994-06-06",
+   "title": "Numb",
+   "secondary-types": [],
+   "disambiguation": ""
+  },
+  {
+   "id": "91167070-c8a7-3b59-9caa-58c8acf7dec4",
+   "primary-type": "Album",
+   "first-release-date": "1995-06-07",
+   "title": "Glory Times",
+   "secondary-types": [
+    "Compilation"
+   ],
+   "disambiguation": ""
+  },
+  {
+   "secondary-types": [],
+   "title": "Cowboys",
+   "first-release-date": "1997",
+   "primary-type": "Single",
+   "disambiguation": "",
+   "id": "952da497-62da-4409-ae43-9f822e200927"
+  },
+  {
+   "disambiguation": "",
+   "title": "R.A.R.E (Reliving a Real Experience)",
+   "first-release-date": "2009-06-19",
+   "primary-type": "Album",
+   "secondary-types": [
+    "Mixtape/Street"
+   ],
+   "id": "9bf6cf4a-3302-4cd2-86eb-37010722ce4c"
+  },
+  {
+   "id": "a0441860-63d1-3414-847f-fe58bb90ea9f",
+   "secondary-types": [],
+   "title": "Only You",
+   "primary-type": "Single",
+   "first-release-date": "1997",
+   "disambiguation": ""
+  },
+  {
+   "disambiguation": "",
+   "title": "Chase the Tear",
+   "primary-type": "Single",
+   "first-release-date": "2009-12-09",
+   "secondary-types": [],
+   "id": "a87ef716-4659-4ecb-8941-16fb73c1f21f"
+  },
+  {
+   "disambiguation": "",
+   "secondary-types": [
+    "Live"
+   ],
+   "first-release-date": "1995",
+   "primary-type": "Album",
+   "title": "In Concert 652",
+   "id": "be8b93e3-874a-4a2f-b63f-e0568cc476ef"
+  },
+  {
+   "first-release-date": "1998-11-02",
+   "primary-type": "Album",
+   "title": "Roseland NYC Live",
+   "secondary-types": [
+    "Live"
+   ],
+   "disambiguation": "",
+   "id": "ce61f4a8-db95-3608-93de-53f9ecb1b8d2"
+  },
+  {
+   "primary-type": "EP",
+   "first-release-date": "1995-05-03",
+   "title": "L : Live",
+   "secondary-types": [
+    "Live"
+   ],
+   "disambiguation": "",
+   "id": "cf0054cf-1273-38bf-be77-7569ad078b1d"
+  },
+  {
+   "title": "Dummy / Portishead",
+   "first-release-date": "2009",
+   "primary-type": "Album",
+   "secondary-types": [
+    "Compilation"
+   ],
+   "disambiguation": "",
+   "id": "d84632c7-1cd0-4cc5-ab7e-a7f77128306f"
+  },
+  {
+   "id": "e3342ab7-cd75-4d58-b176-86579fe0e090",
+   "title": "Magic Doors",
+   "first-release-date": "2008",
+   "primary-type": "EP",
+   "secondary-types": [],
+   "disambiguation": ""
+  },
+  {
+   "id": "f52fc694-27f5-4521-9def-a1b5c31cad18",
+   "disambiguation": "",
+   "secondary-types": [
+    "Interview"
+   ],
+   "first-release-date": "1998-06-15",
+   "primary-type": "Other",
+   "title": "Reliving Past Times: The Interviews"
+  },
+  {
+   "id": "f9ea98b9-9941-35c4-9441-00158db3d469",
+   "disambiguation": "",
+   "secondary-types": [],
+   "first-release-date": "1994-06-25",
+   "primary-type": "Single",
+   "title": "Sour Times"
+  }
+ ],
+ "release-group-count": 25,
+ "release-group-offset": 0
+}

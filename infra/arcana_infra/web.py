@@ -35,6 +35,9 @@ function handler(event) {
 }
 """
 
+# Cover Art Archive answers with a redirection to the servers of archive.org.
+COVERS = "https://coverartarchive.org https://archive.org https://*.archive.org"
+
 
 class Web(Construct):
     def __init__(
@@ -143,10 +146,11 @@ class Web(Construct):
             "default-src": "'none'",
             "script-src": "'self'",
             "style-src": "'self'",
-            "img-src": "'self' data:",
+            "img-src": f"'self' data: {COVERS}",
             "manifest-src": "'self'",
             "worker-src": "'self'",
-            "connect-src": f"'self' {login_url}",
+            # The service worker fetches the covers to keep them.
+            "connect-src": f"'self' {login_url} {COVERS}",
             "base-uri": "'none'",
             "form-action": "'none'",
             "frame-ancestors": "'none'",

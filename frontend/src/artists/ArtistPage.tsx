@@ -1,0 +1,119 @@
+import { useCallback, useState } from 'react';
+import { Link, useParams } from 'react-router';
+
+import { useApi } from '../api/ApiContext';
+import { errorMessage } from '../api/client';
+import { count, formatMoment } from '../ui/format';
+import { LoadError } from '../ui/LoadError';
+import { useLoad } from '../ui/useLoad';
+import { type Artist, fetchArtist, refreshArtist } from './api';
+import { Discography } from './Discography';
+import { countryName } from './labels';
+import { Relations } from './Members';
+
+export function ArtistPage() {
+  const { id = '' } = useParams();
+  // Starts afresh when a link leads to another artist.
+  return <LoadedArtist key={id} id={id} />;
+}
+
+function LoadedArtist({ id }: { id: string }) {
+  const api = useApi();
+  const { data, error, reload } = useLoad(useCallback(() => fetchArtist(api, id), [api, id]));
+  return (
+    <section>
+      <p>
+        <Link to="/ecoutes">Retour aux écoutes</Link>
+      </p>
+      {error && <LoadError message={error} onRetry={reload} />}
+      {data ? <Details artist={data} /> : !error && <p className="muted">Chargement…</p>}
+    </section>
+  );
+}
+
+function Details({ artist }: { artist: Artist }) {
+  const { name, summary } = artist;
+  const country = artist.country && countryName(artist.country);
+  const facts = [country, ...artist.genres].filter(Boolean).join(' · ');
+  const search = `https://music.youtube.com/search?${new URLSearchParams({ q: name }).toString()}`;
+  return (
+    <>
+      <h1>{name}</h1>
+      {facts && <p className="muted">{facts}</p>}
+      {artist.pending && (
+        <p role="status" className="panel">
+          Les autres informations sont en cours de récupération. Revenez dans quelques heures.
+        </p>
+      )}
+      {summary && (
+        <p lang={summary.language}>
+          {summary.text}{' '}
+          <a className="touch" href={summary.url} target="_blank" rel="noreferrer" lang="fr">
+            Lire sur Wikipédia{summary.language !== 'fr' && ' (en anglais)'}
+          </a>
+        </p>
+      )}
+      <p>
+        <a href={search} target="_blank" rel="noreferrer">
+          Chercher dans YouTube Music
+        </a>
+      </p>
+
+      <Relations relations={artist.relations} />
+
+      {artist.albums.length > 0 && <h2>Discographie</h2>}
+      <Discography albums={artist.albums} />
+
+      <h2>{artist.listenCount > 0 ? count(artist.listenCount, 'écoute') : 'Aucune écoute'}</h2>
+      <ul className="links">
+        {artist.latestListens.map(({ id, title, listenedAt }) => (
+          <li key={id}>
+            <span>{title}</span>
+            <span className="muted small">{formatMoment(listenedAt)}</span>
+          </li>
+        ))}
+      </ul>
+
+      {!artist.pending && <Refresh id={artist.id} />}
+    </>
+  );
+}
+
+function Refresh({ id }: { id: string }) {
+  const api = useApi();
+  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [error, setError] = useState<string>();
+
+  async function refresh() {
+    setState('sending');
+    setError(undefined);
+    try {
+      await refreshArtist(api, id);
+      setState('sent');
+    } catch (cause) {
+      setState('idle');
+      setError(errorMessage(cause));
+    }
+  }
+
+  if (state === 'sent') {
+    return <p role="status">Actualisation demandée. Elle se fait en arrière-plan.</p>;
+  }
+  return (
+    <>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      <button
+        type="button"
+        className="secondary"
+        disabled={state === 'sending'}
+        onClick={() => void refresh()}
+      >
+        Actualiser les informations
+      </button>
+    </>
+  );
+}

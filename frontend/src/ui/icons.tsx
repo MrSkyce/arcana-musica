@@ -39,3 +39,9 @@ export const DiscoveryIcon = () => (
     <path d="m15.5 8.5-2 5-5 2 2-5z" />
   </Icon>
 );
+
+export const PencilIcon = () => (
+  <Icon>
+    <path d="m4 20 1-4L16 5l3 3L8 19z" />
+  </Icon>
+);

@@ -1,0 +1,64 @@
+import type { ApiClient } from '../api/client';
+
+export interface Period {
+  begin: string | null;
+  end: string | null;
+  ended: boolean;
+}
+
+export interface Relation {
+  kind: 'member' | 'alias' | 'subgroup';
+  id: string;
+  name: string;
+  /** For a member: true when the artist of the page belongs to the other one. */
+  outgoing: boolean;
+  roles: string[];
+  periods: Period[];
+  current: boolean;
+  otherBands: { id: string; name: string }[];
+}
+
+export type AlbumKind = 'album' | 'ep' | 'single' | 'live' | 'compilation' | 'other';
+
+export interface Album {
+  mbid: string;
+  title: string;
+  kind: AlbumKind;
+  released: string | null;
+}
+
+export interface Artist {
+  id: string;
+  name: string;
+  /** Its details have not been read yet. */
+  pending: boolean;
+  solo: boolean;
+  country: string | null;
+  genres: string[];
+  summary: { text: string; url: string; language: string } | null;
+  relations: Relation[];
+  albums: Album[];
+  listenCount: number;
+  latestListens: { id: string; listenedAt: number; title: string }[];
+}
+
+export interface Track {
+  mbid: string;
+  title: string;
+  disc: number;
+  position: number;
+  milliseconds: number | null;
+}
+
+export async function fetchArtist(api: ApiClient, id: string): Promise<Artist> {
+  return (await api.get(`/api/artists/${encodeURIComponent(id)}`)) as Artist;
+}
+
+export async function refreshArtist(api: ApiClient, id: string): Promise<void> {
+  await api.post(`/api/artists/${encodeURIComponent(id)}/refresh`);
+}
+
+export async function fetchTracks(api: ApiClient, albumId: string): Promise<Track[]> {
+  const path = `/api/albums/${encodeURIComponent(albumId)}/tracks`;
+  return ((await api.get(path)) as { tracks: Track[] }).tracks;
+}

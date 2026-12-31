@@ -1,0 +1,24 @@
+[
+ {
+  "artist_credit_id": 65,
+  "artist_credit_name": "Portishead",
+  "artist_mbids": [
+   "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11"
+  ],
+  "artist_name_arg": "Portishead",
+  "index": 0,
+  "recording_arg": "Glory Box",
+  "recording_mbid": "145f5c43-0ac2-4886-8b09-63d0e92ded5d",
+  "recording_name": "Glory Box",
+  "recording_name_arg": "Glory Box",
+  "release_mbid": "76df3287-6cda-33eb-8e9a-044b5e15ffdd",
+  "release_name": "Dummy",
+  "release_name_arg": null
+ },
+ {
+  "artist_name_arg": "Zzqx Inventé",
+  "index": 1,
+  "recording_name_arg": "Rien du tout zzqx",
+  "release_name_arg": null
+ }
+]

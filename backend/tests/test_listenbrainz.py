@@ -3,6 +3,7 @@ from typing import Any
 
 import pytest
 import urllib3
+from factories import FakeHttp
 
 from arcana_musica.connectors.listenbrainz import ListenBrainzSource
 from arcana_musica.domain.listens import Listen
@@ -32,19 +33,6 @@ UNMAPPED = {
     "recording_msid": "msid-2",
     "track_metadata": {"artist_name": "Inconnu", "track_name": "Démo", "release_name": ""},
 }
-
-
-class FakeHttp:
-    def __init__(self, *responses: Any) -> None:
-        self.responses = list(responses)
-        self.requests: list[dict[str, Any]] = []
-
-    def request(self, method: str, url: str, **options: Any) -> Any:
-        self.requests.append({"method": method, "url": url, **options})
-        response = self.responses.pop(0)
-        if isinstance(response, Exception):
-            raise response
-        return response
 
 
 def reply(listens: list[Any] | None = None, status: int = 200, **headers: str) -> Any:
@@ -104,10 +92,12 @@ def test_waits_before_exceeding_the_limit() -> None:
 def test_retries_after_a_temporary_failure() -> None:
     timeout = urllib3.exceptions.TimeoutError()
 
-    listens, _, waits = read(timeout, reply(status=503), reply([MAPPED]))
+    error_page = urllib3.HTTPResponse(b"<html>", status=200)
+
+    listens, _, waits = read(timeout, reply(status=503), error_page, reply([MAPPED]))
 
     assert len(listens) == 1
-    assert waits == [1, 2]
+    assert waits == [1, 2, 4]
 
 
 @pytest.mark.parametrize(
@@ -116,8 +106,8 @@ def test_retries_after_a_temporary_failure() -> None:
         ([reply(status=503)] * 4, "unavailable"),
         ([reply(status=429)] * 4, "rate_limited"),
         ([reply(status=401)], "unauthorized"),
-        ([reply(status=404)], "unexpected_response"),
-        ([urllib3.HTTPResponse(b"<html>", status=200)], "unexpected_response"),
+        ([reply(status=404)], "not_found"),
+        ([urllib3.HTTPResponse(b"<html>", status=200)] * 4, "unavailable"),
         ([urllib3.HTTPResponse(b"{}", status=200)], "unexpected_response"),
     ],
 )

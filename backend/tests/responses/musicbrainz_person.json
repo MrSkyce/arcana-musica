@@ -1,0 +1,95 @@
+{
+ "type": "Person",
+ "name": "Geoff Barrow",
+ "genres": [],
+ "country": "GB",
+ "disambiguation": "",
+ "life-span": {
+  "ended": false,
+  "end": null,
+  "begin": "1971-12-09"
+ },
+ "relations": [
+  {
+   "type": "is person",
+   "attributes": [],
+   "target-type": "artist",
+   "artist": {
+    "type": "Person",
+    "disambiguation": "Geoff Barrow, DJ & member of Portishead",
+    "name": "G.B.",
+    "country": null,
+    "id": "3bda4e18-3fde-4730-b470-753b6810e79e"
+   },
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false
+  },
+  {
+   "end": null,
+   "ended": false,
+   "direction": "forward",
+   "begin": null,
+   "artist": {
+    "id": "b3e3c617-a354-457a-b4fa-bf5c4069b39d",
+    "country": null,
+    "name": "The Jimi Entley Sound",
+    "disambiguation": "",
+    "type": "Person"
+   },
+   "target-type": "artist",
+   "attributes": [],
+   "type": "is person"
+  },
+  {
+   "type": "member of band",
+   "artist": {
+    "country": "GB",
+    "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+    "name": "Portishead",
+    "disambiguation": "",
+    "type": "Group"
+   },
+   "begin": "1991",
+   "attributes": [],
+   "target-type": "artist",
+   "end": null,
+   "ended": false,
+   "direction": "forward"
+  },
+  {
+   "ended": false,
+   "end": null,
+   "direction": "forward",
+   "begin": null,
+   "artist": {
+    "country": "US",
+    "id": "b4371e81-3143-4cc6-b6da-6501bdd7a8ec",
+    "name": "Quakers",
+    "disambiguation": "hip-hop collective",
+    "type": "Group"
+   },
+   "target-type": "artist",
+   "attributes": [],
+   "type": "member of band"
+  },
+  {
+   "type": "member of band",
+   "target-type": "artist",
+   "attributes": [],
+   "artist": {
+    "type": "Group",
+    "disambiguation": "",
+    "name": "BEAK>",
+    "id": "bda0beab-8c08-4a34-9af0-97a1b647ad9b",
+    "country": "GB"
+   },
+   "begin": null,
+   "direction": "forward",
+   "ended": false,
+   "end": null
+  }
+ ],
+ "id": "5082a11f-7203-4ff3-ae04-2a0150d3bbb6"
+}

@@ -4,7 +4,9 @@ import { Link } from 'react-router';
 import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
 import { formatDay, formatTime } from '../ui/format';
-import { fetchListens, type Listen } from './api';
+import { PencilIcon } from '../ui/icons';
+import { correctionPath, fetchListens, type Listen } from './api';
+import { ArtistLinks } from './ArtistLinks';
 import { SyncPanel } from './SyncPanel';
 
 const SOURCES: Record<string, string> = {
@@ -84,6 +86,9 @@ export function HistoryPage() {
       <p>
         <Link to="/ecoutes/import">Importer un historique Google Takeout</Link>
       </p>
+      <p>
+        <Link to="/ecoutes/non-reconnues">Voir les écoutes non reconnues</Link>
+      </p>
 
       {next === null && listens.length === 0 && (
         <p className="muted">
@@ -101,13 +106,28 @@ export function HistoryPage() {
                 </time>
                 <div>
                   <strong>{listen.title}</strong>
-                  <span>{listen.artist}</span>
+                  {listen.artists.length > 0 ? (
+                    <ArtistLinks artists={listen.artists} />
+                  ) : (
+                    <span>{listen.artist}</span>
+                  )}
                   <span className="muted small">
-                    {[listen.album, SOURCES[listen.source] ?? listen.source]
+                    {[
+                      listen.album,
+                      SOURCES[listen.source] ?? listen.source,
+                      listen.recognition === 'unmatched' && 'Non reconnue',
+                    ]
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
                 </div>
+                <Link
+                  className="icon-link"
+                  to={correctionPath(listen.artist, listen.title)}
+                  aria-label={`Corriger « ${listen.title} »`}
+                >
+                  <PencilIcon />
+                </Link>
               </li>
             ))}
           </ul>

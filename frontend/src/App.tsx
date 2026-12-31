@@ -4,7 +4,10 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { ApiContext } from './api/ApiContext';
 import { ApiError, createApiClient } from './api/client';
 import type { Auth } from './auth/auth';
+import { ArtistPage } from './artists/ArtistPage';
+import { CorrectionPage } from './listens/CorrectionPage';
 import { HistoryPage } from './listens/HistoryPage';
+import { UnmatchedPage } from './listens/UnmatchedPage';
 import { SignInPage } from './pages/SignInPage';
 import { UpcomingPage } from './pages/UpcomingPage';
 import { ImportPage } from './takeout/ImportPage';
@@ -73,6 +76,9 @@ export function App({ auth }: { auth: Auth }) {
           <Route element={<Layout onSignOut={signOut} />}>
             <Route path="/ecoutes" element={<HistoryPage />} />
             <Route path="/ecoutes/import" element={<ImportPage />} />
+            <Route path="/ecoutes/non-reconnues" element={<UnmatchedPage />} />
+            <Route path="/ecoutes/correction" element={<CorrectionPage />} />
+            <Route path="/groupes/:id" element={<ArtistPage />} />
             <Route path="/bibliotheque" element={<UpcomingPage title="Bibliothèque" />} />
             <Route path="/constellation" element={<UpcomingPage title="Constellation" />} />
             <Route path="/decouverte" element={<UpcomingPage title="Découverte" />} />

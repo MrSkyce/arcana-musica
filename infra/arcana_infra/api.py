@@ -6,13 +6,20 @@ from aws_cdk.aws_apigatewayv2_integrations import HttpLambdaIntegration
 from constructs import Construct
 
 from arcana_infra.auth import Auth
-from arcana_infra.functions import BackendFunction
+from arcana_infra.enrichment import Enrichment
+from arcana_infra.functions import USER_AGENT, BackendFunction
 from arcana_infra.sync import Sync
 
-GET, POST = apigw.HttpMethod.GET, apigw.HttpMethod.POST
+GET, POST, PUT = apigw.HttpMethod.GET, apigw.HttpMethod.POST, apigw.HttpMethod.PUT
 ROUTES = [
     (GET, "/api/me"),
     (GET, "/api/listens"),
+    (GET, "/api/listens/unmatched"),
+    (GET, "/api/artists/{id}"),
+    (POST, "/api/artists/{id}/refresh"),
+    (GET, "/api/albums/{id}/tracks"),
+    (GET, "/api/tracks/suggestions"),
+    (PUT, "/api/corrections"),
     (GET, "/api/sync"),
     (POST, "/api/sync"),
     (POST, "/api/imports/takeout"),
@@ -28,6 +35,7 @@ class Api(Construct):
         auth: Auth,
         table: dynamodb.ITableV2,
         sync: Sync,
+        enrichment: Enrichment,
         region: str,
     ) -> None:
         super().__init__(scope, construct_id)
@@ -36,14 +44,17 @@ class Api(Construct):
             self,
             "Function",
             "api",
-            timeout=Duration.seconds(20),
+            timeout=Duration.seconds(29),
             environment={
                 "TABLE_NAME": table.table_name,
                 "SYNC_FUNCTION_NAME": sync.function.function_name,
+                "QUEUE_URL": enrichment.queue.queue_url,
+                "USER_AGENT": USER_AGENT,
             },
         )
         table.grant_read_write_data(function)
         sync.function.grant_invoke(function)
+        enrichment.queue.grant_send_messages(function)
 
         self.http_api = apigw.HttpApi(
             self,

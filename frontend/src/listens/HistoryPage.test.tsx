@@ -17,7 +17,16 @@ const DONE: SyncStatus = {
 
 function listen(title: string, listenedAt = NOON, source = 'listenbrainz'): Listen {
   const album = 'Grandes marées';
-  return { id: `${String(listenedAt)}#${title}`, listenedAt, artist: 'A', title, album, source };
+  return {
+    id: `${String(listenedAt)}#${title}`,
+    listenedAt,
+    artist: 'A',
+    title,
+    album,
+    source,
+    recognition: 'pending',
+    artists: [],
+  };
 }
 
 function open({ pages, sync }: { pages: (ListenPage | Error)[]; sync: SyncStatus[] }) {
@@ -46,6 +55,29 @@ test('groups listens by day, with their source', async () => {
   expect(screen.getByText('Grandes marées · ListenBrainz')).toBeInTheDocument();
   expect(screen.getByText('Grandes marées · Google Takeout')).toBeInTheDocument();
   expect(await screen.findByText(/Dernière synchronisation : 1 mars 2026/)).toBeInTheDocument();
+});
+
+test('links recognised listens to their artists, and any listen to its correction', async () => {
+  const artists = [
+    { id: 'band-1', name: 'Les Phares' },
+    { id: 'person-1', name: 'Ada' },
+  ];
+  const listens: Listen[] = [
+    { ...listen('Duo'), recognition: 'matched', artists },
+    { ...listen('Démo & co', NOON - 60), recognition: 'unmatched' },
+  ];
+  open({ pages: [{ listens, next: null }], sync: [DONE] });
+
+  expect(await screen.findByRole('link', { name: 'Ada' })).toHaveAttribute(
+    'href',
+    '/groupes/person-1',
+  );
+  expect(screen.getByRole('link', { name: 'Les Phares' })).toBeInTheDocument();
+  expect(screen.getByText(/Non reconnue/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Corriger « Démo & co »' })).toHaveAttribute(
+    'href',
+    '/ecoutes/correction?artiste=A&titre=D%C3%A9mo+%26+co',
+  );
 });
 
 test('loads older listens after the ones shown', async () => {

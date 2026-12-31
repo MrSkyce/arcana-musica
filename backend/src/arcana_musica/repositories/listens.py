@@ -6,6 +6,7 @@ from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
 
 from arcana_musica.domain.listens import SAME_LISTEN_SECONDS, Listen
+from arcana_musica.repositories.items import of_type
 
 TYPE = "LISTEN"
 # The periodic source is more precise than an imported file: its version is kept.
@@ -90,6 +91,10 @@ class ListenRepository:
                 before = response["LastEvaluatedKey"]["sk"]
         page = [_from_item(item) for item in items[:limit]]
         return page, page[-1].key if len(items) > limit else None
+
+    def everything(self) -> Iterable[Listen]:
+        """In no useful order."""
+        return map(_from_item, of_type(self._table, TYPE))
 
     def _between(self, start: int, end: int) -> Iterable[Listen]:
         partition, first = _partition(end), _partition(start)

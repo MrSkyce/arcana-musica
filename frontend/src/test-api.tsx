@@ -9,13 +9,14 @@ export function fakeApi() {
   return {
     get: vi.fn<(path: string) => Promise<unknown>>(),
     post: vi.fn<(path: string, body?: unknown) => Promise<unknown>>(),
+    put: vi.fn<(path: string, body: unknown) => Promise<unknown>>(),
   };
 }
 
-export function renderWithApi(page: ReactElement, api: ReturnType<typeof fakeApi>) {
+export function renderWithApi(page: ReactElement, api: ReturnType<typeof fakeApi>, at = '/') {
   return render(
     <ApiContext value={api}>
-      <MemoryRouter>{page}</MemoryRouter>
+      <MemoryRouter initialEntries={[at]}>{page}</MemoryRouter>
     </ApiContext>,
   );
 }

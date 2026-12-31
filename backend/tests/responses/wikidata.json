@@ -1,0 +1,23 @@
+{
+ "entities": {
+  "Q191352": {
+   "type": "item",
+   "id": "Q191352",
+   "sitelinks": {
+    "enwiki": {
+     "site": "enwiki",
+     "title": "Portishead (band)",
+     "badges": [],
+     "url": "https://en.wikipedia.org/wiki/Portishead_(band)"
+    },
+    "frwiki": {
+     "site": "frwiki",
+     "title": "Portishead (groupe)",
+     "badges": [],
+     "url": "https://fr.wikipedia.org/wiki/Portishead_(groupe)"
+    }
+   }
+  }
+ },
+ "success": 1
+}

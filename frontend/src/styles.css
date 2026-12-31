@@ -252,3 +252,155 @@ progress {
   width: 100%;
   accent-color: var(--accent);
 }
+
+h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 0.875rem;
+}
+
+a.touch {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+.listens li:has(.icon-link) {
+  grid-template-columns: 3rem minmax(0, 1fr) 44px;
+}
+
+.icon-link {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--muted);
+}
+
+.icon-link svg {
+  width: 20px;
+  height: 20px;
+}
+
+.rows,
+.links,
+.albums,
+.tracks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rows li > div,
+.links li,
+summary > span,
+.album > span:last-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.rows button {
+  flex: none;
+}
+
+.links li {
+  padding: 0.25rem 0;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+}
+
+summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+summary::after {
+  color: var(--muted);
+  content: '+';
+}
+
+details[open] > summary::after {
+  content: '−';
+}
+
+button.album {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+}
+
+.cover {
+  display: block;
+  overflow: hidden;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 0.25rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.625rem;
+  line-height: 1.2;
+  object-fit: cover;
+}
+
+span.cover {
+  padding: 0.25rem;
+}
+
+.tracks li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+form label {
+  display: grid;
+  width: 100%;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
