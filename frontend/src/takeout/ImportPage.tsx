@@ -70,6 +70,8 @@ export function ImportPage() {
         ignored += result.ignored;
       }
       setProgress({ sent, added, ignored, state: 'done' });
+      // Starts the search for the bands now. If it fails, the hourly job will do it.
+      await api.post('/api/sync').catch(() => undefined);
     } catch (cause) {
       setProgress({ sent, added, ignored, state: 'failed' });
       setError(errorMessage(cause));
@@ -163,6 +165,12 @@ export function ImportPage() {
             Import terminé : {count(progress.added, 'écoute ajoutée', 'écoutes ajoutées')},{' '}
             {count(progress.ignored, 'déjà présente', 'déjà présentes')}.
           </p>
+          {progress.added > 0 && (
+            <p className="muted">
+              Les groupes et les albums sont recherchés en arrière-plan. Cela peut prendre quelques
+              heures.
+            </p>
+          )}
           <button type="button" className="secondary" onClick={reset}>
             Importer un autre fichier
           </button>

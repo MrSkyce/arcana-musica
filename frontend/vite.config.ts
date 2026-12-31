@@ -35,6 +35,16 @@ export default defineConfig({
             handler: 'NetworkFirst',
             options: { cacheName: 'config', networkTimeoutSeconds: 3 },
           },
+          {
+            // Covers rarely change, and their server is slow.
+            urlPattern: ({ url }) => url.origin === 'https://coverartarchive.org',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'covers',
+              expiration: { maxEntries: 500, maxAgeSeconds: 90 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
         ],
       },
     }),

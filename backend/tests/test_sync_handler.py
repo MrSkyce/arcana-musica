@@ -8,6 +8,7 @@ from factories import listen
 from arcana_musica.connectors.listenbrainz import ListenBrainzSource
 from arcana_musica.handlers import sync
 from arcana_musica.repositories.listens import ListenRepository
+from arcana_musica.repositories.task_queue import decode
 
 
 def test_reads_the_token_and_imports(
@@ -18,12 +19,16 @@ def test_reads_the_token_and_imports(
     monkeypatch.setenv("LISTENBRAINZ_USER", "someone")
     monkeypatch.setenv("LISTENBRAINZ_TOKEN_PARAMETER", "/token")
     monkeypatch.setenv("USER_AGENT", "Test/1")
+    queue = boto3.client("sqs").create_queue(
+        QueueName="tasks.fifo", Attributes={"FifoQueue": "true"}
+    )
+    monkeypatch.setenv("QUEUE_URL", queue["QueueUrl"])
     boto3.client("ssm").put_parameter(Name="/token", Value="secret\n", Type="SecureString")
     pages = [[listen(title="Confidentiel")], []]
     headers: list[str] = []
 
     def before(source: ListenBrainzSource, _timestamp: int) -> list[Any]:
-        headers.append(source._headers["Authorization"])
+        headers.append(source._client._headers["Authorization"])
         return pages.pop(0)
 
     monkeypatch.setattr(ListenBrainzSource, "before", before)
@@ -34,3 +39,5 @@ def test_reads_the_token_and_imports(
     assert headers == ["Token secret"] * 2
     assert "secret" not in caplog.text
     assert "Confidentiel" not in caplog.text
+    [message] = boto3.client("sqs").receive_message(QueueUrl=queue["QueueUrl"])["Messages"]
+    assert decode(message["Body"]).kind == "tracks"

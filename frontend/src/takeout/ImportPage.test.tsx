@@ -7,6 +7,9 @@ import { fakeApi, renderWithApi } from '../test-api';
 import { entry, video } from './fixtures';
 import { ImportPage } from './ImportPage';
 
+const batches = (api: ReturnType<typeof fakeApi>) =>
+  api.post.mock.calls.filter(([path]) => path === '/api/imports/takeout');
+
 async function open(content: unknown, api = fakeApi()) {
   renderWithApi(<ImportPage />, api);
   const text = typeof content === 'string' ? content : JSON.stringify(content);
@@ -49,7 +52,9 @@ test('only sends the selected listens', async () => {
 
   expect(await screen.findByText(/1 écoute ajoutée, 0 déjà présente\./)).toBeInTheDocument();
   expect(api.get).not.toHaveBeenCalled();
-  expect(api.post).toHaveBeenCalledOnce();
+  expect(batches(api)).toHaveLength(1);
+  // The search for the bands starts at once.
+  expect(api.post).toHaveBeenLastCalledWith('/api/sync');
   const sent = JSON.stringify(api.post.mock.calls);
   expect(sent).toContain('Écouté');
   for (const hidden of ['confidentielle', 'Passé', 'Sans artiste', 'watch-history']) {
@@ -76,7 +81,9 @@ test('resumes after a failure without sending the first batches again', async ()
     .mockResolvedValueOnce({ added: 150, ignored: 50 })
     .mockRejectedValueOnce(new ApiError('offline'))
     .mockResolvedValueOnce({ added: 200, ignored: 0 })
-    .mockResolvedValueOnce({ added: 50, ignored: 0 });
+    .mockResolvedValueOnce({ added: 50, ignored: 0 })
+    // The search for the bands fails: the import is done all the same.
+    .mockRejectedValueOnce(new ApiError('server'));
   await open(many(450), api);
 
   await userEvent.click(await screen.findByRole('button', { name: 'Importer' }));
@@ -86,7 +93,7 @@ test('resumes after a failure without sending the first batches again', async ()
   await userEvent.click(screen.getByRole('button', { name: 'Reprendre' }));
 
   expect(await screen.findByText(/400 écoutes ajoutées, 50 déjà présentes/)).toBeInTheDocument();
-  const sizes = api.post.mock.calls.map(([, body]) => (body as { listens: [] }).listens.length);
+  const sizes = batches(api).map(([, body]) => (body as { listens: [] }).listens.length);
   expect(sizes).toEqual([200, 200, 200, 50]);
 });
 

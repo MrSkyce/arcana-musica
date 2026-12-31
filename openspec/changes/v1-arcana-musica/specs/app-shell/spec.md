@@ -20,6 +20,21 @@ Le système SHALL rendre toutes les fonctions utilisables sur un écran de 360 p
 - **WHEN** l'utilisateur ouvre un écran de l'application sur un téléphone de 360 px de large
 - **THEN** le contenu tient dans la largeur et chaque commande est actionnable au doigt
 
+### Requirement: Menu des actions générales
+Le système SHALL regrouper dans un menu, accessible depuis l'en-tête de tous les écrans, les actions qui ne dépendent pas de l'écran affiché, dont l'import d'un historique Google Takeout et la déconnexion.
+
+#### Scenario: Ouverture du menu
+- **WHEN** l'utilisateur touche le bouton de menu de l'en-tête
+- **THEN** les actions générales s'affichent, la déconnexion en dernier
+
+#### Scenario: Choix d'une action
+- **WHEN** l'utilisateur choisit l'import d'un historique
+- **THEN** le menu se ferme et l'écran d'import s'ouvre
+
+#### Scenario: Fermeture sans choix
+- **WHEN** l'utilisateur touche en dehors du menu ou appuie sur Échap
+- **THEN** le menu se ferme sans rien déclencher, et le bouton de menu reprend le focus
+
 ### Requirement: Application installable
 Le système SHALL pouvoir être installé sur l'écran d'accueil et s'ouvrir alors sans barre d'adresse.
 

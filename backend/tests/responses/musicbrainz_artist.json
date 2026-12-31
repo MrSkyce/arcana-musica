@@ -1,0 +1,165 @@
+{
+ "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+ "name": "Portishead",
+ "genres": [
+  {
+   "count": 7,
+   "name": "downtempo",
+   "id": "cc38aba3-48ed-439a-83b9-f81a34a66598",
+   "disambiguation": ""
+  },
+  {
+   "disambiguation": "",
+   "name": "electronic",
+   "count": 8,
+   "id": "89255676-1f14-4dd8-bbad-fca839d6aff4"
+  },
+  {
+   "id": "65c97e89-b42b-45c2-a70e-0eca1b8f0ff7",
+   "name": "experimental rock",
+   "count": 4,
+   "disambiguation": ""
+  },
+  {
+   "id": "ec5a14c7-7793-46dc-b858-470183eb63f7",
+   "count": 1,
+   "name": "folktronica",
+   "disambiguation": ""
+  },
+  {
+   "id": "45eb1d9c-588c-4dc8-9394-a14b7c8f02bc",
+   "name": "trip hop",
+   "count": 17,
+   "disambiguation": ""
+  }
+ ],
+ "type": "Group",
+ "country": "GB",
+ "life-span": {
+  "end": null,
+  "ended": false,
+  "begin": "1991"
+ },
+ "relations": [
+  {
+   "type": "member of band",
+   "ended": false,
+   "attributes": [],
+   "end": null,
+   "begin": "1991",
+   "artist": {
+    "disambiguation": "",
+    "name": "Geoff Barrow",
+    "id": "5082a11f-7203-4ff3-ae04-2a0150d3bbb6",
+    "country": "GB",
+    "type": "Person"
+   },
+   "target-type": "artist",
+   "direction": "backward"
+  },
+  {
+   "direction": "backward",
+   "target-type": "artist",
+   "artist": {
+    "country": "GB",
+    "type": "Person",
+    "disambiguation": "",
+    "name": "Beth Gibbons",
+    "id": "5adcb9d9-5ea2-428d-af46-ef626966e106"
+   },
+   "begin": "1991",
+   "end": null,
+   "ended": false,
+   "type": "member of band",
+   "attributes": []
+  },
+  {
+   "target-type": "artist",
+   "direction": "backward",
+   "artist": {
+    "type": "Person",
+    "country": "GB",
+    "name": "Adrian Utley",
+    "id": "619b1116-740e-42e0-bdfe-96af274f79f7",
+    "disambiguation": ""
+   },
+   "type": "member of band",
+   "ended": false,
+   "attributes": [],
+   "begin": "1991",
+   "end": null
+  },
+  {
+   "end": null,
+   "begin": null,
+   "ended": false,
+   "type": "member of band",
+   "attributes": [],
+   "artist": {
+    "country": "GB",
+    "type": "Person",
+    "disambiguation": "",
+    "id": "d576e6be-03d1-489c-8c3e-692c6fbfb7ca",
+    "name": "Clive Deamer"
+   },
+   "direction": "backward",
+   "target-type": "artist"
+  },
+  {
+   "attributes": [],
+   "ended": false,
+   "type": "member of band",
+   "begin": null,
+   "end": null,
+   "direction": "backward",
+   "target-type": "artist",
+   "artist": {
+    "type": "Person",
+    "country": "GB",
+    "id": "0944a9f5-65be-44b6-9e8e-33732fdfe923",
+    "name": "Dave McDonald",
+    "disambiguation": "sound engineer for Portishead"
+   }
+  },
+  {
+   "attributes": [],
+   "type": "official homepage",
+   "ended": false,
+   "begin": null,
+   "end": null,
+   "target-type": "url",
+   "direction": "forward",
+   "url": {
+    "id": "a4b4fe2f-994e-49f3-8dc8-88b9aa40dec8",
+    "resource": "https://web.archive.org/web/19961105112827/http://www.godiscs.co.uk/porthead.html"
+   }
+  },
+  {
+   "url": {
+    "id": "3832f72c-a311-4d9c-b393-da69661d3ed3",
+    "resource": "http://www.portishead.co.uk/"
+   },
+   "target-type": "url",
+   "direction": "forward",
+   "end": null,
+   "begin": null,
+   "type": "official homepage",
+   "ended": false,
+   "attributes": []
+  },
+  {
+   "url": {
+    "id": "c5ef317f-488f-447f-9921-5d2d4a40f798",
+    "resource": "https://www.wikidata.org/wiki/Q191352"
+   },
+   "direction": "forward",
+   "target-type": "url",
+   "end": null,
+   "begin": null,
+   "attributes": [],
+   "ended": false,
+   "type": "wikidata"
+  }
+ ],
+ "disambiguation": ""
+}

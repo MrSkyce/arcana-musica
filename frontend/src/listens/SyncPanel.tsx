@@ -11,6 +11,7 @@ const REASONS: Record<string, string> = {
   unavailable: 'ListenBrainz ne répond pas.',
   rate_limited: 'ListenBrainz a reçu trop de demandes.',
   unauthorized: 'ListenBrainz refuse le jeton d’accès. Il faut le remplacer.',
+  not_found: 'ListenBrainz ne trouve pas ce compte.',
   unexpected_response: 'ListenBrainz a envoyé une réponse inattendue.',
 };
 

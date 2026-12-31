@@ -1,22 +1,39 @@
-"""Listens recorded by ListenBrainz."""
+"""Listens recorded by ListenBrainz, and its search for the matching tracks."""
 
-import json
 import logging
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from itertools import batched
 from typing import Any
 
 import urllib3
 
+from arcana_musica.connectors.json_http import JsonHttp
+from arcana_musica.domain.catalog import Credit, Match
 from arcana_musica.domain.listens import Listen
 from arcana_musica.domain.sync import SourceError
 
 API = "https://api.listenbrainz.org/1"
+PAGE_SIZE = 1000
+LOOKUP_SIZE = 50
+
 logger = logging.getLogger(__name__)
 
-PAGE_SIZE = 1000
-ATTEMPTS = 4
-MAX_WAIT_SECONDS = 60
+
+def _client(
+    token: str,
+    user_agent: str,
+    http: urllib3.PoolManager | None,
+    sleep: Callable[[float], None],
+    before_request: Callable[[], None] = lambda: None,
+) -> JsonHttp:
+    return JsonHttp(
+        "ListenBrainz",
+        {"Authorization": f"Token {token}", "User-Agent": user_agent},
+        http=http,
+        sleep=sleep,
+        before_request=before_request,
+    )
 
 
 class ListenBrainzSource:
@@ -31,65 +48,17 @@ class ListenBrainzSource:
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._url = f"{API}/user/{user}/listens"
-        self._headers = {"Authorization": f"Token {token}", "User-Agent": user_agent}
-        self._http = http or urllib3.PoolManager(timeout=30, retries=False)
-        self._sleep = sleep
+        self._client = _client(token, user_agent, http, sleep)
 
     def before(self, timestamp: int) -> list[Listen]:
-        payload = self._get({"max_ts": str(timestamp), "count": str(PAGE_SIZE)})
+        fields = {"max_ts": str(timestamp), "count": str(PAGE_SIZE)}
+        payload = self._client.get(self._url, fields)
         try:
             return [self._parse(item) for item in payload["payload"]["listens"]]
         except (KeyError, TypeError, ValueError) as error:
             # Never log the content: listens are personal data.
             logger.warning("ListenBrainz: unreadable listens (%s)", type(error).__name__)
             raise SourceError("unexpected_response") from error
-
-    def _get(self, fields: dict[str, str]) -> dict[str, Any]:
-        reason = "unavailable"
-        for attempt in range(ATTEMPTS):
-            try:
-                response = self._http.request(
-                    "GET", self._url, fields=fields, headers=self._headers
-                )
-            except urllib3.exceptions.HTTPError as error:
-                logger.warning("ListenBrainz: no response (%s)", type(error).__name__)
-                reason, wait = "unavailable", 2.0**attempt
-            else:
-                if response.status == 200:
-                    self._pause_if_exhausted(response)
-                    return self._decode(response.data)
-                logger.warning("ListenBrainz: status %s", response.status)
-                if response.status == 401:
-                    raise SourceError("unauthorized")
-                if response.status == 429:
-                    reason, wait = "rate_limited", self._reset_in(response)
-                elif response.status >= 500:
-                    reason, wait = "unavailable", 2.0**attempt
-                else:
-                    raise SourceError("unexpected_response")
-            if attempt < ATTEMPTS - 1:
-                self._sleep(wait)
-        raise SourceError(reason)
-
-    @staticmethod
-    def _decode(data: bytes) -> dict[str, Any]:
-        try:
-            decoded = json.loads(data)
-        except ValueError as error:
-            logger.warning("ListenBrainz: not JSON (%s bytes)", len(data))
-            raise SourceError("unexpected_response") from error
-        if not isinstance(decoded, dict):
-            raise SourceError("unexpected_response")
-        return decoded
-
-    def _pause_if_exhausted(self, response: urllib3.BaseHTTPResponse) -> None:
-        if response.headers.get("X-RateLimit-Remaining") == "0":
-            self._sleep(self._reset_in(response))
-
-    @staticmethod
-    def _reset_in(response: urllib3.BaseHTTPResponse) -> float:
-        value = response.headers.get("X-RateLimit-Reset-In", "")
-        return min(float(value), MAX_WAIT_SECONDS) if value.isdigit() else 10.0
 
     def _parse(self, item: dict[str, Any]) -> Listen:
         track = item["track_metadata"]
@@ -105,3 +74,62 @@ class ListenBrainzSource:
             release_group_mbid=mapping.get("release_group_mbid"),
             artist_mbids=tuple(mapping.get("artist_mbids") or ()),
         )
+
+
+class ListenBrainzMatcher:
+    """Finds many tracks at once."""
+
+    def __init__(
+        self,
+        token: str,
+        user_agent: str,
+        before_request: Callable[[], None] = lambda: None,
+        http: urllib3.PoolManager | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self._client = _client(token, user_agent, http, sleep, before_request)
+
+    def match(self, tracks: Sequence[tuple[str, str]]) -> list[Match | None]:
+        """One answer for each pair of artist and title, in the same order."""
+        found: list[str | None] = []
+        for batch in batched(tracks, LOOKUP_SIZE, strict=False):
+            found += self._lookup(batch)
+        return self.describe(found)
+
+    def describe(self, recordings: Sequence[str | None]) -> list[Match | None]:
+        details: dict[str, Any] = {}
+        known = sorted({mbid for mbid in recordings if mbid})
+        for batch in batched(known, LOOKUP_SIZE, strict=False):
+            body = {"recording_mbids": batch, "inc": "artist release"}
+            details |= self._client.post(f"{API}/metadata/recording/", body)
+        try:
+            return [
+                _match(mbid, details[mbid]) if mbid and mbid in details else None
+                for mbid in recordings
+            ]
+        except (KeyError, TypeError) as error:
+            raise SourceError("unexpected_response") from error
+
+    def _lookup(self, tracks: Sequence[tuple[str, str]]) -> list[str | None]:
+        body = [{"artist_name": artist, "recording_name": title} for artist, title in tracks]
+        answers = self._client.post(f"{API}/metadata/lookup/", {"recordings": body})
+        found: list[str | None] = [None] * len(tracks)
+        try:
+            for answer in answers:
+                found[answer["index"]] = answer.get("recording_mbid")
+        except (KeyError, TypeError, IndexError) as error:
+            raise SourceError("unexpected_response") from error
+        return found
+
+
+def _match(mbid: str, details: dict[str, Any]) -> Match:
+    release = details.get("release") or {}
+    return Match(
+        recording_mbid=mbid,
+        title=details["recording"]["name"],
+        artists=tuple(
+            Credit(artist["artist_mbid"], artist["name"]) for artist in details["artist"]["artists"]
+        ),
+        release_group_mbid=release.get("release_group_mbid"),
+        album=release.get("name"),
+    )

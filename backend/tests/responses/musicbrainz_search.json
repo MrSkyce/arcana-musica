@@ -1,0 +1,395 @@
+{
+ "created": "2026-12-31T17:50:12.386Z",
+ "count": 71,
+ "offset": 0,
+ "recordings": [
+  {
+   "id": "d7a82593-1d64-4a37-9d22-7e2ab0685f56",
+   "score": 100,
+   "title": "Glory Box",
+   "length": 366000,
+   "disambiguation": "live, 1998-08-21: Symphony: Bizarre Festival, Cologne, Germany",
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead",
+      "aliases": [
+       {
+        "name": "Postishead",
+        "locale": null,
+        "type": null,
+        "primary": null,
+        "begin-date": null,
+        "end-date": null
+       }
+      ]
+     }
+    }
+   ],
+   "first-release-date": "1998-08-21",
+   "releases": [
+    {
+     "id": "c3e0ed04-6325-4fa8-af84-d2112cbd9a2b",
+     "count": 1,
+     "title": "Elysium",
+     "status": "Bootleg",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "bf4b6ed7-0e89-4d9e-800c-983d4acc39f2",
+      "title": "Elysium",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Live"
+      ]
+     },
+     "date": "1998",
+     "country": "GB",
+     "track-count": 14,
+     "media": [
+      {
+       "id": "61c3a04b-ee5c-3fea-8cc6-694ae97df366",
+       "position": 1,
+       "format": "CD",
+       "track": [
+        {
+         "id": "f2783ccb-075d-43ba-a0d9-29c66becb39c",
+         "number": "4",
+         "title": "Glory Box",
+         "length": 366000
+        }
+       ],
+       "track-count": 14,
+       "track-offset": 3
+      }
+     ]
+    },
+    {
+     "id": "807f7726-9f33-469b-9b0b-bc0ab98e88e1",
+     "count": 1,
+     "title": "1998-08-21: Symphony: Bizarre Festival, Cologne, Germany",
+     "status": "Bootleg",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "fa9f44b9-2fc6-3dd6-84a6-c34041af3808",
+      "title": "1998-08-21: Symphony: Bizarre Festival, Cologne, Germany",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Live"
+      ]
+     },
+     "track-count": 13,
+     "media": [
+      {
+       "id": "700f0637-797a-3320-8334-cb4185f4d779",
+       "position": 1,
+       "track": [
+        {
+         "id": "af724b57-10b1-3eb7-8040-9ec63a5cee40",
+         "number": "5",
+         "title": "Glory Box",
+         "length": 383680
+        }
+       ],
+       "track-count": 13,
+       "track-offset": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e0dfd6aa-ea9c-46da-bc68-896775d7223b",
+   "score": 100,
+   "title": "Glory Box",
+   "length": 366493,
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead",
+      "aliases": [
+       {
+        "name": "Postishead",
+        "locale": null,
+        "type": null,
+        "primary": null,
+        "begin-date": null,
+        "end-date": null
+       }
+      ]
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "3735f350-a7d6-4619-97e6-e11ed4d5ed36",
+     "count": 1,
+     "title": "Lowland Beats",
+     "status": "Bootleg",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "188a1c4a-20b8-3f40-aa64-09695d318e43",
+      "title": "Lowland Beats",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Live"
+      ]
+     },
+     "track-count": 13,
+     "media": [
+      {
+       "id": "722e6c64-a409-34f7-9624-c6f2fd2f53f7",
+       "position": 1,
+       "track": [
+        {
+         "id": "aab440d9-075b-3e7c-96da-bb6e22f95090",
+         "number": "4",
+         "title": "Glory Box",
+         "length": 366493
+        }
+       ],
+       "track-count": 13,
+       "track-offset": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2beb2a30-ff57-4ce5-ae04-c0df1d4203cf",
+   "score": 100,
+   "title": "Glory Box",
+   "disambiguation": "live, 1998: Weisen",
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead",
+      "aliases": [
+       {
+        "name": "Postishead",
+        "locale": null,
+        "type": null,
+        "primary": null,
+        "begin-date": null,
+        "end-date": null
+       }
+      ]
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "82b240cc-e2f0-4653-ae89-28abfad468bb",
+     "count": 1,
+     "title": "Live Weisen 1998",
+     "status": "Bootleg",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "09f0d0fa-8d8d-3cb9-8422-1d7a6508423e",
+      "title": "Live Weisen 1998",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Live"
+      ]
+     },
+     "track-count": 11,
+     "media": [
+      {
+       "id": "c87156ac-4aa8-3aa3-a30b-cdd8b40e57e4",
+       "position": 1,
+       "track": [
+        {
+         "id": "2f226830-06ae-3678-8d33-0941c2a7c6dc",
+         "number": "8",
+         "title": "Glory Box"
+        }
+       ],
+       "track-count": 11,
+       "track-offset": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f72ae6ae-92f3-4161-abfd-68dd757c6d73",
+   "score": 100,
+   "title": "Glory Box",
+   "disambiguation": "live, 2008-04-02: Tonhalle, München, Germany",
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead",
+      "aliases": [
+       {
+        "name": "Postishead",
+        "locale": null,
+        "type": null,
+        "primary": null,
+        "begin-date": null,
+        "end-date": null
+       }
+      ]
+     }
+    }
+   ],
+   "first-release-date": "2008-04-02",
+   "releases": [
+    {
+     "id": "bdbd70af-6f47-4c41-9fda-94dc6714fc52",
+     "count": 1,
+     "title": "2008-04-02: Tonhalle, München, Germany (CMC8 source)",
+     "status": "Bootleg",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "c58c7ad0-200d-4931-920d-4a5e56e704c9",
+      "title": "2008-04-02: Tonhalle, München, Germany (CMC8 source)",
+      "secondary-types": [
+       "Live"
+      ]
+     },
+     "track-count": 17,
+     "media": [
+      {
+       "id": "4ef9cbc4-5274-39ac-861e-89b896b99546",
+       "position": 1,
+       "format": "Digital Media",
+       "track": [
+        {
+         "id": "29a84a66-22b0-3c4b-8339-691feef8fa4e",
+         "number": "5",
+         "title": "Glory Box"
+        }
+       ],
+       "track-count": 17,
+       "track-offset": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2bcc15ef-3ad5-4dca-97c9-356086806fa1",
+   "score": 100,
+   "title": "Glory Box",
+   "length": 366000,
+   "video": null,
+   "artist-credit": [
+    {
+     "name": "Portishead",
+     "artist": {
+      "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "name": "Portishead",
+      "aliases": [
+       {
+        "name": "Postishead",
+        "locale": null,
+        "type": null,
+        "primary": null,
+        "begin-date": null,
+        "end-date": null
+       }
+      ]
+     }
+    }
+   ],
+   "first-release-date": "1997-12-03",
+   "releases": [
+    {
+     "id": "07d84f64-b297-4b56-b14c-67eb471f38fd",
+     "count": 1,
+     "title": "The Roxy",
+     "status": "Bootleg",
+     "artist-credit": [
+      {
+       "name": "Portishead",
+       "artist": {
+        "id": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+        "name": "Portishead"
+       }
+      }
+     ],
+     "release-group": {
+      "id": "d3e07d7a-852e-42af-b3b0-65e85adc323d",
+      "title": "The Roxy",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Live"
+      ]
+     },
+     "date": "1997-12-03",
+     "country": "US",
+     "track-count": 14,
+     "media": [
+      {
+       "id": "1f398bd6-9294-3e1b-9d06-5bba2271b7b0",
+       "position": 1,
+       "format": "CD",
+       "track": [
+        {
+         "id": "7bd9bbd8-a25d-403b-bbbe-9a3cb5946295",
+         "number": "11",
+         "title": "Glory Box",
+         "length": 366000
+        }
+       ],
+       "track-count": 14,
+       "track-offset": 10
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

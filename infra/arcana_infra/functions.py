@@ -4,9 +4,15 @@ from typing import Any
 from aws_cdk import RemovalPolicy
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_logs as logs
+from aws_cdk import aws_ssm as ssm
 from constructs import Construct
 
 BACKEND_SOURCE = Path(__file__).parents[2] / "backend" / "src"
+
+# Created by hand, see docs/deploiement.md: a secret never goes through CDK.
+TOKEN_PARAMETER = "/arcana-musica/listenbrainz-token"  # noqa: S105
+# Lets the services we call know who is calling, as they ask for.
+USER_AGENT = "ArcanaMusica/0.1 (https://github.com/MrSkyce/arcana-musica)"
 
 
 class BackendFunction(lambda_.Function):
@@ -29,3 +35,9 @@ class BackendFunction(lambda_.Function):
             ),
             **kwargs,
         )
+
+
+def grant_token(function: BackendFunction) -> None:
+    ssm.StringParameter.from_secure_string_parameter_attributes(
+        function, "Token", parameter_name=TOKEN_PARAMETER
+    ).grant_read(function)

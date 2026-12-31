@@ -1,11 +1,19 @@
 import type { Auth } from '../auth/auth';
 
-export type ApiErrorKind = 'offline' | 'signed-out' | 'too-many-requests' | 'server';
+export type ApiErrorKind =
+  | 'offline'
+  | 'signed-out'
+  | 'too-many-requests'
+  | 'not-found'
+  | 'source'
+  | 'server';
 
 const MESSAGES: Record<ApiErrorKind, string> = {
   offline: 'Pas de connexion. Vérifiez votre réseau, puis réessayez.',
   'signed-out': 'Votre session a expiré. Connectez-vous de nouveau.',
   'too-many-requests': 'Trop de demandes à la fois. Patientez quelques secondes, puis réessayez.',
+  'not-found': 'Cet élément est introuvable.',
+  source: 'La source musicale ne répond pas. Réessayez dans quelques minutes.',
   server: 'Le service ne répond pas correctement. Réessayez dans quelques minutes.',
 };
 
@@ -22,6 +30,7 @@ export class ApiError extends Error {
 export interface ApiClient {
   get(path: string): Promise<unknown>;
   post(path: string, body?: unknown): Promise<unknown>;
+  put(path: string, body: unknown): Promise<unknown>;
 }
 
 export function createApiClient(auth: Auth, onSignedOut: () => void): ApiClient {
@@ -45,18 +54,23 @@ export function createApiClient(auth: Auth, onSignedOut: () => void): ApiClient 
     }
     if (response.status === 401) return signedOut();
     if (response.status === 429) throw new ApiError('too-many-requests');
+    if (response.status === 404) throw new ApiError('not-found');
+    if (response.status === 502) throw new ApiError('source');
     if (!response.ok) throw new ApiError('server');
     return response.json();
   }
 
+  const sendJson = (method: string, path: string, body: unknown) =>
+    send(path, {
+      method,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
   return {
     get: (path) => send(path),
-    post: (path, body = {}) =>
-      send(path, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      }),
+    post: (path, body = {}) => sendJson('POST', path, body),
+    put: (path, body) => sendJson('PUT', path, body),
   };
 }
 
