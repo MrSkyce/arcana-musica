@@ -1,7 +1,7 @@
 # arcana-musica
 Arcana Musica: a self-hosted music companion. Track what you listen to (streaming, CDs, vinyl), rate bands, albums and tracks, explore the links between bands through shared musicians, and discover new releases.
 
-> Work in progress: the V1 is specified in [`openspec/`](openspec/changes/v1-arcana-musica/), and only the repository foundation exists so far.
+> Work in progress: the V1 is specified in [`openspec/`](openspec/changes/v1-arcana-musica/), and only sign-in, navigation and the infrastructure exist so far.
 
 ## Repository layout
 
@@ -25,7 +25,7 @@ uv run pre-commit install
 cp .env.example .env
 ```
 
-Fill in `.env` before a deployment. The first commit takes about a minute, while the secret scanner is being built.
+The example values in `.env` are enough to run the checks. Fill it in before a [deployment](docs/deploiement.md) (in French). The first commit takes about a minute, while the secret scanner is being built.
 
 ## Checks
 
@@ -43,14 +43,15 @@ npm run lint --workspace frontend
 npm test --workspace frontend
 npm run build --workspace frontend
 
-# Infrastructure: generate the CloudFormation templates, without contacting AWS
+# Infrastructure: generate the CloudFormation templates, without contacting AWS.
+# Needs the frontend build above.
 (cd infra && npx cdk synth --quiet)
 
 # Secrets
 uv run pre-commit run --all-files
 ```
 
-To start the web application locally: `npm run dev --workspace frontend`.
+To start the web application locally: `npm run dev --workspace frontend`. The development server skips sign-in and has no API.
 
 ## This repository is public
 

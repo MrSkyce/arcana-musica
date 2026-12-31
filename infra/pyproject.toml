@@ -4,7 +4,7 @@ version = "0.0.0"
 description = "Arcana Musica infrastructure (AWS CDK)"
 license = "GPL-3.0-only"
 requires-python = ">=3.14,<3.15"
-dependencies = ["aws-cdk-lib==2.280.1", "constructs==10.8.1"]
+dependencies = ["aws-cdk-lib==2.280.1", "constructs==10.8.1", "python-dotenv==1.2.5"]
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]

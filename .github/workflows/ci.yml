@@ -36,6 +36,8 @@ jobs:
       - run: uv run --frozen mypy backend infra
       - run: uv run --frozen pytest
       - run: npm ci
+      - run: npm run build --workspace frontend
+      - run: cp .env.example .env
       - run: npx --no-install cdk synth --quiet
         working-directory: infra
 

@@ -114,14 +114,14 @@ Affichage avec Cytoscape.js : tactile, filtres et mises en page d'origine, vue e
 ### 8. Accès et exposition
 
 - CloudFront sert le front (S3 privé) et l'API sous `/api/*` : même origine, donc pas de CORS et une politique de sécurité de contenu stricte.
-- Cognito avec page de connexion hébergée, code d'autorisation et PKCE. TOTP obligatoire, inscription désactivée, jeton de renouvellement de 30 jours. Le compte est créé par une commande documentée.
+- Cognito avec page de connexion hébergée, code d'autorisation et PKCE. TOTP obligatoire, inscription désactivée, jeton de renouvellement de 30 jours. Le compte est créé par une commande documentée. Les jetons sont gardés dans le stockage local du navigateur, seul moyen de rester connecté 30 jours sans serveur de session ; la politique de sécurité de contenu, qui interdit tout script extérieur, en limite le risque.
 - L'API HTTP vérifie le jeton JWT et limite le débit.
 - Le front ne contient aucune donnée. Les identifiants techniques sont écrits dans un `config.json` généré au déploiement et absent du dépôt.
 - Les pochettes sont chargées par le navigateur depuis Cover Art Archive et gardées par le service worker. *Écarté* : les copier dans S3, ce qui revient à redistribuer des images protégées.
 
 ### 9. Infrastructure et coûts
 
-Trois piles CDK : `data` (table DynamoDB, protection contre la suppression, restauration à 35 jours), `certificate` (certificat TLS, en `us-east-1` comme l'impose CloudFront) et `app` (tout le reste, reconstructible). Alerte de budget dont le montant et le destinataire viennent de la configuration.
+Trois piles CDK : `data` (table DynamoDB, protection contre la suppression, restauration à 35 jours), `certificate` (certificat TLS, en `us-east-1` comme l'impose CloudFront) et `app` (tout le reste, reconstructible). Alerte de budget dont le montant et le destinataire viennent de la configuration. Le compte AWS héberge d'autres projets : l'alerte ne compte que les ressources portant l'étiquette `project`, à activer une fois dans la facturation.
 
 Le jeton ListenBrainz est un `SecureString` SSM créé hors CDK ; le code n'en connaît que le nom. Déploiement depuis le poste de l'utilisateur, par SSO, après lecture de `cdk diff`.
 
@@ -146,7 +146,7 @@ Le projet est publié sous GPL v3, déjà présente dans `LICENSE`. Les dépenda
 - [`lb-radio` ou `fresh-releases` change ou s'arrête] → appels isolés dans les connecteurs ; la dernière liste obtenue reste affichée.
 - [Membres incomplets dans MusicBrainz, liens manquants] → limite assumée ; l'utilisateur peut compléter MusicBrainz, puis actualiser le groupe.
 - [Fuite d'une donnée privée dans le dépôt public] → Gitleaks, fichiers ignorés, jeux de test inventés. Gitleaks ne reconnaît pas un nom d'utilisateur ni une écoute : la relecture avant commit reste nécessaire.
-- [Perte du téléphone TOTP] → réinitialisation du second facteur par l'administrateur AWS, documentée.
+- [Perte du téléphone TOTP] → suppression et recréation du compte, documentées ; les données n'y sont pas rattachées.
 - [Lecture de toute la bibliothèque à chaque filtre] → acceptable jusqu'à quelques milliers d'éléments, à revoir au-delà.
 
 ## Migration Plan

@@ -10,14 +10,14 @@
 
 ## 2. Infrastructure, connexion et cadre de l'application
 
-- [ ] 2.1 Écrire la pile `data` (table, index, restauration à 35 jours, protection contre la suppression) ; vérifier par assertions CDK
-- [ ] 2.2 Écrire Cognito (TOTP obligatoire, inscription désactivée, PKCE, renouvellement 30 jours) ; vérifier par assertions CDK
-- [ ] 2.3 Écrire l'API HTTP (JWT, limitation de débit) avec une route `/api/me` ; vérifier par test qu'aucune route n'est ouverte sans autorisation
-- [ ] 2.4 Écrire S3 privé, CloudFront, `/api/*`, les en-têtes de sécurité et la génération de `config.json` ; vérifier par assertions CDK que le bucket n'est pas public
-- [ ] 2.5 Écrire la pile `certificate` (`us-east-1`, validation automatique dans la zone Route 53 existante), les enregistrements DNS de l'application, le domaine lu dans `APP_DOMAIN`, la redirection depuis `cloudfront.net` et l'adresse de retour Cognito ; vérifier par assertions CDK avec un domaine d'exemple, et qu'aucune pile ne crée ni ne supprime la zone
-- [ ] 2.6 Écrire l'alerte de budget, montant et destinataire lus dans la configuration ; vérifier que `cdk synth` échoue clairement s'ils manquent
-- [ ] 2.7 Créer le cadre React en français (navigation mobile, connexion, déconnexion, erreurs) ; vérifier par tests de composants et à 360 px de large
-- [ ] 2.8 Ajouter le manifeste, les icônes et le service worker (interface seule) ; vérifier l'ouverture hors ligne avec le message d'absence de réseau
+- [x] 2.1 Écrire la pile `data` (table, index, restauration à 35 jours, protection contre la suppression) ; vérifier par assertions CDK
+- [x] 2.2 Écrire Cognito (TOTP obligatoire, inscription désactivée, PKCE, renouvellement 30 jours) ; vérifier par assertions CDK
+- [x] 2.3 Écrire l'API HTTP (JWT, limitation de débit) avec une route `/api/me` ; vérifier par test qu'aucune route n'est ouverte sans autorisation
+- [x] 2.4 Écrire S3 privé, CloudFront, `/api/*`, les en-têtes de sécurité et la génération de `config.json` ; vérifier par assertions CDK que le bucket n'est pas public
+- [x] 2.5 Écrire la pile `certificate` (`us-east-1`, validation automatique dans la zone Route 53 existante), les enregistrements DNS de l'application, le domaine lu dans `APP_DOMAIN`, la redirection depuis `cloudfront.net` et l'adresse de retour Cognito ; vérifier par assertions CDK avec un domaine d'exemple, et qu'aucune pile ne crée ni ne supprime la zone
+- [x] 2.6 Écrire l'alerte de budget, montant et destinataire lus dans la configuration ; vérifier que `cdk synth` échoue clairement s'ils manquent
+- [x] 2.7 Créer le cadre React en français (navigation mobile, connexion, déconnexion, erreurs) ; vérifier par tests de composants et à 360 px de large
+- [x] 2.8 Ajouter le manifeste, les icônes et le service worker (interface seule) ; vérifier l'ouverture hors ligne avec le message d'absence de réseau
 - [ ] 2.9 Documenter dans `docs/deploiement.md` : SSO, création de la zone Route 53 et sa délégation chez le registrar, paramètres SSM, création du compte, réinitialisation du TOTP ; vérifier en suivant la procédure en 2.10
 - [ ] 2.10 Présenter `cdk diff`, puis déployer après accord de l'utilisateur ; vérifier l'accès en HTTPS par le domaine choisi, la connexion avec TOTP, le refus sans session (401) et l'installation sur téléphone
 
