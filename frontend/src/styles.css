@@ -571,3 +571,79 @@ a.name {
   font-weight: 700;
   text-decoration: none;
 }
+
+.graph {
+  position: relative;
+  height: 55dvh;
+  min-height: 280px;
+  margin-bottom: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.graph-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* The map moves, not the page. */
+  touch-action: none;
+}
+
+.graph-actions {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.graph-actions button {
+  width: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.25rem;
+}
+
+.segments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.segments button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.constellation-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.constellation-list > li {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.constellation-list h2 {
+  display: flex;
+  flex-direction: column;
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+}
+
+.constellation-list .links {
+  padding-left: 1rem;
+}
+
+.panel h2 {
+  margin-top: 0;
+  /* Room for the first lines, above the tab bar. */
+  scroll-margin-bottom: 14rem;
+  color: var(--text);
+  font-size: 1rem;
+}

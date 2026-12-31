@@ -70,6 +70,13 @@ export function periodName({ begin, end, ended }: Period): string {
   return from ? `à partir de ${from}, fin inconnue` : 'période inconnue';
 }
 
+/** What a musician does in a band, and when. Empty when nothing is known. */
+export function partName({ roles, periods }: { roles: string[]; periods: Period[] }): string {
+  return [roles.map(roleName).join(', '), periods.map(periodName).filter(Boolean).join(', ')]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 export function duration(milliseconds: number | null): string {
   if (milliseconds === null) return '';
   const seconds = Math.round(milliseconds / 1000);

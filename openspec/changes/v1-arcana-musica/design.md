@@ -123,7 +123,11 @@ Le User-Agent est lu dans la configuration et contient le nom de l'application e
 
 L'API construit le graphe depuis les relations des artistes : deux groupes sont reliés s'ils partagent un musicien. Un artiste solo est traité comme un groupe dont il est l'unique musicien, ce qui le relie sans cas particulier. Relations retenues : « member of band », « is person » (projet solo sous un autre nom) et « subgroup ». Les musiciens de tournée et invités sont écartés, car ils relieraient presque tout.
 
-Affichage avec Cytoscape.js : tactile, filtres et mises en page d'origine, vue en liste à partir des mêmes données. *Écarté* : Sigma.js, plus rapide au-delà de quelques milliers de groupes, mais plus coûteux à développer pour un volume que la V1 n'atteint pas.
+Affichage avec Cytoscape.js : tactile, filtres et mises en page d'origine, vue en liste à partir des mêmes données. La place des groupes est calculée par `d3-force`, trois à six fois plus rapide ici que les mises en page de Cytoscape.js ; la même bibliothèque donne toujours la même carte, et un filtre ne déplace rien. Pendant un geste, c'est une image de la carte qui bouge, pour suivre le doigt sur un téléphone lent.
+
+Les projets parallèles sont bien plus nombreux que les groupes de la bibliothèque (plus de mille pour 560 groupes) : ils ne sont envoyés que sur demande, et placés autour de leur groupe ou entre ceux qu'ils relient, sans calcul. Leurs styles sont inconnus : sous un filtre par style, ils suivent les groupes auxquels ils sont liés. Les groupes sans lien entourent les autres. Le filtre par style et la sélection sont conservés dans l'adresse.
+
+*Écarté* : Sigma.js, plus rapide au-delà de quelques milliers de groupes, mais plus coûteux à développer pour un volume que la V1 n'atteint pas.
 
 ### 7. Découverte
 

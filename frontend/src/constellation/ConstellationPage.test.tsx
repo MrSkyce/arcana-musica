@@ -1,0 +1,164 @@
+import { act, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { Core, CytoscapeOptions } from 'cytoscape';
+import { beforeEach, expect, test, vi } from 'vitest';
+
+import { fakeApi, renderWithApi } from '../test-api';
+import type { Constellation } from './api';
+import { ConstellationPage } from './ConstellationPage';
+import { GRAPH, WITH_SIDE } from './fixtures';
+
+let drawn: Core;
+
+// The real library, without a canvas: the test environment has none.
+vi.mock('cytoscape', async (original) => {
+  const { default: cytoscape } = await original<{ default: (options: CytoscapeOptions) => Core }>();
+  return {
+    default: (options: CytoscapeOptions) => {
+      drawn = cytoscape({
+        ...options,
+        container: undefined,
+        headless: true,
+        styleEnabled: true,
+      });
+      return drawn;
+    },
+  };
+});
+
+const api = fakeApi();
+
+beforeEach(() => {
+  api.get.mockReset();
+  api.get.mockImplementation((path) =>
+    Promise.resolve(path.includes('side=1') ? WITH_SIDE : GRAPH),
+  );
+});
+
+async function open(at = '/') {
+  renderWithApi(<ConstellationPage />, api, at);
+  await screen.findByRole('img');
+}
+
+const tap = (id: string) => {
+  act(() => {
+    drawn.getElementById(id).emit('tap');
+  });
+};
+const shown = () =>
+  drawn
+    .nodes()
+    .not('.hidden')
+    .map((node) => node.id());
+
+test('starts with the bands of the library only', async () => {
+  await open();
+
+  expect(api.get).toHaveBeenCalledWith('/api/constellation');
+  expect(shown()).toEqual(['phares', 'néons', 'corail', 'quai']);
+  expect(screen.getByRole('status')).toHaveTextContent('4 groupes, 2 liens.');
+  // Two musicians in common weigh more than one.
+  const width = (id: string) => drawn.getElementById(id).data('width') as number;
+  expect(width('phares~néons')).toBeGreaterThan(width('corail~phares'));
+});
+
+test('a link tells the musicians in common, with their part in each band', async () => {
+  await open();
+  tap('phares~néons');
+
+  const panel = within(screen.getByRole('region', { name: 'Phares et Néons' }));
+  expect(panel.getByText('Phares : guitare · depuis 1990')).toBeVisible();
+  expect(panel.getByText('Néons : basse · depuis 2001')).toBeVisible();
+  expect(panel.getByText('Néons : membre')).toBeVisible();
+
+  tap('corail~phares');
+  expect(screen.getByText('Corail : carrière solo')).toBeVisible();
+});
+
+test('a band shows its direct links and leads to its page', async () => {
+  await open();
+  tap('néons');
+
+  const panel = within(screen.getByRole('region', { name: 'Néons' }));
+  expect(panel.getByRole('link', { name: 'Ouvrir la fiche' })).toHaveAttribute(
+    'href',
+    '/groupes/n%C3%A9ons',
+  );
+  expect(panel.getByText('Ada, Bruno')).toBeVisible();
+  const faded = drawn.nodes('.faded').map((node) => node.id());
+  expect(faded).toEqual(['corail', 'quai']);
+
+  act(() => {
+    drawn.emit('tap');
+  });
+  expect(screen.queryByRole('region')).not.toBeInTheDocument();
+  expect(drawn.elements('.faded')).toHaveLength(0);
+});
+
+test('side projects come on demand, with another look', async () => {
+  await open();
+  await userEvent.click(screen.getByLabelText(/Projets parallèles/));
+  await screen.findByText('6 groupes, 4 liens.');
+
+  expect(drawn.nodes('.side').map((node) => node.id())).toEqual(['fanfare', 'orphéon']);
+  tap('fanfare');
+  expect(screen.getByText('Ce groupe n’est pas dans votre bibliothèque.')).toBeVisible();
+
+  await userEvent.click(screen.getByLabelText(/Projets parallèles/));
+  await screen.findByText('4 groupes, 2 liens.');
+  expect(drawn.nodes('.side')).toHaveLength(0);
+});
+
+test('keeps the chosen styles only, without moving the bands', async () => {
+  await open();
+  const before = { ...drawn.getElementById('phares').position() };
+  const style = screen.getByLabelText('Ajouter un style');
+  await userEvent.selectOptions(style, 'jazz (1)');
+  expect(shown()).toEqual(['corail']);
+
+  await userEvent.selectOptions(style, 'pop (1)');
+  expect(shown()).toEqual(['phares', 'corail']);
+  expect(drawn.getElementById('phares').position()).toEqual(before);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Retirer le style « jazz »' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Retirer le style « pop »' }));
+  expect(shown()).toHaveLength(4);
+});
+
+test('the list holds the same links', async () => {
+  await open();
+  await userEvent.click(screen.getByRole('button', { name: 'Liste' }));
+
+  const bands = screen.getAllByRole('heading', { level: 2 });
+  expect(bands.map((band) => band.textContent)).toEqual(['Corail', 'Néons', 'Phares']);
+  const phares = within(bands[2]?.closest('li') as HTMLElement);
+  expect(phares.getAllByRole('link').map((link) => link.textContent)).toEqual([
+    'Phares',
+    'Corail',
+    'Néons',
+  ]);
+  expect(phares.getByText('Ada, Bruno')).toBeVisible();
+  expect(screen.getByText('1 groupe sans lien connu')).toBeVisible();
+  expect(screen.queryByRole('img')).not.toBeInTheDocument();
+});
+
+test('finds the same view from the address', async () => {
+  await open('/?projets=1&style=rock&choix=phares');
+
+  expect(shown()).toEqual(['phares', 'néons', 'fanfare']);
+  expect(screen.getByRole('region', { name: 'Phares' })).toBeVisible();
+});
+
+test('tells that links may be missing', async () => {
+  api.get.mockResolvedValue({ ...GRAPH, pending: 3 } satisfies Constellation);
+  await open();
+
+  expect(screen.getByText(/3 groupes restent à lire/)).toBeVisible();
+});
+
+test('explains an empty library', async () => {
+  api.get.mockResolvedValue({ nodes: [], links: [], pending: 0 } satisfies Constellation);
+  renderWithApi(<ConstellationPage />, api);
+
+  expect(await screen.findByText(/se remplit avec les groupes/)).toBeVisible();
+});

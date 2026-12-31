@@ -47,8 +47,8 @@ MAX_WORDS = 200
 CLOCK_MARGIN = 5 * 60
 
 
-def load(services: Services) -> tuple[Library, Outline]:
-    outline = services.catalog.outline()
+def load(services: Services, outline: Outline | None = None) -> tuple[Library, Outline]:
+    outline = outline or services.catalog.outline()
     library = Library(
         services.library.all(),
         services.listens.everything(),

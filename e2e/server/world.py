@@ -71,11 +71,13 @@ BANDS = (
     Band("Les Inconnus du Quai", country="CA", summary=(ENGLISH, "An invented band.")),
     Band("Ada Corail", kind="Person"),
     Band("Bruno Écume", kind="Person"),
+    Band("Fanfare du Môle"),
 )
 MEMBERS = (
     Member("Ada Corail", "Les Phares Imaginaires", "lead vocals", "1990"),
     Member("Bruno Écume", "Les Phares Imaginaires", "guitar", "1990", "1995"),
     Member("Ada Corail", "Nocturne Plastique", "keyboard", "2001"),
+    Member("Bruno Écume", "Fanfare du Môle", "trumpet", "1998"),
 )
 ALBUMS = (
     Album(
@@ -87,6 +89,8 @@ ALBUMS = (
     Album("Les Phares Imaginaires", "Second souffle", "1996", ("Reprendre", "Le large")),
     Album("Les Phares Imaginaires", "Tempête en public", "1993", ("Marée basse",), ("Live",)),
     Album("Nocturne Plastique", "Néons", "2004", ("Néon un", "Néon deux")),
+    Album("Ada Corail", "Seule en mer", "2010", ("Récif",)),
+    Album("Les Inconnus du Quai", "Sans attache", "2015", ("Amarre",)),
 )
 # ListenBrainz does not know every track.
 ONLY_IN_MUSICBRAINZ = frozenset({"Sel"})

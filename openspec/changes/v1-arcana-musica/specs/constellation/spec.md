@@ -44,11 +44,15 @@ Le système SHALL indiquer les musiciens à l'origine d'un lien et donner accès
 - **THEN** ses liens directs sont mis en évidence et un accès à sa fiche est proposé
 
 ### Requirement: Filtre par style
-Le système SHALL permettre de limiter le graphe à un ou plusieurs styles.
+Le système SHALL permettre de limiter le graphe à un ou plusieurs styles. Le style d'un projet parallèle n'étant pas connu, le filtre porte sur les groupes de la bibliothèque.
 
 #### Scenario: Filtre actif
 - **WHEN** l'utilisateur choisit un style
 - **THEN** seuls les groupes de ce style et les liens entre eux restent affichés
+
+#### Scenario: Filtre et projets parallèles
+- **WHEN** l'utilisateur choisit un style alors que les projets parallèles sont affichés
+- **THEN** seuls restent les projets parallèles liés à un groupe affiché, quel que soit leur style
 
 ### Requirement: Fluidité sur mobile
 Le graphe SHALL être affiché en moins de 3 secondes et rester manipulable au doigt (déplacement, zoom) pour 300 groupes et 1 000 liens, sur un téléphone de milieu de gamme.

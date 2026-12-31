@@ -5,6 +5,7 @@ import { ApiContext } from './api/ApiContext';
 import { ApiError, createApiClient } from './api/client';
 import type { Auth } from './auth/auth';
 import { ArtistPage } from './artists/ArtistPage';
+import { ConstellationPage } from './constellation/ConstellationPage';
 import { AddPage } from './library/AddPage';
 import { ElementPage } from './library/ElementPage';
 import { LibraryPage } from './library/LibraryPage';
@@ -87,7 +88,7 @@ export function App({ auth }: { auth: Auth }) {
             <Route path="/morceaux/:id" element={<ElementPage kind="track" />} />
             <Route path="/bibliotheque" element={<LibraryPage />} />
             <Route path="/bibliotheque/ajout" element={<AddPage />} />
-            <Route path="/constellation" element={<UpcomingPage title="Constellation" />} />
+            <Route path="/constellation" element={<ConstellationPage />} />
             <Route path="/decouverte" element={<UpcomingPage title="Découverte" />} />
             <Route path="*" element={<Navigate to="/ecoutes" replace />} />
           </Route>
