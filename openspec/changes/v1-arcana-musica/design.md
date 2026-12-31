@@ -154,6 +154,10 @@ OpenSpec est une dépendance de développement figée dans `package.json`, à la
 
 `pytest` et `moto` pour le backend, réponses externes enregistrées et inventées pour l'utilisateur, Vitest et Testing Library pour le front, assertions CDK pour l'infrastructure. Gitleaks en hook local et dans GitHub Actions, qui lance aussi tests et `cdk synth`, sans accès AWS. `cdk.context.json`, `.env` et `config.json` sont ignorés par Git.
 
+**Tests e2e** : un fichier par groupe de tâches, écrit avec Playwright dans `e2e/` et lancé par `npm run e2e`, en local comme dans GitHub Actions. Le navigateur utilise le site compilé et le vrai code du backend. Sont simulés : la base (`moto`, vidée avant chaque test), la connexion Cognito, ListenBrainz, MusicBrainz, Wikipédia et les pochettes. Les tests n'ont donc besoin ni d'AWS, ni du réseau, ni d'une donnée réelle. Chaque écran est contrôlé à 360 px : largeur, zones tactiles d'au moins 44 px, aucune erreur de console, avec la politique de sécurité lue dans le code d'infrastructure. Chaque test nomme les scénarios de la spec qu'il couvre ; un nom absent de la spec arrête l'exécution.
+
+Ils ne couvrent ni le vrai Cognito, ni CloudFront, ni les droits AWS, ni les vrais services : les vérifications qui suivent chaque déploiement restent nécessaires.
+
 Le projet est publié sous GPL v3, déjà présente dans `LICENSE`. Les dépendances livrées avec l'application doivent être compatibles avec elle.
 
 ## Risks / Trade-offs

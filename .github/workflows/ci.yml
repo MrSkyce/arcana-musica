@@ -58,6 +58,28 @@ jobs:
       - run: npm test --workspace frontend
       - run: npm run build --workspace frontend
 
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.6
+          enable-cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: uv sync --frozen --all-packages
+      - run: uv run --frozen mypy e2e/server
+      - run: npm ci
+      - run: npm run lint --workspace e2e
+      # Everything is simulated: no AWS, no outside service. Chrome is part of the runner.
+      - run: npm run e2e
+
   secrets:
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -20,17 +20,19 @@ members = ["backend", "infra"]
 [tool.ruff]
 line-length = 100
 target-version = "py314"
-src = ["backend/src", "infra"]
+src = ["backend/src", "infra", "e2e/server"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101"]
+# A simulated server, never deployed.
+"e2e/**" = ["S101", "S105"]
 
 [tool.mypy]
 strict = true
-mypy_path = ["backend/tests"]
+mypy_path = ["backend/tests", "e2e/server"]
 exclude = ["cdk\\.out"]
 
 [[tool.mypy.overrides]]
