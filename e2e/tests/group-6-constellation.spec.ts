@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { type App, expect, listen, PHARES, test } from './app';
+import { slowDownToPhone } from './phone';
 import { covers } from './scenarios';
 
 const NOCTURNE = 'Nocturne Plastique';
@@ -220,15 +221,17 @@ test(
       route.fulfill({ json: { nodes, links: links.slice(0, 1000), pending: 0 } }),
     );
     const session = await context.newCDPSession(page);
-    // Usual figure for a mid-range phone, compared with a computer.
-    await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const conditions = await slowDownToPhone(page, session);
 
     const start = Date.now();
     await open(app, page);
     const elapsed = Date.now() - start;
     await session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
 
-    expect(elapsed).toBeLessThan(3000);
+    test
+      .info()
+      .annotations.push({ type: 'speed', description: `${String(elapsed)} ms, ${conditions}` });
+    expect(elapsed, conditions).toBeLessThan(3000);
     await expect(page.getByText('300 groupes, 1 000 liens.')).toBeVisible();
     const look = () =>
       page.locator('.graph-canvas').evaluate((element: Canvas) => {
