@@ -18,8 +18,8 @@
 - [x] 2.6 Écrire l'alerte de budget, montant et destinataire lus dans la configuration ; vérifier que `cdk synth` échoue clairement s'ils manquent
 - [x] 2.7 Créer le cadre React en français (navigation mobile, connexion, déconnexion, erreurs) ; vérifier par tests de composants et à 360 px de large
 - [x] 2.8 Ajouter le manifeste, les icônes et le service worker (interface seule) ; vérifier l'ouverture hors ligne avec le message d'absence de réseau
-- [ ] 2.9 Documenter dans `docs/deploiement.md` : SSO, création de la zone Route 53 et sa délégation chez le registrar, paramètres SSM, création du compte, réinitialisation du TOTP ; vérifier en suivant la procédure en 2.10
-- [ ] 2.10 Présenter `cdk diff`, puis déployer après accord de l'utilisateur ; vérifier l'accès en HTTPS par le domaine choisi, la connexion avec TOTP, le refus sans session (401) et l'installation sur téléphone
+- [x] 2.9 Documenter dans `docs/deploiement.md` : SSO, création de la zone Route 53 et sa délégation chez le registrar, paramètres SSM, création du compte, réinitialisation du TOTP ; vérifier en suivant la procédure en 2.10
+- [x] 2.10 Présenter `cdk diff`, puis déployer après accord de l'utilisateur ; vérifier l'accès en HTTPS par le domaine choisi, la connexion avec TOTP, le refus sans session (401) et l'installation sur téléphone
 
 ## 3. Écoutes ListenBrainz
 
