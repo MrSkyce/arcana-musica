@@ -5,7 +5,7 @@
 - [x] 1.1 Créer `backend/`, `frontend/` et `infra/` avec leurs dépendances figées ; vérifier que l'installation et un test vide passent dans chacun
 - [x] 1.2 Compléter `.gitignore` (`.env`, `cdk.context.json`, `config.json`, `cdk.out`) et ajouter `.env.example` commenté, dont `APP_DOMAIN`, `DNS_ZONE_ID` et `DNS_ZONE_NAME` avec des valeurs d'exemple ; vérifier avec `git check-ignore` que ces fichiers sont ignorés
 - [x] 1.3 Ajouter Gitleaks en hook de pre-commit ; vérifier qu'un faux jeton est bloqué
-- [ ] 1.4 Ajouter le workflow GitHub Actions (lint, tests, Gitleaks, `cdk synth`, sans accès AWS) ; vérifier qu'il passe au vert
+- [x] 1.4 Ajouter le workflow GitHub Actions (lint, tests, Gitleaks, `cdk synth`, sans accès AWS) ; vérifier qu'il passe au vert
 - [x] 1.5 Écrire dans le README l'installation locale et les commandes de test ; vérifier en les suivant depuis un clone neuf
 
 ## 2. Infrastructure, connexion et cadre de l'application
