@@ -33,7 +33,7 @@
 - [x] 3.8 Réaliser la lecture d'un export Takeout dans le navigateur (YouTube Music seul, formules traduites, morceaux passés, HTML ou fichier tronqué refusés) ; vérifier avec des exports inventés, puis avec un export réel de l'utilisateur gardé hors du dépôt
 - [x] 3.9 Réaliser la réception des écoutes par lots et leur rapprochement à moins de 10 minutes, dans les deux sens ; vérifier un test par scénario de `takeout-import`
 - [x] 3.10 Créer l'écran d'import (choix, aperçu, progression, bilan, reprise) ; vérifier par tests de composants que ni le fichier ni les entrées écartées ne sont envoyés
-- [ ] 3.11 Présenter `cdk diff`, puis déployer après accord ; vérifier que le nombre d'écoutes importées égale celui annoncé par ListenBrainz
+- [x] 3.11 Présenter `cdk diff`, puis déployer après accord ; vérifier que le nombre d'écoutes importées égale celui annoncé par ListenBrainz
 
 ## 4. Enrichissement et fiche groupe
 
