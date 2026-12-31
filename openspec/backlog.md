@@ -23,3 +23,21 @@ Aujourd'hui, une correction ne vaut que pour les écoutes du même morceau (mêm
 - le sort des morceaux déjà corrigés un par un ;
 - l'application de la correction aux écoutes à venir ;
 - la possibilité de revenir en arrière.
+
+## Page des supports physiques et liste de souhaits
+
+Une page réunit les albums possédés sur un support physique : vinyle, CD et autres. Une liste de souhaits garde ceux que l'utilisateur voudrait acquérir.
+
+Aujourd'hui, un album peut être marqué comme possédé en CD, en vinyle ou en fichier, et la bibliothèque se filtre par support. Rien n'existe pour les souhaits.
+
+À préciser au moment de la spécification :
+
+- les supports à ajouter, par exemple la cassette ;
+- la place des fichiers, qui sont possédés mais pas physiques ;
+- le contenu d'un souhait : l'album seul, ou aussi le support et l'édition voulus ;
+- le passage d'un souhait à un album possédé, une fois acquis ;
+- l'accès à la page, la barre du bas ayant déjà quatre sections.
+
+## Ajout d'un support par scan de code-barres
+
+Prévu après la V1 dans `SPEC.md`. L'utilisateur scanne le code-barres d'un vinyle ou d'un CD avec son téléphone pour l'ajouter à ses supports, ou à sa liste de souhaits. À spécifier avec la page précédente, ou à sa suite.
