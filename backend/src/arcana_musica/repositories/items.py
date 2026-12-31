@@ -41,9 +41,20 @@ def query(table: Any, **arguments: Any) -> Iterator[dict[str, Any]]:
         arguments["ExclusiveStartKey"] = response["LastEvaluatedKey"]
 
 
-def of_type(table: Any, name: str) -> Iterator[dict[str, Any]]:
+def of_type(table: Any, name: str, *fields: str) -> Iterator[dict[str, Any]]:
+    """Whole items, or only the given fields. A dot leads to a nested field."""
+    arguments: dict[str, Any] = {}
+    if fields:
+        # Aliases, because many ordinary words are reserved.
+        names = {part: f"#{part}" for field in fields for part in field.split(".")}
+        arguments = {
+            "ProjectionExpression": ", ".join(
+                ".".join(names[part] for part in field.split(".")) for field in fields
+            ),
+            "ExpressionAttributeNames": {alias: part for part, alias in names.items()},
+        }
     condition = Key("type").eq(name)
-    return query(table, IndexName="by-type", KeyConditionExpression=condition)
+    return query(table, IndexName="by-type", KeyConditionExpression=condition, **arguments)
 
 
 def get_many(table: Any, keys: Iterable[tuple[str, str]]) -> Iterator[dict[str, Any]]:

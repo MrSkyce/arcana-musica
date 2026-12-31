@@ -1,0 +1,36 @@
+import { useState } from 'react';
+
+import { useApi } from '../api/ApiContext';
+import { errorMessage } from '../api/client';
+import { type Changes, type Named, type Personal, saveChanges } from './api';
+
+/** Shows a change at once, and takes it back when it could not be saved. */
+export function usePersonal(initial: Personal, named: Named, onSaved?: () => void) {
+  const api = useApi();
+  const [personal, setPersonal] = useState(initial);
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+
+  async function change(changes: Changes) {
+    const before = personal;
+    setBusy(true);
+    setError(undefined);
+    setPersonal({ ...before, ...changes });
+    try {
+      const saved = await saveChanges(api, before, named, changes);
+      setPersonal({ ...before, ...saved });
+      onSaved?.();
+    } catch (cause) {
+      setPersonal(before);
+      setError(`Modification non enregistrée. ${errorMessage(cause)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // The listens may have been counted again since.
+  const { listenCount } = initial;
+  return { personal: { ...personal, listenCount }, error, busy, change };
+}
+
+export type Editing = ReturnType<typeof usePersonal>;

@@ -14,6 +14,7 @@ from constructs import Construct
 from arcana_infra.api import Api
 from arcana_infra.auth import Auth
 from arcana_infra.config import Config
+from arcana_infra.security_policy import security_policy
 
 # Sends other host names to the application domain, and application routes to the
 # single page. Error pages are not used for this: they would also hide API errors.
@@ -34,9 +35,6 @@ function handler(event) {
   return request;
 }
 """
-
-# Cover Art Archive answers with a redirection to the servers of archive.org.
-COVERS = "https://coverartarchive.org https://archive.org https://*.archive.org"
 
 
 class Web(Construct):
@@ -142,25 +140,12 @@ class Web(Construct):
         pages.node.add_dependency(assets)
 
     def _security_headers(self, login_url: str) -> cloudfront.ResponseHeadersPolicy:
-        policy = {
-            "default-src": "'none'",
-            "script-src": "'self'",
-            "style-src": "'self'",
-            "img-src": f"'self' data: {COVERS}",
-            "manifest-src": "'self'",
-            "worker-src": "'self'",
-            # The service worker fetches the covers to keep them.
-            "connect-src": f"'self' {login_url} {COVERS}",
-            "base-uri": "'none'",
-            "form-action": "'none'",
-            "frame-ancestors": "'none'",
-        }
         return cloudfront.ResponseHeadersPolicy(
             self,
             "SecurityHeaders",
             security_headers_behavior=cloudfront.ResponseSecurityHeadersBehavior(
                 content_security_policy=cloudfront.ResponseHeadersContentSecurityPolicy(
-                    content_security_policy="; ".join(f"{k} {v}" for k, v in policy.items()),
+                    content_security_policy=security_policy(login_url),
                     override=True,
                 ),
                 content_type_options=cloudfront.ResponseHeadersContentTypeOptions(override=True),

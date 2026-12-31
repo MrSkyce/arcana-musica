@@ -6,8 +6,12 @@
     "node": ">=26.0.0"
   },
   "workspaces": [
-    "frontend"
+    "frontend",
+    "e2e"
   ],
+  "scripts": {
+    "e2e": "npm run build --workspace frontend && npm test --workspace e2e --"
+  },
   "devDependencies": {
     "@fission-ai/openspec": "2.5.0",
     "aws-cdk": "2.1153.0"

@@ -9,12 +9,17 @@ export interface Listen {
   album: string | null;
   source: string;
   /** "pending" until the listen has been searched. */
-  recognition: 'pending' | 'matched' | 'unmatched' | 'corrected';
+  recognition: 'pending' | 'matched' | 'unmatched' | 'corrected' | 'typed';
   artists: Credit[];
+  trackId: string | null;
+  /** For the listen of a whole album, typed by the user. */
+  albumId: string | null;
+  loved: boolean;
 }
 
 export interface Credit {
-  id: string;
+  /** Null for an artist typed by hand: there is no page about them. */
+  id: string | null;
   name: string;
 }
 
@@ -49,6 +54,10 @@ export async function fetchListens(api: ApiClient, before: string | null): Promi
   return (await api.get(`/api/listens${query}`)) as ListenPage;
 }
 
+export async function deleteListen(api: ApiClient, id: string): Promise<void> {
+  await api.delete(`/api/listens?${new URLSearchParams({ id }).toString()}`);
+}
+
 export async function fetchSyncStatus(api: ApiClient): Promise<SyncStatus> {
   return (await api.get('/api/sync')) as SyncStatus;
 }
@@ -58,7 +67,9 @@ export async function startSync(api: ApiClient): Promise<void> {
 }
 
 export async function fetchUnmatched(api: ApiClient): Promise<UnmatchedTrack[]> {
-  const { tracks } = (await api.get('/api/listens/unmatched')) as { tracks: UnmatchedTrack[] };
+  const { tracks } = (await api.get('/api/listens/unmatched')) as {
+    tracks: UnmatchedTrack[];
+  };
   return tracks;
 }
 
@@ -68,7 +79,9 @@ export async function fetchSuggestions(
   title: string,
 ): Promise<Suggestion[]> {
   const query = new URLSearchParams({ artist, title }).toString();
-  const answer = (await api.get(`/api/tracks/suggestions?${query}`)) as { tracks: Suggestion[] };
+  const answer = (await api.get(`/api/tracks/suggestions?${query}`)) as {
+    tracks: Suggestion[];
+  };
   return answer.tracks;
 }
 

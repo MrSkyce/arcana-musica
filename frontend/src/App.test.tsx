@@ -28,10 +28,15 @@ beforeEach(() => {
   fetchMock.mockReset().mockImplementation((input) => {
     const path = input as string;
     if (path === '/api/sync') {
-      const status = { running: false, succeededAt: null, error: null, historyComplete: false };
+      const status = {
+        running: false,
+        succeededAt: null,
+        error: null,
+        historyComplete: false,
+      };
       return Promise.resolve(Response.json(status));
     }
-    return Promise.resolve(Response.json({ id: 'user-1', listens: [], next: null }));
+    return Promise.resolve(Response.json({ id: 'user-1', listens: [], next: null, items: [] }));
   });
   vi.stubGlobal('fetch', fetchMock);
   setOnline(true);
@@ -62,7 +67,9 @@ test('explains that sign-in could not start', async () => {
 
 test('navigates between the four sections', async () => {
   render(<App auth={fakeAuth()} />);
-  const navigation = await screen.findByRole('navigation', { name: 'Navigation principale' });
+  const navigation = await screen.findByRole('navigation', {
+    name: 'Navigation principale',
+  });
 
   expect(await screen.findByRole('heading', { name: 'Écoutes' })).toBeInTheDocument();
   for (const name of ['Bibliothèque', 'Constellation', 'Découverte', 'Écoutes']) {
@@ -75,7 +82,8 @@ test('signing out returns to the sign-in screen', async () => {
   const auth = fakeAuth();
   render(<App auth={auth} />);
 
-  await userEvent.click(await screen.findByRole('button', { name: 'Se déconnecter' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Menu' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }));
 
   expect(auth.signOut).toHaveBeenCalledOnce();
   expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeInTheDocument();

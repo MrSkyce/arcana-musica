@@ -1,4 +1,5 @@
 import type { ApiClient } from '../api/client';
+import type { Personal } from '../library/api';
 
 export interface Period {
   begin: string | null;
@@ -25,6 +26,7 @@ export interface Album {
   title: string;
   kind: AlbumKind;
   released: string | null;
+  personal: Personal;
 }
 
 export interface Artist {
@@ -38,6 +40,9 @@ export interface Artist {
   summary: { text: string; url: string; language: string } | null;
   relations: Relation[];
   albums: Album[];
+  personal: Personal;
+  /** Of the ratings of its albums and tracks. */
+  average: { rating: number; count: number } | null;
   listenCount: number;
   latestListens: { id: string; listenedAt: number; title: string }[];
 }
@@ -48,6 +53,7 @@ export interface Track {
   disc: number;
   position: number;
   milliseconds: number | null;
+  personal: Personal;
 }
 
 export async function fetchArtist(api: ApiClient, id: string): Promise<Artist> {

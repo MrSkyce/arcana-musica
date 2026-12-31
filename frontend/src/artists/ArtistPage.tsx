@@ -3,6 +3,9 @@ import { Link, useParams } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
+import { Editor } from '../library/Editor';
+import { formatMark } from '../library/labels';
+import { usePersonal } from '../library/usePersonal';
 import { count, formatMoment } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
 import { useLoad } from '../ui/useLoad';
@@ -26,12 +29,20 @@ function LoadedArtist({ id }: { id: string }) {
         <Link to="/ecoutes">Retour aux écoutes</Link>
       </p>
       {error && <LoadError message={error} onRetry={reload} />}
-      {data ? <Details artist={data} /> : !error && <p className="muted">Chargement…</p>}
+      {data ? (
+        <Details artist={data} onSaved={reload} />
+      ) : (
+        !error && <p className="muted">Chargement…</p>
+      )}
     </section>
   );
 }
 
-function Details({ artist }: { artist: Artist }) {
+function Details({ artist, onSaved }: { artist: Artist; onSaved: () => void }) {
+  const editing = usePersonal(artist.personal, {
+    name: artist.name,
+    artists: [],
+  });
   const { name, summary } = artist;
   const country = artist.country && countryName(artist.country);
   const facts = [country, ...artist.genres].filter(Boolean).join(' · ');
@@ -59,10 +70,19 @@ function Details({ artist }: { artist: Artist }) {
         </a>
       </p>
 
+      <Editor editing={editing} />
+      {artist.average && (
+        <p>
+          Moyenne de ses albums et morceaux :{' '}
+          <strong>{formatMark(artist.average.rating)} sur 5</strong> (
+          {count(artist.average.count, 'note')})
+        </p>
+      )}
+
       <Relations relations={artist.relations} />
 
       {artist.albums.length > 0 && <h2>Discographie</h2>}
-      <Discography albums={artist.albums} />
+      <Discography artist={{ id: artist.id, name }} albums={artist.albums} onSaved={onSaved} />
 
       <h2>{artist.listenCount > 0 ? count(artist.listenCount, 'écoute') : 'Aucune écoute'}</h2>
       <ul className="links">

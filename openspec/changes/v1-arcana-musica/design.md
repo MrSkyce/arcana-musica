@@ -83,7 +83,7 @@ Une interface unique, `ListenSource`, avec une seule opération : lire les écou
 | `ARTIST#id` | `META` | identité, relations avec rôles et périodes, résumé, date d'actualisation |
 | `ARTIST#id` | `ALBUMS` | discographie |
 | `ALBUM#id` | `TRACKS` | morceaux, lus à la première ouverture |
-| `ARTIST#id`, `ALBUM#id`, `TRACK#id` | `USER` | note, statut choisi, tags, supports possédés |
+| `ARTIST#id`, `ALBUM#id`, `TRACK#id` | `USER` | note, statut choisi, tags, supports possédés, nom et artistes affichés, numéro de révision |
 | `LISTEN#AAAA-MM` | `horodatage#source#id` | écoute, valeurs d'origine |
 | `MATCH#empreinte artiste et titre` | `META` | morceau trouvé par les sources, ou absence de résultat |
 | `CORRECTION` | `empreinte artiste et titre` | rattachement choisi par l'utilisateur |
@@ -91,11 +91,17 @@ Une interface unique, `ListenSource`, avec une seule opération : lire les écou
 
 Les synchronisations n'ont le droit d'écrire que les éléments autres que `USER` et `CORRECTION`. La règle est portée par la couche `repositories` (deux classes distinctes) et vérifiée par des tests. Un index secondaire regroupe les éléments par type, pour la bibliothèque et la constellation.
 
+La bibliothèque est calculée à la lecture : écoutes reconnues, plus éléments `USER`. L'API la rend entière (environ 3 000 éléments, 125 ko compressés) et l'interface la filtre sur place, sans attente. Une saisie ne modifie que les champs envoyés ; le numéro de révision évite que deux modifications simultanées s'écrasent.
+
 Le statut par défaut est calculé à la lecture et jamais enregistré comme un choix : c'est ce qui permet le passage automatique de « à découvrir » à « écouté ». Retirer un cœur efface le statut choisi.
 
 Les notes sont stockées en demi-points entiers (de 1 à 10), pour éviter les arrondis. La moyenne est calculée à la lecture.
 
-Un élément sans MBID reçoit un identifiant `local:<uuid>`. Le rattacher à un MBID déplace son élément `USER`. Une fusion MusicBrainz (l'identifiant rendu diffère du demandé) suit le même chemin. Si les deux éléments portent une saisie, celle de l'identifiant conservé l'emporte pour la note et le statut, et les tags et supports sont réunis.
+Un élément sans MBID reçoit un identifiant `local:<uuid>`. Le rattacher à un MBID déplace son élément `USER`. Une fusion d'artistes MusicBrainz (l'identifiant rendu diffère du demandé) est appliquée à la lecture ; le déplacement est fait par l'API à la première saisie qui suit, car les traitements de fond n'écrivent jamais un élément `USER`. Si les deux éléments portent une saisie, celle de l'identifiant conservé l'emporte pour la note et le statut, et les tags et supports sont réunis.
+
+Un même morceau a souvent plusieurs enregistrements dans MusicBrainz. Dans la liste d'un album, un morceau reprend donc la note et le cœur de celui qui a été écouté sur cet album sous le même titre.
+
+L'écoute d'un album saisie à la main est une écoute ordinaire, dont la source est le support (`cd`, `vinyl`, `file`) et le titre celui de l'album. Elle n'est ni recherchée dans les sources, ni comparée aux autres écoutes : un morceau porte souvent le nom de son album.
 
 *Écarté* : PostgreSQL sur RDS ou Aurora. Les requêtes de graphe et de filtre y seraient plus simples, mais le coût fixe et le réseau privé sont disproportionnés pour un utilisateur. À ce volume, filtres et graphe se calculent en mémoire.
 
@@ -107,7 +113,7 @@ La synchronisation horaire remplit la file quand elle est vide, avec tout ce qui
 
 MusicBrainz répond souvent 503 quand l'ensemble de ses utilisateurs dépasse sa capacité (une requête sur deux à cinq sur six le 31/12/2026). Le client attend le délai demandé par le serveur, puis réessaie jusqu'à 15 fois, 4 fois quand l'utilisateur attend.
 
-Un groupe est mis en file s'il n'a jamais été enrichi ou si ses données ont plus de 30 jours. Les groupes sont traités avant leurs musiciens, dont les autres groupes ne servent qu'à la constellation.
+Un groupe est mis en file s'il n'a jamais été enrichi ou si ses données ont plus de 30 jours. Les groupes sont traités avant leurs musiciens, dont les autres groupes ne servent qu'à la constellation. Ouvrir la fiche d'un artiste encore incomplet, par exemple un autre groupe d'un membre, met aussi sa lecture en file.
 
 Le User-Agent est lu dans la configuration et contient le nom de l'application et l'URL publique du dépôt, sans adresse e-mail. MusicBrainz demande de ne pas lancer de traitements à heure fixe : les planifications utilisent une fenêtre flexible.
 
@@ -147,6 +153,10 @@ Le domaine parent des applications est délégué par le registrar à une zone R
 OpenSpec est une dépendance de développement figée dans `package.json`, à la racine. Un hook de session place `node_modules/.bin` en tête du `PATH` de Claude Code ; dans un terminal, utiliser `npx openspec`.
 
 `pytest` et `moto` pour le backend, réponses externes enregistrées et inventées pour l'utilisateur, Vitest et Testing Library pour le front, assertions CDK pour l'infrastructure. Gitleaks en hook local et dans GitHub Actions, qui lance aussi tests et `cdk synth`, sans accès AWS. `cdk.context.json`, `.env` et `config.json` sont ignorés par Git.
+
+**Tests e2e** : un fichier par groupe de tâches, écrit avec Playwright dans `e2e/` et lancé par `npm run e2e`, en local comme dans GitHub Actions. Le navigateur utilise le site compilé et le vrai code du backend. Sont simulés : la base (`moto`, vidée avant chaque test), la connexion Cognito, ListenBrainz, MusicBrainz, Wikipédia et les pochettes. Les tests n'ont donc besoin ni d'AWS, ni du réseau, ni d'une donnée réelle. Chaque écran est contrôlé à 360 px : largeur, zones tactiles d'au moins 44 px, aucune erreur de console, avec la politique de sécurité lue dans le code d'infrastructure. Chaque test nomme les scénarios de la spec qu'il couvre ; un nom absent de la spec arrête l'exécution.
+
+Ils ne couvrent ni le vrai Cognito, ni CloudFront, ni les droits AWS, ni les vrais services : les vérifications qui suivent chaque déploiement restent nécessaires.
 
 Le projet est publié sous GPL v3, déjà présente dans `LICENSE`. Les dépendances livrées avec l'application doivent être compatibles avec elle.
 

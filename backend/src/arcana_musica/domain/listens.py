@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 # Two sources rarely record the same instant for the same listen.
 SAME_LISTEN_SECONDS = 10 * 60
+# Typed by the user, for a whole album.
+ALBUM_SOURCES = frozenset({"cd", "vinyl", "file"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,10 +33,17 @@ class Listen:
     def track_key(self) -> str:
         return track_key(self.artist, self.title)
 
+    @property
+    def is_album(self) -> bool:
+        """Whether a whole album was heard. The title is then the one of the album."""
+        return self.source in ALBUM_SOURCES
+
     def is_same_as(self, other: Listen) -> bool:
         """Whether another source reported this very listen."""
         return (
             self.source != other.source
+            # A track is often named after its album.
+            and not (self.is_album or other.is_album)
             and abs(self.listened_at - other.listened_at) < SAME_LISTEN_SECONDS
             and self.track_key == other.track_key
         )

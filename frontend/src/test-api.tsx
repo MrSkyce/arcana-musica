@@ -10,6 +10,8 @@ export function fakeApi() {
     get: vi.fn<(path: string) => Promise<unknown>>(),
     post: vi.fn<(path: string, body?: unknown) => Promise<unknown>>(),
     put: vi.fn<(path: string, body: unknown) => Promise<unknown>>(),
+    patch: vi.fn<(path: string, body: unknown) => Promise<unknown>>(),
+    delete: vi.fn<(path: string) => Promise<unknown>>(),
   };
 }
 

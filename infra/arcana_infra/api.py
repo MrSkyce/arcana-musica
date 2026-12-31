@@ -11,6 +11,7 @@ from arcana_infra.functions import USER_AGENT, BackendFunction
 from arcana_infra.sync import Sync
 
 GET, POST, PUT = apigw.HttpMethod.GET, apigw.HttpMethod.POST, apigw.HttpMethod.PUT
+PATCH, DELETE = apigw.HttpMethod.PATCH, apigw.HttpMethod.DELETE
 ROUTES = [
     (GET, "/api/me"),
     (GET, "/api/listens"),
@@ -20,6 +21,15 @@ ROUTES = [
     (GET, "/api/albums/{id}/tracks"),
     (GET, "/api/tracks/suggestions"),
     (PUT, "/api/corrections"),
+    (DELETE, "/api/listens"),
+    (GET, "/api/library"),
+    (GET, "/api/library/{kind}/{id}"),
+    (PATCH, "/api/library/{kind}/{id}"),
+    (POST, "/api/library/albums"),
+    (POST, "/api/library/albums/{id}/listens"),
+    (POST, "/api/library/albums/{id}/attachment"),
+    (GET, "/api/tags"),
+    (GET, "/api/search"),
     (GET, "/api/sync"),
     (POST, "/api/sync"),
     (POST, "/api/imports/takeout"),
@@ -45,6 +55,8 @@ class Api(Construct):
             "Function",
             "api",
             timeout=Duration.seconds(29),
+            # A full processor: most of the time goes to decoding what the table returns.
+            memory=1769,
             environment={
                 "TABLE_NAME": table.table_name,
                 "SYNC_FUNCTION_NAME": sync.function.function_name,

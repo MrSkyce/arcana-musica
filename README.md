@@ -1,7 +1,7 @@
 # arcana-musica
 Arcana Musica: a self-hosted music companion. Track what you listen to (streaming, CDs, vinyl), rate bands, albums and tracks, explore the links between bands through shared musicians, and discover new releases.
 
-> Work in progress: the V1 is specified in [`openspec/`](openspec/changes/v1-arcana-musica/), and only sign-in, the listening history (ListenBrainz and Google Takeout), band pages and the infrastructure exist so far.
+> Work in progress: the V1 is specified in [`openspec/`](openspec/changes/v1-arcana-musica/), and only sign-in, the listening history (ListenBrainz and Google Takeout), band pages, the library (ratings, tags, owned albums) and the infrastructure exist so far.
 
 ## Repository layout
 
@@ -10,6 +10,7 @@ Arcana Musica: a self-hosted music companion. Track what you listen to (streamin
 | `backend/` | API and synchronisation jobs (Python) |
 | `frontend/` | Web application (React, TypeScript, Vite) |
 | `infra/` | AWS infrastructure (CDK, Python) |
+| `e2e/` | End-to-end tests in a browser (Playwright), with their simulated services |
 | `openspec/` | Specifications, design and tasks |
 
 ## Local setup
@@ -44,6 +45,11 @@ npm run lint --workspace frontend
 npm test --workspace frontend
 npm run build --workspace frontend
 
+# End-to-end tests (see below)
+uv run mypy e2e/server
+npm run lint --workspace e2e
+npm run e2e
+
 # Infrastructure: generate the CloudFormation templates, without contacting AWS.
 # Needs the frontend build above.
 (cd infra && npx cdk synth --quiet)
@@ -53,6 +59,21 @@ uv run pre-commit run --all-files
 ```
 
 To start the web application locally: `npm run dev --workspace frontend`. The development server skips sign-in and has no API.
+
+## End-to-end tests
+
+`npm run e2e` builds the web application and drives it in Google Chrome, which must be installed, on a 360 px wide screen. The site and the backend code are the real ones. The database, the sign-in service, ListenBrainz, MusicBrainz, Wikidata, Wikipedia and the covers are simulated, with invented bands: nothing reaches AWS or the internet.
+
+There is one file per group of tasks. To run a single group, or a single test:
+
+```bash
+npm run e2e group-4
+npm run e2e -- -g "attaches it"
+```
+
+Each test names the OpenSpec scenarios it covers (`covers({ ratings: ['Cœur activé'] })`), and the run ends with their list. A name that is not in the specifications stops the run. After a failure, `e2e/test-results/` holds a screenshot and a trace.
+
+They do not cover what only exists once deployed: the real sign-in page and its second factor, CloudFront, the AWS permissions, and the answers of the real services.
 
 ## This repository is public
 

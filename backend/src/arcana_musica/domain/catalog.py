@@ -89,6 +89,21 @@ class Track:
 
 
 @dataclass(frozen=True, slots=True)
+class FoundArtist:
+    mbid: str
+    name: str
+    country: str | None
+    details: str | None
+    """Tells namesakes apart."""
+
+
+@dataclass(frozen=True, slots=True)
+class FoundAlbum:
+    album: Album
+    artists: tuple[Credit, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class Summary:
     text: str
     url: str

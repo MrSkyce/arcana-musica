@@ -106,8 +106,12 @@ def plan(
     attachments: Mapping[str, Attachment],
     artists: Mapping[str, KnownArtist],
     now: int,
+    chosen: Iterable[str] = (),
 ) -> list[Task]:
-    """Everything that is missing or out of date: tracks, then bands, then their members."""
+    """Everything that is missing or out of date: tracks, then bands, then their members.
+
+    `chosen` are the artists that the user added without listening to them.
+    """
     pending = {
         name.key: name
         for name in names
@@ -116,14 +120,14 @@ def plan(
     tasks = [
         Task("tracks", names=batch) for batch in batched(pending.values(), BATCH_SIZE, strict=False)
     ]
-    heard = dict.fromkeys(
+    wanted = dict.fromkeys(
         credit.mbid for item in attachments.values() if item.match for credit in item.match.artists
-    )
-    tasks += _artist_tasks(heard, artists, now)
+    ) | dict.fromkeys(chosen)
+    tasks += _artist_tasks(wanted, artists, now)
     members = dict.fromkeys(
-        member for mbid in heard if mbid in artists for member in artists[mbid].members
+        member for mbid in wanted if mbid in artists for member in artists[mbid].members
     )
-    tasks += _member_tasks([mbid for mbid in members if mbid not in heard], artists, now)
+    tasks += _member_tasks([mbid for mbid in members if mbid not in wanted], artists, now)
     return tasks
 
 

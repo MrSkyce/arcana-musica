@@ -3,16 +3,10 @@ import { Link } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
-import { formatDay, formatTime } from '../ui/format';
-import { PencilIcon } from '../ui/icons';
-import { correctionPath, fetchListens, type Listen } from './api';
-import { ArtistLinks } from './ArtistLinks';
+import { formatDay } from '../ui/format';
+import { fetchListens, type Listen } from './api';
+import { ListenRow } from './ListenRow';
 import { SyncPanel } from './SyncPanel';
-
-const SOURCES: Record<string, string> = {
-  listenbrainz: 'ListenBrainz',
-  takeout: 'Google Takeout',
-};
 
 function groupByDay(listens: Listen[]): [string, Listen[]][] {
   const days = new Map<string, Listen[]>();
@@ -79,20 +73,29 @@ export function HistoryPage() {
     };
   }, [next, error, load]);
 
+  // The same track may appear several times.
+  function showLoved(trackId: string, loved: boolean) {
+    setListens((shown) =>
+      shown.map((listen) => (listen.trackId === trackId ? { ...listen, loved } : listen)),
+    );
+  }
+
+  function forget(id: string) {
+    setListens((shown) => shown.filter((listen) => listen.id !== id));
+  }
+
   return (
     <section>
       <h1>Écoutes</h1>
       <SyncPanel onFinished={reload} />
-      <p>
-        <Link to="/ecoutes/import">Importer un historique Google Takeout</Link>
-      </p>
       <p>
         <Link to="/ecoutes/non-reconnues">Voir les écoutes non reconnues</Link>
       </p>
 
       {next === null && listens.length === 0 && (
         <p className="muted">
-          Aucune écoute pour l’instant. Synchronisez ListenBrainz ou importez un historique.
+          Aucune écoute pour l’instant. Synchronisez ListenBrainz ou importez un historique depuis
+          le menu.
         </p>
       )}
       {groupByDay(listens).map(([day, items]) => (
@@ -100,35 +103,7 @@ export function HistoryPage() {
           <h2>{day}</h2>
           <ul className="listens">
             {items.map((listen) => (
-              <li key={listen.id}>
-                <time dateTime={new Date(listen.listenedAt * 1000).toISOString()}>
-                  {formatTime(listen.listenedAt)}
-                </time>
-                <div>
-                  <strong>{listen.title}</strong>
-                  {listen.artists.length > 0 ? (
-                    <ArtistLinks artists={listen.artists} />
-                  ) : (
-                    <span>{listen.artist}</span>
-                  )}
-                  <span className="muted small">
-                    {[
-                      listen.album,
-                      SOURCES[listen.source] ?? listen.source,
-                      listen.recognition === 'unmatched' && 'Non reconnue',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </div>
-                <Link
-                  className="icon-link"
-                  to={correctionPath(listen.artist, listen.title)}
-                  aria-label={`Corriger « ${listen.title} »`}
-                >
-                  <PencilIcon />
-                </Link>
-              </li>
+              <ListenRow key={listen.id} listen={listen} onLoved={showLoved} onDeleted={forget} />
             ))}
           </ul>
         </section>

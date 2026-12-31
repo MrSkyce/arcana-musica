@@ -7,6 +7,7 @@
 - [x] 1.3 Ajouter Gitleaks en hook de pre-commit ; vérifier qu'un faux jeton est bloqué
 - [x] 1.4 Ajouter le workflow GitHub Actions (lint, tests, Gitleaks, `cdk synth`, sans accès AWS) ; vérifier qu'il passe au vert
 - [x] 1.5 Écrire dans le README l'installation locale et les commandes de test ; vérifier en les suivant depuis un clone neuf
+- [x] 1.6 Créer le socle des tests e2e (Playwright, site compilé, vrai code du backend, base et services simulés, `npm run e2e`), le lancer aussi dans GitHub Actions et le décrire dans le README ; vérifier qu'il tourne sans AWS ni réseau extérieur
 
 ## 2. Infrastructure, connexion et cadre de l'application
 
@@ -20,6 +21,7 @@
 - [x] 2.8 Ajouter le manifeste, les icônes et le service worker (interface seule) ; vérifier l'ouverture hors ligne avec le message d'absence de réseau
 - [x] 2.9 Documenter dans `docs/deploiement.md` : SSO, création de la zone Route 53 et sa délégation chez le registrar, paramètres SSM, création du compte, réinitialisation du TOTP ; vérifier en suivant la procédure en 2.10
 - [x] 2.10 Présenter `cdk diff`, puis déployer après accord de l'utilisateur ; vérifier l'accès en HTTPS par le domaine choisi, la connexion avec TOTP, le refus sans session (401) et l'installation sur téléphone
+- [x] 2.11 Écrire les tests e2e du groupe : connexion, retour à la page demandée, navigation, ouverture hors ligne, déconnexion ; vérifier chaque écran à 360 px
 
 ## 3. Écoutes ListenBrainz
 
@@ -34,6 +36,7 @@
 - [x] 3.9 Réaliser la réception des écoutes par lots et leur rapprochement à moins de 10 minutes, dans les deux sens ; vérifier un test par scénario de `takeout-import`
 - [x] 3.10 Créer l'écran d'import (choix, aperçu, progression, bilan, reprise) ; vérifier par tests de composants que ni le fichier ni les entrées écartées ne sont envoyés
 - [x] 3.11 Présenter `cdk diff`, puis déployer après accord ; vérifier que le nombre d'écoutes importées égale celui annoncé par ListenBrainz
+- [x] 3.12 Écrire les tests e2e du groupe : synchronisation, échec de la source, historique, import d'un export Takeout inventé ; vérifier que rien n'est ajouté au second import
 
 ## 4. Enrichissement et fiche groupe
 
@@ -47,21 +50,23 @@
 - [x] 4.8 Créer l'écran de fiche groupe, ouvert aussi depuis l'historique (identité, membres regroupés, discographie par type, pochettes, liens) ; vérifier les cas « en cours », information absente et artiste solo
 - [x] 4.9 Créer la liste des écoutes non reconnues et leur correction ; vérifier que la correction s'applique aux écoutes passées et futures
 - [ ] 4.10 Présenter `cdk diff`, puis déployer après accord ; vérifier sur l'historique réel que l'enrichissement avance sans réponse 503 répétée
+- [x] 4.11 Écrire les tests e2e du groupe : enrichissement, fiche groupe, album, correction d'une écoute ; vérifier que la correction s'affiche dans l'historique
 
 ## 5. Bibliothèque, notes et saisie manuelle
 
-- [ ] 5.1 Réaliser les statuts choisis et par défaut ; vérifier un test par scénario de `music-library`
-- [ ] 5.2 Réaliser les tags avec normalisation et suggestions ; vérifier la réutilisation malgré la casse et les espaces
-- [ ] 5.3 Réaliser les notes en demi-points et la moyenne du groupe ; vérifier les valeurs refusées et l'exemple 4, 5 et 3,5 donnant 4,2
-- [ ] 5.4 Réaliser le cœur, lié au statut « adoré » ; vérifier que la note reste inchangée et que le retrait rend le statut par défaut
-- [ ] 5.5 Créer l'écran de bibliothèque (recherche, filtres combinés) ; vérifier la recherche sans accents et l'absence de résultat
-- [ ] 5.6 Créer les commandes de note, statut, tag et cœur dans la fiche, l'album et l'historique ; vérifier par tests de composants, clavier compris
-- [ ] 5.7 Réaliser la recherche et l'ajout d'un groupe ou d'un album ; vérifier l'absence de doublon
-- [ ] 5.8 Réaliser la possession par support et la saisie libre ; vérifier l'ajout, le retrait et le rattachement ultérieur
-- [ ] 5.9 Réaliser les écoutes d'album saisies à la main (date, support, suppression) ; vérifier leur place dans l'historique
-- [ ] 5.10 Réaliser le report des saisies lors d'une fusion ou d'un rattachement ; vérifier le cas où les deux éléments portent une note
-- [ ] 5.11 Créer le menu de l'en-tête (bouton burger à la place de « Se déconnecter »), y déplacer l'import Takeout et la déconnexion ; vérifier par tests de composants, clavier compris, et sur un écran de 360 px
-- [ ] 5.12 Présenter `cdk diff`, puis déployer après accord ; vérifier sur téléphone la note, le cœur et l'ajout d'un vinyle
+- [x] 5.1 Réaliser les statuts choisis et par défaut ; vérifier un test par scénario de `music-library`
+- [x] 5.2 Réaliser les tags avec normalisation et suggestions ; vérifier la réutilisation malgré la casse et les espaces
+- [x] 5.3 Réaliser les notes en demi-points et la moyenne du groupe ; vérifier les valeurs refusées et l'exemple 4, 5 et 3,5 donnant 4,2
+- [x] 5.4 Réaliser le cœur, lié au statut « adoré » ; vérifier que la note reste inchangée et que le retrait rend le statut par défaut
+- [x] 5.5 Créer l'écran de bibliothèque (recherche, filtres combinés) ; vérifier la recherche sans accents et l'absence de résultat
+- [x] 5.6 Créer les commandes de note, statut, tag et cœur dans la fiche, l'album et l'historique ; vérifier par tests de composants, clavier compris
+- [x] 5.7 Réaliser la recherche et l'ajout d'un groupe ou d'un album ; vérifier l'absence de doublon
+- [x] 5.8 Réaliser la possession par support et la saisie libre ; vérifier l'ajout, le retrait et le rattachement ultérieur
+- [x] 5.9 Réaliser les écoutes d'album saisies à la main (date, support, suppression) ; vérifier leur place dans l'historique
+- [x] 5.10 Réaliser le report des saisies lors d'une fusion ou d'un rattachement ; vérifier le cas où les deux éléments portent une note
+- [x] 5.11 Créer le menu de l'en-tête (bouton burger à la place de « Se déconnecter »), y déplacer l'import Takeout et la déconnexion ; vérifier par tests de composants, clavier compris, et sur un écran de 360 px
+- [x] 5.12 Écrire les tests e2e du groupe : menu, cœur, note et moyenne, tag, vinyle et écoute saisie, saisie libre et rattachement, filtres ; vérifier que les saisies résistent à une synchronisation
+- [ ] 5.13 Présenter `cdk diff`, puis déployer après accord ; vérifier sur téléphone la note, le cœur et l'ajout d'un vinyle
 
 ## 6. Constellation
 
@@ -70,7 +75,8 @@
 - [ ] 6.3 Créer la vue Cytoscape.js (sélection, détail d'un lien, styles, projets parallèles) ; vérifier par tests de composants
 - [ ] 6.4 Créer la vue en liste ; vérifier qu'elle contient les mêmes liens et se lit au lecteur d'écran
 - [ ] 6.5 Mesurer l'affichage avec 300 groupes et 1 000 liens inventés ; vérifier moins de 3 secondes sur téléphone de milieu de gamme
-- [ ] 6.6 Présenter `cdk diff`, puis déployer après accord ; vérifier sur la bibliothèque réelle
+- [ ] 6.6 Écrire les tests e2e du groupe : ouverture de la constellation, sélection d'un groupe, filtres, vue en liste ; vérifier chaque écran à 360 px
+- [ ] 6.7 Présenter `cdk diff`, puis déployer après accord ; vérifier sur la bibliothèque réelle
 
 ## 7. Découverte
 
@@ -78,7 +84,8 @@
 - [ ] 7.2 Réaliser la lecture quotidienne des nouvelles sorties, filtrée et conservée 90 jours ; vérifier avec une réponse enregistrée réduite
 - [ ] 7.3 Compléter les sorties d'un groupe tout juste ajouté depuis sa discographie ; vérifier l'absence de doublon
 - [ ] 7.4 Créer l'écran de découverte (groupes proches, sorties, à venir, bibliothèque vide) ; vérifier par tests de composants
-- [ ] 7.5 Présenter `cdk diff`, puis déployer après accord ; vérifier les deux listes sur la bibliothèque réelle
+- [ ] 7.5 Écrire les tests e2e du groupe : groupes proches, rejet, nouvelles sorties, bibliothèque vide ; vérifier chaque écran à 360 px
+- [ ] 7.6 Présenter `cdk diff`, puis déployer après accord ; vérifier les deux listes sur la bibliothèque réelle
 
 ## 8. Contrôle d'ensemble
 

@@ -5,6 +5,9 @@ import { ApiContext } from './api/ApiContext';
 import { ApiError, createApiClient } from './api/client';
 import type { Auth } from './auth/auth';
 import { ArtistPage } from './artists/ArtistPage';
+import { AddPage } from './library/AddPage';
+import { ElementPage } from './library/ElementPage';
+import { LibraryPage } from './library/LibraryPage';
 import { CorrectionPage } from './listens/CorrectionPage';
 import { HistoryPage } from './listens/HistoryPage';
 import { UnmatchedPage } from './listens/UnmatchedPage';
@@ -66,7 +69,8 @@ export function App({ auth }: { auth: Auth }) {
 
   return (
     <ApiContext value={api}>
-      <BrowserRouter>
+      {/* The filters of the library are read from the address: a delayed update loses letters. */}
+      <BrowserRouter useTransitions={false}>
         {error && (
           <p role="alert" className="banner">
             {error}
@@ -79,7 +83,10 @@ export function App({ auth }: { auth: Auth }) {
             <Route path="/ecoutes/non-reconnues" element={<UnmatchedPage />} />
             <Route path="/ecoutes/correction" element={<CorrectionPage />} />
             <Route path="/groupes/:id" element={<ArtistPage />} />
-            <Route path="/bibliotheque" element={<UpcomingPage title="Bibliothèque" />} />
+            <Route path="/albums/:id" element={<ElementPage kind="album" />} />
+            <Route path="/morceaux/:id" element={<ElementPage kind="track" />} />
+            <Route path="/bibliotheque" element={<LibraryPage />} />
+            <Route path="/bibliotheque/ajout" element={<AddPage />} />
             <Route path="/constellation" element={<UpcomingPage title="Constellation" />} />
             <Route path="/decouverte" element={<UpcomingPage title="Découverte" />} />
             <Route path="*" element={<Navigate to="/ecoutes" replace />} />
