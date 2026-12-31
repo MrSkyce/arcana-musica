@@ -62,6 +62,13 @@ Une interface unique, `ListenSource`, avec deux opérations : lire les écoutes 
 
 *Écarté* : ne lire que depuis la dernière écoute connue. Plus économe, mais perd les écoutes envoyées en retard.
 
+**Import Google Takeout** : le navigateur lit `watch-history.json`, garde les entrées YouTube Music et envoie des lots d'écoutes normalisées à l'API. Le fichier contient aussi l'historique vidéo : il ne quitte pas l'appareil, et aucun stockage de fichier n'est nécessaire. *Écarté* : le dépôt du fichier dans S3 et son traitement par Lambda.
+
+- **Format** : tableau d'entrées avec `header`, `title`, `titleUrl`, `subtitles` et `time`. Google ne documente ni la valeur `YouTube Music` de `header`, ni le suffixe ` - Topic` des noms d'artistes, ni les formules traduites en tête de titre. Ces conventions viennent d'outils communautaires et sont à confirmer sur un export réel de l'utilisateur, qui n'entre jamais dans le dépôt.
+- **Rejouable** : identifiant tiré de l'horodatage et de la vidéo, avec la même écriture conditionnelle.
+- **Rapprochement avec ListenBrainz** : même artiste et même titre normalisés à moins de 10 minutes, dans les deux sens. Si ListenBrainz arrive en second, l'écoute Takeout est remplacée.
+- **Rattachement** : l'export ne donne pas l'album ; les écoutes suivent la recherche de correspondance ordinaire.
+
 ### 4. DynamoDB, une table, saisies séparées des données externes
 
 | Clé de partition | Clé de tri | Contenu |
@@ -134,6 +141,7 @@ Le projet est publié sous GPL v3, déjà présente dans `LICENSE`. Les dépenda
 
 - [L'outil qui envoie les écoutes de YouTube Music à ListenBrainz cesse de fonctionner] → date de la dernière écoute visible dans l'historique ; connecteur isolé, Last.fm en repli.
 - [Premier enrichissement long, plus de 30 minutes pour 300 groupes] → traitement en arrière-plan, groupes les plus écoutés d'abord, état « en cours » affiché.
+- [Google change le format de Takeout ou livre un fichier tronqué] → lecture isolée dans un module, refus avec message clair, import rejouable avec un nouvel export.
 - [Mauvaise correspondance automatique] → valeurs d'origine conservées, correction manuelle appliquée à toutes les écoutes identiques.
 - [`lb-radio` ou `fresh-releases` change ou s'arrête] → appels isolés dans les connecteurs ; la dernière liste obtenue reste affichée.
 - [Membres incomplets dans MusicBrainz, liens manquants] → limite assumée ; l'utilisateur peut compléter MusicBrainz, puis actualiser le groupe.

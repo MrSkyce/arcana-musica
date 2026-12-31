@@ -30,7 +30,10 @@
 - [ ] 3.5 Réaliser la synchronisation horaire avec recouvrement de 7 jours, planification flexible et déclenchement manuel ; vérifier qu'une écoute tardive est importée
 - [ ] 3.6 Exposer l'historique paginé et l'état de la synchronisation ; vérifier par tests d'API
 - [ ] 3.7 Créer l'écran d'historique (défilement, source, état, bouton de synchronisation) ; vérifier par tests de composants, dont le cas d'échec
-- [ ] 3.8 Présenter `cdk diff`, puis déployer après accord ; vérifier que le nombre d'écoutes importées égale celui annoncé par ListenBrainz
+- [ ] 3.8 Réaliser la lecture d'un export Takeout dans le navigateur (YouTube Music seul, formules traduites, HTML ou fichier tronqué refusés) ; vérifier avec des exports inventés, puis avec un export réel de l'utilisateur gardé hors du dépôt
+- [ ] 3.9 Réaliser la réception des écoutes par lots et leur rapprochement à moins de 10 minutes, dans les deux sens ; vérifier un test par scénario de `takeout-import`
+- [ ] 3.10 Créer l'écran d'import (choix, aperçu, progression, bilan, reprise) ; vérifier par tests de composants que ni le fichier ni les entrées écartées ne sont envoyés
+- [ ] 3.11 Présenter `cdk diff`, puis déployer après accord ; vérifier que le nombre d'écoutes importées égale celui annoncé par ListenBrainz
 
 ## 4. Enrichissement et fiche groupe
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Rassemble dans un historique unique les écoutes importées de ListenBrainz et celles saisies à la main.
+Rassemble dans un historique unique les écoutes importées de ListenBrainz ou d'un fichier et celles saisies à la main.
 
 ## ADDED Requirements
 

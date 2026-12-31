@@ -7,6 +7,7 @@ Les écoutes sont dispersées entre YouTube Music, des CD, des vinyles et des fi
 ## What Changes
 
 - Import automatique et périodique des écoutes depuis ListenBrainz, avec reprise de l'historique et sans doublons.
+- Import de l'historique YouTube Music depuis un export JSON de Google Takeout, lu sur l'appareil de l'utilisateur.
 - Bibliothèque de groupes, albums et morceaux, avec tags et statut (à découvrir, écouté, adoré).
 - Notes facultatives sur 5, par demi-points, indépendantes pour le groupe, l'album et le morceau. Cœur rapide sur un morceau, qui le passe au statut « adoré ».
 - Saisie manuelle des CD, vinyles et fichiers : possession, et écoutes d'album ajoutées à l'historique.
@@ -24,6 +25,7 @@ Hors V1 : statistiques détaillées, scan de code-barres, export de playlists, e
 - `user-access` : connexion du compte unique, double authentification et protection des données.
 - `app-shell` : application web en français, mobile d'abord et installable.
 - `listening-history` : import des écoutes, reprise de l'historique, dédoublonnage et consultation.
+- `takeout-import` : import d'un historique YouTube Music exporté par Google Takeout.
 - `metadata-enrichment` : reconnaissance des écoutes, données issues des sources externes, respect des limites de débit et des saisies de l'utilisateur.
 - `music-library` : groupes, albums, morceaux, tags et statuts.
 - `ratings` : notes sur 5, moyenne du groupe et cœur.
