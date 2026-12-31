@@ -73,6 +73,8 @@ npm run e2e -- -g "attaches it"
 
 Each test names the OpenSpec scenarios it covers (`covers({ ratings: ['Cœur activé'] })`), and the run ends with their list. A name that is not in the specifications stops the run. After a failure, `e2e/test-results/` holds a screenshot and a trace.
 
+To look for tests that fail at random, run the "Repeat tests" workflow from the Actions tab of GitHub: it runs all of them ten times.
+
 They do not cover what only exists once deployed: the real sign-in page and its second factor, CloudFront, the AWS permissions, and the answers of the real services.
 
 ## This repository is public
