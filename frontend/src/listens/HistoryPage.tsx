@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
@@ -88,9 +87,6 @@ export function HistoryPage() {
     <section>
       <h1>Écoutes</h1>
       <SyncPanel onFinished={reload} />
-      <p>
-        <Link to="/ecoutes/non-reconnues">Voir les écoutes non reconnues</Link>
-      </p>
 
       {next === null && listens.length === 0 && (
         <p className="muted">
