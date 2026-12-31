@@ -1,7 +1,7 @@
 # arcana-musica
 Arcana Musica: a self-hosted music companion. Track what you listen to (streaming, CDs, vinyl), rate bands, albums and tracks, explore the links between bands through shared musicians, and discover new releases.
 
-> Work in progress: the V1 is specified in [`openspec/`](openspec/changes/v1-arcana-musica/), and only sign-in, the listening history (ListenBrainz and Google Takeout), band pages, the library (ratings, tags, owned albums) and the infrastructure exist so far.
+> Work in progress: the V1 is specified in [`openspec/`](openspec/changes/v1-arcana-musica/), and only sign-in, the listening history (ListenBrainz and Google Takeout), band pages, the library (ratings, tags, owned albums), the constellation of linked bands and the infrastructure exist so far.
 
 ## Repository layout
 

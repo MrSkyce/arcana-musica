@@ -66,17 +66,18 @@
 - [x] 5.10 Réaliser le report des saisies lors d'une fusion ou d'un rattachement ; vérifier le cas où les deux éléments portent une note
 - [x] 5.11 Créer le menu de l'en-tête (bouton burger à la place de « Se déconnecter »), y déplacer l'import Takeout et la déconnexion ; vérifier par tests de composants, clavier compris, et sur un écran de 360 px
 - [x] 5.12 Écrire les tests e2e du groupe : menu, cœur, note et moyenne, tag, vinyle et écoute saisie, saisie libre et rattachement, filtres ; vérifier que les saisies résistent à une synchronisation
-- [ ] 5.13 Présenter `cdk diff`, puis déployer après accord ; vérifier sur téléphone la note, le cœur et l'ajout d'un vinyle
+- [x] 5.13 Présenter `cdk diff`, puis déployer après accord ; vérifier sur téléphone la note, le cœur et l'ajout d'un vinyle
 
 ## 6. Constellation
 
-- [ ] 6.1 Réaliser le calcul du graphe (musiciens communs, artistes solo, projets parallèles) ; vérifier sur un jeu inventé couvrant chaque scénario
-- [ ] 6.2 Exposer le graphe et ses filtres ; vérifier par tests d'API
-- [ ] 6.3 Créer la vue Cytoscape.js (sélection, détail d'un lien, styles, projets parallèles) ; vérifier par tests de composants
-- [ ] 6.4 Créer la vue en liste ; vérifier qu'elle contient les mêmes liens et se lit au lecteur d'écran
-- [ ] 6.5 Mesurer l'affichage avec 300 groupes et 1 000 liens inventés ; vérifier moins de 3 secondes sur téléphone de milieu de gamme
-- [ ] 6.6 Écrire les tests e2e du groupe : ouverture de la constellation, sélection d'un groupe, filtres, vue en liste ; vérifier chaque écran à 360 px
-- [ ] 6.7 Présenter `cdk diff`, puis déployer après accord ; vérifier sur la bibliothèque réelle
+- [x] 6.1 Réaliser le calcul du graphe (musiciens communs, artistes solo, projets parallèles) ; vérifier sur un jeu inventé couvrant chaque scénario
+- [x] 6.2 Exposer le graphe et ses filtres ; vérifier par tests d'API
+- [x] 6.3 Créer la vue Cytoscape.js (sélection, détail d'un lien, styles, projets parallèles) ; vérifier par tests de composants
+- [x] 6.4 Créer la vue en liste ; vérifier qu'elle contient les mêmes liens et se lit au lecteur d'écran
+- [x] 6.5 Mesurer l'affichage avec 300 groupes et 1 000 liens inventés ; vérifier moins de 3 secondes sur téléphone de milieu de gamme
+- [x] 6.6 Déplacer dans le menu le lien vers les écoutes non reconnues ; vérifier par tests de composants et par le test e2e de correction
+- [x] 6.7 Écrire les tests e2e du groupe : ouverture de la constellation, sélection d'un groupe, filtres, vue en liste ; vérifier chaque écran à 360 px
+- [ ] 6.8 Présenter `cdk diff`, puis déployer après accord ; vérifier sur la bibliothèque réelle
 
 ## 7. Découverte
 

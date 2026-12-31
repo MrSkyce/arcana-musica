@@ -39,7 +39,10 @@ class CatalogRepository:
         return _known(self.artists(mbids))
 
     def all_known(self) -> Mapping[str, KnownArtist]:
-        return _known(dict(map(_read_artist, of_type(self._table, ARTIST))))
+        return _known(self.everything())
+
+    def everything(self) -> dict[str, ArtistRecord]:
+        return dict(map(_read_artist, of_type(self._table, ARTIST)))
 
     def artists(self, mbids: Iterable[str]) -> dict[str, ArtistRecord]:
         keys = ((f"{ARTIST}#{mbid}", META) for mbid in mbids)
@@ -112,6 +115,14 @@ class CatalogRepository:
     def _get(self, pk: str, sk: str) -> dict[str, Any] | None:
         item: dict[str, Any] | None = self._table.get_item(Key={"pk": pk, "sk": sk}).get("Item")
         return plain(item) if item else None
+
+
+def outline_of(records: Mapping[str, ArtistRecord]) -> Outline:
+    """The same as `CatalogRepository.outline`, from what was already read."""
+    return Outline(
+        {mbid: record.artist.genres for mbid, record in records.items() if record.artist},
+        {mbid: record.merged_into for mbid, record in records.items() if record.merged_into},
+    )
 
 
 def _known(records: Mapping[str, ArtistRecord]) -> dict[str, KnownArtist]:

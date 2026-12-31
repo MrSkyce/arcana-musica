@@ -14,6 +14,7 @@ function open() {
       <Routes>
         <Route path="/" element={null} />
         <Route path="/ecoutes/import" element={<h1>Import</h1>} />
+        <Route path="/ecoutes/non-reconnues" element={<h1>Unmatched</h1>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -31,6 +32,8 @@ test('opens with the keyboard, signing out comes last', async () => {
   await userEvent.keyboard('{Enter}');
   expect(button()).toHaveAttribute('aria-expanded', 'true');
   await userEvent.tab();
+  expect(screen.getByRole('link', { name: /non reconnues/ })).toHaveFocus();
+  await userEvent.tab();
   expect(screen.getByRole('link', { name: /Google Takeout/ })).toHaveFocus();
   await userEvent.tab();
   expect(signOut()).toHaveFocus();
@@ -39,12 +42,15 @@ test('opens with the keyboard, signing out comes last', async () => {
   expect(onSignOut).toHaveBeenCalledOnce();
 });
 
-test('closes once an action is chosen', async () => {
+test.each([
+  [/Google Takeout/, 'Import'],
+  [/non reconnues/, 'Unmatched'],
+])('closes once %s is chosen', async (name, title) => {
   open();
   await userEvent.click(button());
-  await userEvent.click(screen.getByRole('link', { name: /Google Takeout/ }));
+  await userEvent.click(screen.getByRole('link', { name }));
 
-  expect(screen.getByRole('heading', { name: 'Import' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
   expect(signOut()).not.toBeInTheDocument();
 });
 

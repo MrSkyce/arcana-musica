@@ -3,6 +3,11 @@ import { Link } from 'react-router';
 
 import { MenuIcon } from './icons';
 
+const LINKS = [
+  ['/ecoutes/non-reconnues', 'Voir les écoutes non reconnues'],
+  ['/ecoutes/import', 'Importer un historique Google Takeout'],
+] as const;
+
 /** The actions that do not depend on the page. */
 export function Menu({ onSignOut }: { onSignOut: () => void }) {
   const [open, setOpen] = useState(false);
@@ -50,16 +55,18 @@ export function Menu({ onSignOut }: { onSignOut: () => void }) {
         <MenuIcon />
       </button>
       <ul id="general-actions" hidden={!open}>
-        <li>
-          <Link
-            to="/ecoutes/import"
-            onClick={() => {
-              setOpen(false);
-            }}
-          >
-            Importer un historique Google Takeout
-          </Link>
-        </li>
+        {LINKS.map(([path, label]) => (
+          <li key={path}>
+            <Link
+              to={path}
+              onClick={() => {
+                setOpen(false);
+              }}
+            >
+              {label}
+            </Link>
+          </li>
+        ))}
         <li>
           <button type="button" className="plain" onClick={onSignOut}>
             Se déconnecter

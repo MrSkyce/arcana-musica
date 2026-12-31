@@ -125,6 +125,7 @@ test(
   'a correction applies to every listen of the track',
   covers({
     'metadata-enrichment': ['Aucune correspondance', "Correction d'une écoute"],
+    'app-shell': ['Accès aux écoutes non reconnues'],
   }),
   async ({ app, page }) => {
     await app.heard(
@@ -136,7 +137,11 @@ test(
     await app.signIn();
     await expect(page.getByText(/Non reconnue/)).toHaveCount(3);
 
-    await page.getByRole('link', { name: 'Voir les écoutes non reconnues' }).tap();
+    const unmatched = page.getByRole('link', { name: 'Voir les écoutes non reconnues' });
+    await expect(unmatched).toBeHidden();
+    await app.menu();
+    await unmatched.tap();
+    await expect(unmatched).toBeHidden();
     await expect(page.getByText('2 morceaux introuvables')).toBeVisible();
     await expect(page.getByText('2 écoutes')).toBeVisible();
     await app.checkScreen();

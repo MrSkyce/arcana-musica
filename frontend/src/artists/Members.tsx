@@ -1,16 +1,10 @@
 import { Link } from 'react-router';
 
 import type { Relation } from './api';
-import { periodName, roleName } from './labels';
-
-function describe({ roles, periods }: Relation): string {
-  return [roles.map(roleName).join(', '), periods.map(periodName).filter(Boolean).join(', ')]
-    .filter(Boolean)
-    .join(' · ');
-}
+import { partName } from './labels';
 
 function Member({ member }: { member: Relation }) {
-  const details = describe(member);
+  const details = partName(member);
   return (
     <details>
       <summary>
@@ -56,7 +50,7 @@ function Links({ title, relations }: { title: string; relations: Relation[] }) {
             <Link className="touch" to={`/groupes/${relation.id}`}>
               {relation.name}
             </Link>
-            <span className="muted small">{describe(relation)}</span>
+            <span className="muted small">{partName(relation)}</span>
           </li>
         ))}
       </ul>
