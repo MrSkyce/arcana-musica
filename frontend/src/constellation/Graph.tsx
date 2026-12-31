@@ -1,15 +1,18 @@
-import cytoscape, { type Core, type EdgeCollection, type StylesheetJson } from 'cytoscape';
+import cytoscape, {
+  type Core,
+  type EdgeCollection,
+  type NodeCollection,
+  type StylesheetJson,
+} from 'cytoscape';
 import { useEffect, useMemo, useRef } from 'react';
 
 import type { Constellation } from './api';
 import { place } from './layout';
 import { linkId } from './model';
-import { chooseNames, NAME_SIZE, shorten } from './names';
+import { chooseNames, CLOSE_ENOUGH, NAME_SIZE, shorten } from './names';
 
 interface Props {
-  /** Everything, so that a filter never moves the bands. */
   graph: Constellation;
-  shown: Constellation;
   selected: string;
   onSelect: (id: string) => void;
 }
@@ -69,7 +72,6 @@ function readStyle(element: HTMLElement): StylesheetJson {
       },
     },
     { selector: 'edge.side', style: { 'line-style': 'dashed', 'line-opacity': 0.4 } },
-    { selector: '.hidden', style: { display: 'none' } },
     { selector: '.faded', style: { opacity: 0.15 } },
     { selector: 'edge.near', style: { 'line-color': color('accent'), 'line-opacity': 1 } },
     { selector: 'node.chosen', style: { 'border-color': color('text'), 'border-width': 3 } },
@@ -114,19 +116,22 @@ function elements({ nodes, links }: Constellation) {
   };
 }
 
-/** The linked bands first: the others are around, one move away. */
+/** Every band when they can all be named, or the linked ones: the others are around. */
 function fit(cy: Core) {
-  const visible = cy.elements().not('.hidden');
-  const linked = visible.edges().connectedNodes();
-  cy.fit(linked.nonempty() ? linked : visible, PADDING);
-  if (cy.zoom() > CLOSEST) cy.zoom(CLOSEST).center(linked.nonempty() ? linked : visible);
+  const show = (nodes: NodeCollection) => {
+    cy.fit(nodes, PADDING);
+    if (cy.zoom() > CLOSEST) cy.zoom(CLOSEST).center(nodes);
+  };
+  show(cy.nodes());
+  const linked = cy.edges().connectedNodes();
+  if (cy.zoom() < CLOSE_ENOUGH && linked.nonempty()) show(linked);
 }
 
 function highlight(cy: Core, selected: string) {
   cy.batch(() => {
     cy.elements().removeClass('faded near chosen');
     const chosen = cy.getElementById(selected);
-    if (chosen.empty() || chosen.hasClass('hidden')) return;
+    if (chosen.empty()) return;
     const ends = (chosen.filter('edge') as EdgeCollection).connectedNodes();
     const near = chosen.closedNeighborhood().union(ends);
     cy.elements().not(near).addClass('faded');
@@ -139,20 +144,16 @@ function highlight(cy: Core, selected: string) {
 function writeNames(cy: Core) {
   const zoom = cy.zoom();
   const names = chooseNames(
-    cy
-      .nodes()
-      .not('.hidden')
-      .nodes()
-      .map((node) => ({
-        id: node.id(),
-        name: node.data('name') as string,
-        weight:
-          (node.data('weight') as number) +
-          (node.hasClass('near') ? 100 : 0) +
-          (node.hasClass('chosen') ? 100 : 0),
-        at: node.position(),
-        size: node.data('size') as number,
-      })),
+    cy.nodes().map((node) => ({
+      id: node.id(),
+      name: node.data('name') as string,
+      weight:
+        (node.data('weight') as number) +
+        (node.hasClass('near') ? 100 : 0) +
+        (node.hasClass('chosen') ? 100 : 0),
+      at: node.position(),
+      size: node.data('size') as number,
+    })),
     zoom,
   );
   cy.batch(() => {
@@ -164,7 +165,7 @@ function writeNames(cy: Core) {
   });
 }
 
-export default function Graph({ graph, shown, selected, onSelect }: Props) {
+export default function Graph({ graph, selected, onSelect }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const drawn = useRef<Core>(null);
   const placed = useMemo(() => elements(graph), [graph]);
@@ -199,6 +200,7 @@ export default function Graph({ graph, shown, selected, onSelect }: Props) {
         writeNames(cy);
       }, NAMES_DELAY);
     });
+    fit(cy);
     drawn.current = cy;
     return () => {
       clearTimeout(timer);
@@ -208,22 +210,10 @@ export default function Graph({ graph, shown, selected, onSelect }: Props) {
   }, [placed]);
 
   useEffect(() => {
-    const cy = drawn.current;
-    if (!cy) return;
-    const kept = new Set([...shown.nodes.map(({ id }) => id), ...shown.links.map(linkId)]);
-    cy.batch(() => {
-      cy.elements().forEach((element) => {
-        element.toggleClass('hidden', !kept.has(element.id()));
-      });
-    });
-    fit(cy);
-  }, [placed, shown]);
-
-  useEffect(() => {
     if (!drawn.current) return;
     highlight(drawn.current, selected);
     writeNames(drawn.current);
-  }, [placed, shown, selected]);
+  }, [placed, selected]);
 
   const zoom = (factor: number) => {
     const cy = drawn.current;
@@ -242,7 +232,7 @@ export default function Graph({ graph, shown, selected, onSelect }: Props) {
         ref={container}
         className="graph-canvas"
         role="img"
-        aria-label={`Graphe de ${String(shown.nodes.length)} groupes et ${String(shown.links.length)} liens. La vue en liste donne les mêmes liens.`}
+        aria-label={`Graphe de ${String(graph.nodes.length)} groupes et ${String(graph.links.length)} liens. La vue en liste donne les mêmes liens.`}
       />
       <div className="graph-actions">
         <button

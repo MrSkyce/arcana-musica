@@ -57,18 +57,16 @@ const tap = (id: string) => {
     drawn.getElementById(id).emit('tap');
   });
 };
-const shown = () =>
-  drawn
-    .nodes()
-    .not('.hidden')
-    .map((node) => node.id());
+const shown = () => drawn.nodes().map((node) => node.id());
 
 test('starts with the bands of the library only', async () => {
   await open();
 
   expect(api.get).toHaveBeenCalledWith('/api/constellation');
   expect(shown()).toEqual(['phares', 'néons', 'corail', 'quai']);
-  expect(screen.getByRole('status')).toHaveTextContent('4 groupes, 2 liens.');
+  expect(screen.getByRole('status')).toHaveTextContent(
+    '4 groupes, 2 liens. 1 groupe est sans lien connu.',
+  );
   // Two musicians in common weigh more than one.
   const width = (id: string) => drawn.getElementById(id).data('width') as number;
   expect(width('phares~néons')).toBeGreaterThan(width('corail~phares'));
@@ -110,30 +108,29 @@ test('a band shows its direct links and leads to its page', async () => {
 test('side projects come on demand, with another look', async () => {
   await open();
   await drawing(() => userEvent.click(screen.getByLabelText(/Projets parallèles/)));
-  await screen.findByText('6 groupes, 4 liens.');
+  await screen.findByText(/^6 groupes, 4 liens\./);
 
   expect(drawn.nodes('.side').map((node) => node.id())).toEqual(['fanfare', 'orphéon']);
   tap('fanfare');
   expect(screen.getByText('Ce groupe n’est pas dans votre bibliothèque.')).toBeVisible();
 
   await drawing(() => userEvent.click(screen.getByLabelText(/Projets parallèles/)));
-  await screen.findByText('4 groupes, 2 liens.');
+  await screen.findByText(/^4 groupes, 2 liens\./);
   expect(drawn.nodes('.side')).toHaveLength(0);
 });
 
-test('keeps the chosen styles only, without moving the bands', async () => {
+test('keeps the chosen styles only', async () => {
   await open();
-  const before = { ...drawn.getElementById('phares').position() };
   const style = screen.getByLabelText('Ajouter un style');
-  await userEvent.selectOptions(style, 'jazz (1)');
+  await drawing(() => userEvent.selectOptions(style, 'jazz (1)'));
   expect(shown()).toEqual(['corail']);
 
-  await userEvent.selectOptions(style, 'pop (1)');
+  await drawing(() => userEvent.selectOptions(style, 'pop (1)'));
   expect(shown()).toEqual(['phares', 'corail']);
-  expect(drawn.getElementById('phares').position()).toEqual(before);
 
-  await userEvent.click(screen.getByRole('button', { name: 'Retirer le style « jazz »' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Retirer le style « pop »' }));
+  for (const name of ['Retirer le style « jazz »', 'Retirer le style « pop »']) {
+    await drawing(() => userEvent.click(screen.getByRole('button', { name })));
+  }
   expect(shown()).toHaveLength(4);
 });
 

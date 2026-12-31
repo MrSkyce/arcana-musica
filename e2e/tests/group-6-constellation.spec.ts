@@ -130,6 +130,50 @@ test(
 );
 
 test(
+  'shows every band of a style, even without any link',
+  covers({ constellation: ['Filtre et groupes sans lien'] }),
+  async ({ app, page }) => {
+    // Most bands of a real library have no link, and are far from the others on the whole map.
+    const part = { solo: false, roles: ['guitar'], periods: [] };
+    const nodes = Array.from({ length: 500 }, (_, index) => ({
+      id: `band-${String(index)}`,
+      name: `Groupe inventé ${String(index)}`,
+      genres: [0, 1, 300, 499].includes(index) ? ['blackgaze'] : ['rock'],
+      side: false,
+    }));
+    const links = Array.from({ length: 120 }, (_, index) => ({
+      source: `band-${String(index)}`,
+      target: `band-${String(index + 1)}`,
+      subgroup: false,
+      musicians: [{ name: 'Musicien', source: part, target: part }],
+    }));
+    await page.route('**/api/constellation', (route) =>
+      route.fulfill({ json: { nodes, links, pending: 0 } }),
+    );
+    await open(app, page);
+    await expect(page.getByText('379 groupes sont sans lien connu.')).toBeVisible();
+
+    await page.getByLabel('Ajouter un style').selectOption('blackgaze (4)');
+
+    await expect(
+      page.getByText('4 groupes, 1 lien. 2 groupes sont sans lien connu.'),
+    ).toBeVisible();
+    const seen = () =>
+      page.locator('.graph-canvas').evaluate(
+        (element: Canvas) =>
+          (element._cyreg?.cy.nodes() ?? [])
+            .filter((node) => node.hasClass('named'))
+            .map((node) => node.renderedPosition())
+            .filter(
+              ({ x, y }) => x > 0 && y > 0 && x < element.clientWidth && y < element.clientHeight,
+            ).length,
+      );
+    await expect.poll(seen).toBe(4);
+    await app.checkScreen();
+  },
+);
+
+test(
   'gives the same links as a list',
   covers({ constellation: ['Vue en liste'] }),
   async ({ app, page }) => {
