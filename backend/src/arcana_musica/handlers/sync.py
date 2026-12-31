@@ -1,4 +1,7 @@
-"""Hourly job: imports the listens recorded by ListenBrainz, then plans the enrichment."""
+"""Hourly job: imports the listens recorded by ListenBrainz, then plans the enrichment.
+
+Once a day, it also looks for bands to discover and new releases.
+"""
 
 import logging
 import os
@@ -7,14 +10,16 @@ from typing import Any
 
 import boto3
 
-from arcana_musica.connectors.listenbrainz import ListenBrainzSource
+from arcana_musica.connectors.listenbrainz import ListenBrainzDiscovery, ListenBrainzSource
 from arcana_musica.domain.enrichment import TrackName, plan
 from arcana_musica.domain.sync import synchronize
+from arcana_musica.handlers import discovery
 from arcana_musica.handlers.token import listenbrainz_token
 from arcana_musica.repositories.catalog import CatalogRepository
 from arcana_musica.repositories.library import LibraryRepository
 from arcana_musica.repositories.listens import ListenRepository
 from arcana_musica.repositories.matches import AttachmentReader
+from arcana_musica.repositories.request_slots import RequestSlots
 from arcana_musica.repositories.sync_state import SyncStateRepository
 from arcana_musica.repositories.task_queue import SqsTaskQueue
 
@@ -23,6 +28,8 @@ logger.setLevel(logging.INFO)
 
 # Enough to finish the page being read before AWS stops the job.
 MARGIN_MILLISECONDS = 120_000
+# Some fifty requests, one per second, and as many retries.
+DISCOVERY_MILLISECONDS = 300_000
 
 
 def handler(_event: object, context: Any) -> None:
@@ -46,6 +53,14 @@ def handler(_event: object, context: Any) -> None:
         logger.info("Synchronisation succeeded, history complete: %s", state.backfill_done)
     # Even after a failure: listens may also come from a file.
     _plan_enrichment(table, listens)
+    # A long history may have taken all the time: the next job will do it.
+    if context.get_remaining_time_in_millis() > DISCOVERY_MILLISECONDS:
+        source = ListenBrainzDiscovery(
+            listenbrainz_token(),
+            os.environ["USER_AGENT"],
+            RequestSlots(table, "listenbrainz").wait,
+        )
+        discovery.update(table, source, int(time.time()))
 
 
 def _plan_enrichment(table: Any, listens: ListenRepository) -> None:

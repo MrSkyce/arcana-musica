@@ -72,8 +72,14 @@ class CatalogRepository:
         return Outline(genres, merged)
 
     def albums(self, artist_mbid: str) -> list[Album]:
-        item = self._get(f"{ARTIST}#{artist_mbid}", ALBUMS)
-        return [Album(**album) for album in item["albums"]] if item else []
+        return self.discographies([artist_mbid]).get(artist_mbid, [])
+
+    def discographies(self, artist_mbids: Iterable[str]) -> dict[str, list[Album]]:
+        keys = ((f"{ARTIST}#{mbid}", ALBUMS) for mbid in artist_mbids)
+        return {
+            item["pk"].removeprefix(f"{ARTIST}#"): [Album(**album) for album in item["albums"]]
+            for item in get_many(self._table, keys)
+        }
 
     def tracks(self, album_mbid: str) -> tuple[list[Track], int] | None:
         """With the time of their last update."""

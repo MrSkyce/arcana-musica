@@ -1,0 +1,26 @@
+{
+  "10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8": [
+    {
+      "recording_mbid": "cb704029-adf6-408f-b91b-6883df02540a",
+      "similar_artist_mbid": "10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8",
+      "similar_artist_name": "Massive Attack",
+      "total_listen_count": 1209636
+    }
+  ],
+  "5bf64d94-efd9-4334-96fd-e6197b0b02b8": [
+    {
+      "recording_mbid": "67b3570d-2a5b-4695-ab8f-9ea3ed37967a",
+      "similar_artist_mbid": "5bf64d94-efd9-4334-96fd-e6197b0b02b8",
+      "similar_artist_name": "Tricky",
+      "total_listen_count": 1578
+    }
+  ],
+  "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11": [
+    {
+      "recording_mbid": "f9fb92e2-f249-4dcb-9709-04aa3c2bc740",
+      "similar_artist_mbid": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "similar_artist_name": "Portishead",
+      "total_listen_count": 6
+    }
+  ]
+}

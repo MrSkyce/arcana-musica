@@ -607,6 +607,45 @@ a.name {
   font-size: 1.25rem;
 }
 
+.proposals > li {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.proposals > li > .actions {
+  flex-direction: row;
+}
+
+.proposals .actions button {
+  flex: 1;
+}
+
+/* Stays in sight: the list is long, and the change may be a mistake. */
+.notice {
+  position: sticky;
+  z-index: 1;
+  top: 0.5rem;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.notice > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notice button {
+  flex: none;
+}
+
 .segments {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

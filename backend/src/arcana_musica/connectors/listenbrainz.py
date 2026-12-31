@@ -9,13 +9,17 @@ from typing import Any
 import urllib3
 
 from arcana_musica.connectors.json_http import JsonHttp
-from arcana_musica.domain.catalog import Credit, Match
+from arcana_musica.domain.catalog import Credit, Match, album_kind
+from arcana_musica.domain.discovery import Release
 from arcana_musica.domain.listens import Listen
 from arcana_musica.domain.sync import SourceError
 
 API = "https://api.listenbrainz.org/1"
 PAGE_SIZE = 1000
 LOOKUP_SIZE = 50
+# Before and after today. The whole world on 90 days would weigh 17 MB.
+RELEASE_DAYS = 14
+MAX_SIMILAR = 50
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +124,61 @@ class ListenBrainzMatcher:
         except (KeyError, TypeError, IndexError) as error:
             raise SourceError("unexpected_response") from error
         return found
+
+
+class ListenBrainzDiscovery:
+    """Close bands, and the releases of everybody."""
+
+    def __init__(
+        self,
+        token: str,
+        user_agent: str,
+        before_request: Callable[[], None] = lambda: None,
+        http: urllib3.PoolManager | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self._client = _client(token, user_agent, http, sleep, before_request)
+
+    def similar(self, mbid: str) -> list[Credit]:
+        """Drawn at random by the source among the closest bands, without any score."""
+        fields = {
+            "mode": "easy",
+            "max_similar_artists": str(MAX_SIMILAR),
+            "max_recordings_per_artist": "1",
+            "pop_begin": "0",
+            "pop_end": "100",
+        }
+        found = self._client.get(f"{API}/lb-radio/artist/{mbid}", fields)
+        try:
+            return [
+                Credit(artist, recordings[0]["similar_artist_name"])
+                for artist, recordings in found.items()
+                if recordings and artist != mbid
+            ]
+        except (AttributeError, KeyError, TypeError) as error:
+            raise SourceError("unexpected_response") from error
+
+    def releases(self, now: int) -> list[Release]:
+        fields = {"days": str(RELEASE_DAYS), "past": "true", "future": "true"}
+        payload = self._client.get(f"{API}/explore/fresh-releases/", fields)
+        try:
+            return [
+                Release(
+                    id=item["release_group_mbid"],
+                    title=item["release_name"],
+                    kind=album_kind(
+                        item["release_group_primary_type"],
+                        [item.get("release_group_secondary_type")],
+                    ),
+                    date=item["release_date"],
+                    artists=tuple(item["artist_mbids"]),
+                    seen_at=now,
+                )
+                for item in payload["payload"]["releases"]
+                if item.get("release_group_primary_type") in ("Album", "EP")
+            ]
+        except (AttributeError, KeyError, TypeError) as error:
+            raise SourceError("unexpected_response") from error
 
 
 def _match(mbid: str, details: dict[str, Any]) -> Match:

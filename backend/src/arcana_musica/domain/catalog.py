@@ -1,11 +1,14 @@
 """Bands, albums and tracks, as described by the external sources."""
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
 type RelationKind = Literal["member", "alias", "subgroup"]
 type AlbumKind = Literal["album", "ep", "single", "live", "compilation", "other"]
+
+_PRIMARY_KINDS: dict[str | None, AlbumKind] = {"Album": "album", "EP": "ep", "Single": "single"}
 
 # What brackets add to a title without making it another recording.
 _SAME_RECORDING = re.compile(
@@ -13,6 +16,16 @@ _SAME_RECORDING = re.compile(
     r"[^)\]]*[)\]]",
     re.IGNORECASE,
 )
+
+
+def album_kind(primary: str | None, secondary: Iterable[str | None]) -> AlbumKind:
+    """From the types of MusicBrainz, which ListenBrainz uses too."""
+    others = {name for name in secondary if name}
+    if "Live" in others:
+        return "live"
+    if "Compilation" in others:
+        return "compilation"
+    return "other" if others else _PRIMARY_KINDS.get(primary, "other")
 
 
 def core_title(title: str) -> str:

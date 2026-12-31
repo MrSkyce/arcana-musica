@@ -1,0 +1,101 @@
+{
+  "payload": {
+    "releases": [
+      {
+        "artist_credit_name": "360noscoper",
+        "artist_mbids": [
+          "ebb3ca09-ed26-4bda-b845-a263666be2a1"
+        ],
+        "caa_id": 47001109141,
+        "caa_release_mbid": "56a08b7b-b44e-43cb-a3e8-1f9a82cfd86a",
+        "listen_count": 0,
+        "release_date": "2026-12-17",
+        "release_group_mbid": "561c9e5f-aaf8-4fcf-993c-c4238e910cca",
+        "release_group_primary_type": "Album",
+        "release_mbid": "56a08b7b-b44e-43cb-a3e8-1f9a82cfd86a",
+        "release_name": "360noscoper",
+        "release_tags": [
+          "electronic",
+          "house",
+          "techno"
+        ]
+      },
+      {
+        "artist_credit_name": "bappy",
+        "artist_mbids": [
+          "206d8c79-1a27-40bc-843c-1b7be257338c"
+        ],
+        "caa_id": null,
+        "caa_release_mbid": null,
+        "listen_count": 0,
+        "release_date": "2026-12-17",
+        "release_group_mbid": "e5213025-c4b0-48f6-8626-e809f3e03cd6",
+        "release_group_primary_type": "EP",
+        "release_mbid": "0a5fd32e-a323-4ae6-ad42-1c97c850aa30",
+        "release_name": "24HR, VOL. 3: #DIZZYYY",
+        "release_tags": []
+      },
+      {
+        "artist_credit_name": "Grupo Menos é Mais",
+        "artist_mbids": [
+          "b6d22fe9-65f7-4992-b537-e6f4c5d77f0e"
+        ],
+        "caa_id": null,
+        "caa_release_mbid": null,
+        "listen_count": 0,
+        "release_date": "2026-12-17",
+        "release_group_mbid": "5176e74f-52c8-41a0-a32d-61d779f9f63b",
+        "release_group_primary_type": "Album",
+        "release_group_secondary_type": "Live",
+        "release_mbid": "3798b3de-220d-4d77-b177-881faa7d8763",
+        "release_name": "TRILHA - Parte 1 (Ao Vivo)",
+        "release_tags": []
+      },
+      {
+        "artist_credit_name": "1prague",
+        "artist_mbids": [
+          "ccca3b0a-a8b3-45b4-aa34-ce4cf2454ee4"
+        ],
+        "caa_id": null,
+        "caa_release_mbid": null,
+        "listen_count": 0,
+        "release_date": "2026-12-17",
+        "release_group_mbid": "8f59b494-e2aa-4f1e-aa62-5c08dfe7cd76",
+        "release_group_primary_type": "Single",
+        "release_mbid": "6dedd253-fb8c-4b75-b247-934b1decb7c0",
+        "release_name": "Room to Breathe (Letná Edition)",
+        "release_tags": []
+      },
+      {
+        "artist_credit_name": "PUREHOUSE",
+        "artist_mbids": [
+          "98a5e6d6-78b9-4c8f-9013-0768268917c2"
+        ],
+        "caa_id": 46999188743,
+        "caa_release_mbid": "8227200d-6bd9-47e5-aee4-42536caf45a6",
+        "listen_count": 0,
+        "release_date": "2026-12-17",
+        "release_group_mbid": "5bfd3ff0-6188-46fd-bd1b-5a5c188dc826",
+        "release_mbid": "8227200d-6bd9-47e5-aee4-42536caf45a6",
+        "release_name": "PLASTICS",
+        "release_tags": []
+      },
+      {
+        "artist_credit_name": "Man The Van",
+        "artist_mbids": [
+          "07c97ff1-12ea-4801-95c0-c5dc5f91c7b9"
+        ],
+        "caa_id": 46880385273,
+        "caa_release_mbid": "80a80a28-1cb8-4903-885e-40cf8a664c9c",
+        "listen_count": 0,
+        "release_date": "2027-01-06",
+        "release_group_mbid": "7ce90bd7-6697-4e3f-94a0-3a9915da28ff",
+        "release_group_primary_type": "Album",
+        "release_mbid": "80a80a28-1cb8-4903-885e-40cf8a664c9c",
+        "release_name": "Power Popcorn",
+        "release_tags": []
+      }
+    ],
+    "total_count": 6
+  }
+}

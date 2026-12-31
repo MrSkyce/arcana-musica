@@ -15,7 +15,7 @@ Points d'accès vérifiés le 31/12/2026 dans la documentation. Ils ont aussi é
 | Écoutes | `GET /1/user/{nom}/listens` | `max_ts` ou `min_ts`, bornes exclues, 1 000 écoutes au plus par page, ordre décroissant |
 | Correspondance | `POST /1/metadata/lookup/` | rend les MBID à partir de l'artiste et du titre, 50 par requête ; exige le jeton |
 | Album d'un morceau | `POST /1/metadata/recording/` | fournit `release_group_mbid` |
-| Groupes proches | `GET /1/lb-radio/artist/{mbid}` | documenté ; rend des artistes proches, sans score |
+| Groupes proches | `GET /1/lb-radio/artist/{mbid}` | rend des artistes proches tirés au sort, sans score ; vérifié le 31/12/2026 |
 | Nouvelles sorties | `GET /1/explore/fresh-releases/` | toutes les sorties : environ 1,2 Mo sur 14 jours, 17 Mo sur 90 jours |
 | Membres | `GET /ws/2/artist/{mbid}?inc=artist-rels+url-rels+genres` | rôles et périodes ; une ligne par période |
 | Discographie | `GET /ws/2/release-group?artist=` | `release-group-status=website-default` écarte les enregistrements pirates |
@@ -131,8 +131,11 @@ Les projets parallèles sont bien plus nombreux que les groupes de la bibliothè
 
 ### 7. Découverte
 
-- **Groupes proches** : `lb-radio/artist` pour les groupes adorés, notés 4 ou plus, puis les plus écoutés. Comme la source ne donne pas de score, le classement repose sur le nombre de groupes de la bibliothèque qui mènent à la même proposition. *Écarté* : l'API `labs`, qui fournit un score mais est expérimentale.
-- **Nouvelles sorties** : lecture quotidienne de `fresh-releases` sur 14 jours, filtrée sur les MBID de la bibliothèque, puis conservée 90 jours. Pour un groupe tout juste ajouté, les dates de sa discographie complètent la liste. *Écarté* : la lecture quotidienne de 90 jours (17 Mo) et la liste personnalisée de ListenBrainz, qui ignore les groupes ajoutés à la main.
+La recherche fait partie de la tâche horaire, qui ne la lance qu'une fois par jour : un échec est donc retenté l'heure suivante, et la dernière liste reste affichée. Les listes sont composées à la lecture, à partir de ce qui a été trouvé et de la bibliothèque du moment.
+
+- **Groupes proches** : `lb-radio/artist` pour 50 groupes au plus : les adorés, puis ceux notés 4 ou plus, puis les plus écoutés. La source ne donne pas de score et tire ses réponses au sort parmi une centaine de groupes : deux appels identiques n'ont que la moitié de leurs réponses en commun. Le classement repose donc sur le nombre de groupes de la bibliothèque qui mènent à la même proposition, et chaque réponse est gardée 7 jours pour que la liste reste stable. *Écarté* : l'API `labs`, qui fournit un score mais est expérimentale.
+- **Propositions écartées** : ce sont des saisies de l'utilisateur, hors de portée des tâches automatiques. Un rejet peut être annulé tout de suite.
+- **Nouvelles sorties** : lecture quotidienne de `fresh-releases` sur 14 jours, filtrée sur les MBID de la bibliothèque, puis conservée 90 jours. Les discographies déjà lues complètent la liste, y compris pour un groupe tout juste ajouté. Une sortie connue des deux sources n'apparaît qu'une fois, avec la date de l'information la plus récente. Une date incomplète compte à partir de son premier jour. *Écarté* : la lecture quotidienne de 90 jours (17 Mo) et la liste personnalisée de ListenBrainz, qui ignore les groupes ajoutés à la main.
 
 ### 8. Accès et exposition
 

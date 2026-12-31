@@ -6,6 +6,7 @@ Only what the application reads is given back, in the format of the real service
 import json
 import re
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import unquote, urlsplit
 from uuid import NAMESPACE_URL, uuid5
@@ -60,6 +61,8 @@ class Album:
         return mbid(f"{self.band}/{track}")
 
 
+TWO_MONTHS_AGO = (datetime.now(UTC) - timedelta(days=60)).date().isoformat()
+
 BANDS = (
     Band(
         "Les Phares Imaginaires",
@@ -72,6 +75,8 @@ BANDS = (
     Band("Ada Corail", kind="Person"),
     Band("Bruno Écume", kind="Person"),
     Band("Fanfare du Môle"),
+    Band("Cargo Fantôme", country="FR", genres=("rock",)),
+    Band("Brume Électrique"),
 )
 MEMBERS = (
     Member("Ada Corail", "Les Phares Imaginaires", "lead vocals", "1990"),
@@ -91,6 +96,19 @@ ALBUMS = (
     Album("Nocturne Plastique", "Néons", "2004", ("Néon un", "Néon deux")),
     Album("Ada Corail", "Seule en mer", "2010", ("Récif",)),
     Album("Les Inconnus du Quai", "Sans attache", "2015", ("Amarre",)),
+    # Too old for the announcements, which cover a few days.
+    Album("Cargo Fantôme", "Soute", TWO_MONTHS_AGO, ("Cale",)),
+)
+CLOSE = {
+    "Les Phares Imaginaires": ("Brume Électrique", "Cargo Fantôme", "Nocturne Plastique"),
+    "Nocturne Plastique": ("Cargo Fantôme",),
+}
+# Band, title, main type, and days from today.
+RELEASES = (
+    ("Les Phares Imaginaires", "Horizon neuf", "Album", -5),
+    ("Les Phares Imaginaires", "Un seul titre", "Single", -5),
+    ("Nocturne Plastique", "Néons futurs", "EP", 10),
+    ("Brume Électrique", "Sans rapport", "Album", -3),
 )
 # ListenBrainz does not know every track.
 ONLY_IN_MUSICBRAINZ = frozenset({"Sel"})
@@ -159,6 +177,14 @@ class World:
                 for recording in query["recording_mbids"]
                 for album, track in [known[recording]]
             }
+        if path.startswith("/1/lb-radio/artist/"):
+            band = next(band for band in BANDS if path.endswith(band.id))
+            return {
+                mbid(name): [{"recording_mbid": mbid(f"{name}/hit"), "similar_artist_name": name}]
+                for name in CLOSE.get(band.name, ())
+            }
+        if path == "/1/explore/fresh-releases/":
+            return {"payload": {"releases": [_release(*release) for release in RELEASES]}}
         raise LookupError(path)
 
     def _musicbrainz(self, path: str, query: Any) -> Any:
@@ -273,6 +299,21 @@ def _band(band: Band) -> dict[str, Any]:
             for rank, genre in enumerate(band.genres)
         ],
         "relations": relations,
+    }
+
+
+def _day(days: int) -> str:
+    return (datetime.now(UTC) + timedelta(days=days)).date().isoformat()
+
+
+def _release(band: str, title: str, kind: str, days: int) -> dict[str, Any]:
+    return {
+        "release_group_mbid": mbid(f"{band}/{title}"),
+        "release_name": title,
+        "release_group_primary_type": kind,
+        "release_date": _day(days),
+        "artist_credit_name": band,
+        "artist_mbids": [mbid(band)],
     }
 
 

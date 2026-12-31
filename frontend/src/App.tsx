@@ -6,6 +6,7 @@ import { ApiError, createApiClient } from './api/client';
 import type { Auth } from './auth/auth';
 import { ArtistPage } from './artists/ArtistPage';
 import { ConstellationPage } from './constellation/ConstellationPage';
+import { DiscoveryPage } from './discovery/DiscoveryPage';
 import { AddPage } from './library/AddPage';
 import { ElementPage } from './library/ElementPage';
 import { LibraryPage } from './library/LibraryPage';
@@ -13,7 +14,6 @@ import { CorrectionPage } from './listens/CorrectionPage';
 import { HistoryPage } from './listens/HistoryPage';
 import { UnmatchedPage } from './listens/UnmatchedPage';
 import { SignInPage } from './pages/SignInPage';
-import { UpcomingPage } from './pages/UpcomingPage';
 import { ImportPage } from './takeout/ImportPage';
 import { Layout } from './ui/Layout';
 
@@ -89,7 +89,7 @@ export function App({ auth }: { auth: Auth }) {
             <Route path="/bibliotheque" element={<LibraryPage />} />
             <Route path="/bibliotheque/ajout" element={<AddPage />} />
             <Route path="/constellation" element={<ConstellationPage />} />
-            <Route path="/decouverte" element={<UpcomingPage title="Découverte" />} />
+            <Route path="/decouverte" element={<DiscoveryPage />} />
             <Route path="*" element={<Navigate to="/ecoutes" replace />} />
           </Route>
         </Routes>

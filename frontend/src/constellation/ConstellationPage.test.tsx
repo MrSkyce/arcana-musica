@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Core, CytoscapeOptions } from 'cytoscape';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -9,6 +9,7 @@ import { ConstellationPage } from './ConstellationPage';
 import { GRAPH, WITH_SIDE } from './fixtures';
 
 let drawn: Core;
+let drawings = 0;
 
 // The real library, without a canvas: the test environment has none.
 vi.mock('cytoscape', async (original) => {
@@ -21,6 +22,7 @@ vi.mock('cytoscape', async (original) => {
         headless: true,
         styleEnabled: true,
       });
+      drawings += 1;
       return drawn;
     },
   };
@@ -36,8 +38,18 @@ beforeEach(() => {
 });
 
 async function open(at = '/') {
-  renderWithApi(<ConstellationPage />, api, at);
-  await screen.findByRole('img');
+  await drawing(() => {
+    renderWithApi(<ConstellationPage />, api, at);
+  });
+}
+
+/** The graph is drawn just after the page shows: until then, `drawn` is the previous one. */
+async function drawing(action: () => unknown) {
+  const before = drawings;
+  await action();
+  await waitFor(() => {
+    expect(drawings).toBeGreaterThan(before);
+  });
 }
 
 const tap = (id: string) => {
@@ -97,14 +109,14 @@ test('a band shows its direct links and leads to its page', async () => {
 
 test('side projects come on demand, with another look', async () => {
   await open();
-  await userEvent.click(screen.getByLabelText(/Projets parallèles/));
+  await drawing(() => userEvent.click(screen.getByLabelText(/Projets parallèles/)));
   await screen.findByText('6 groupes, 4 liens.');
 
   expect(drawn.nodes('.side').map((node) => node.id())).toEqual(['fanfare', 'orphéon']);
   tap('fanfare');
   expect(screen.getByText('Ce groupe n’est pas dans votre bibliothèque.')).toBeVisible();
 
-  await userEvent.click(screen.getByLabelText(/Projets parallèles/));
+  await drawing(() => userEvent.click(screen.getByLabelText(/Projets parallèles/)));
   await screen.findByText('4 groupes, 2 liens.');
   expect(drawn.nodes('.side')).toHaveLength(0);
 });

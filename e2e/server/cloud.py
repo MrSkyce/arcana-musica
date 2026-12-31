@@ -15,6 +15,7 @@ from moto import mock_aws
 from arcana_musica.connectors import json_http
 from arcana_musica.handlers import api, enrich, sync
 from arcana_musica.repositories import request_slots
+from arcana_musica.repositories.discovery import STATE
 from world import World
 
 REGION = "eu-west-3"
@@ -126,6 +127,11 @@ class Cloud:
                 tasks = None if tasks is None else tasks - 1
         except Exception:
             self.errors.append(traceback.format_exc())
+
+    def forget_discovery_date(self) -> None:
+        """As if a day had passed."""
+        with self._lock:
+            boto3.resource("dynamodb").Table(TABLE).delete_item(Key=STATE)
 
     def _run_task(self) -> bool:
         with self._lock:

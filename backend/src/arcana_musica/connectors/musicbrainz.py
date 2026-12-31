@@ -19,6 +19,7 @@ from arcana_musica.domain.catalog import (
     Relation,
     RelationKind,
     Track,
+    album_kind,
     core_title,
 )
 from arcana_musica.domain.listens import track_key
@@ -37,8 +38,6 @@ RELATIONS: dict[str, RelationKind] = {
     "is person": "alias",
     "subgroup": "subgroup",
 }
-
-PRIMARY_KINDS: dict[str, AlbumKind] = {"Album": "album", "EP": "ep", "Single": "single"}
 
 
 class MusicBrainz:
@@ -236,11 +235,7 @@ def _relations(items: Iterable[dict[str, Any]]) -> tuple[Relation, ...]:
 
 
 def _kind(group: dict[str, Any]) -> AlbumKind:
-    secondary = group.get("secondary-types") or []
-    for name in ("Live", "Compilation"):
-        if name in secondary:
-            return "live" if name == "Live" else "compilation"
-    return "other" if secondary else PRIMARY_KINDS.get(group.get("primary-type") or "", "other")
+    return album_kind(group.get("primary-type"), group.get("secondary-types") or [])
 
 
 def _album(group: dict[str, Any]) -> Album:
