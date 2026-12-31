@@ -13,8 +13,8 @@ Points d'accès vérifiés le 31/12/2026 dans la documentation. Ils ont aussi é
 | Besoin | Point d'accès | Constat |
 |---|---|---|
 | Écoutes | `GET /1/user/{nom}/listens` | `max_ts` ou `min_ts`, bornes exclues, 1 000 écoutes au plus par page, ordre décroissant |
-| Correspondance | `GET` ou `POST /1/metadata/lookup/` | rend les MBID à partir de l'artiste et du titre |
-| Album d'un morceau | `GET /1/metadata/recording/` | fournit `release_group_mbid` |
+| Correspondance | `POST /1/metadata/lookup/` | rend les MBID à partir de l'artiste et du titre, 50 par requête ; exige le jeton |
+| Album d'un morceau | `POST /1/metadata/recording/` | fournit `release_group_mbid` |
 | Groupes proches | `GET /1/lb-radio/artist/{mbid}` | documenté ; rend des artistes proches, sans score |
 | Nouvelles sorties | `GET /1/explore/fresh-releases/` | toutes les sorties : environ 1,2 Mo sur 14 jours, 17 Mo sur 90 jours |
 | Membres | `GET /ws/2/artist/{mbid}?inc=artist-rels+url-rels+genres` | rôles et périodes ; une ligne par période |
@@ -70,16 +70,24 @@ Une interface unique, `ListenSource`, avec une seule opération : lire les écou
 - **Rapprochement avec ListenBrainz** : même artiste et même titre normalisés à moins de 10 minutes, dans les deux sens. Si ListenBrainz arrive en second, l'écoute Takeout est remplacée.
 - **Rattachement** : l'export ne donne pas l'album ; les écoutes suivent la recherche de correspondance ordinaire.
 
+**Rattachement aux morceaux** : enregistré par couple artiste et titre normalisés, jamais sur chaque écoute. Une correction vaut ainsi aussitôt pour les écoutes passées et futures, et reste séparée de ce que trouvent les sources.
+
+- **ListenBrainz d'abord**, par lots de 50 : 84 morceaux reconnus sur 100 lors d'un essai du 31/12/2026, en moins d'une seconde. Le jeton étant exigé, ces titres sont envoyés avec le compte de l'utilisateur, qui l'a accepté ; les horaires ne sont pas transmis.
+- **MusicBrainz ensuite**, un par un, pour les morceaux restants. Seuls comptent le même artiste et le même titre ; les éditions officielles et les albums studio passent avant les concerts et les compilations.
+- **Sinon**, l'écoute est « non reconnue » et recherchée de nouveau 30 jours plus tard.
+
 ### 4. DynamoDB, une table, saisies séparées des données externes
 
 | Clé de partition | Clé de tri | Contenu |
 |---|---|---|
-| `ARTIST#id`, `ALBUM#id`, `TRACK#id` | `META` | données externes, date d'actualisation |
-| idem | `USER` | note, statut choisi, tags, supports possédés |
-| `ARTIST#id` | `ALBUM#id`, `MEMBER#id` | discographie, membres avec rôles et périodes |
-| `LISTEN#AAAA-MM` | `horodatage#source#id` | écoute, valeurs d'origine et rattachement |
+| `ARTIST#id` | `META` | identité, relations avec rôles et périodes, résumé, date d'actualisation |
+| `ARTIST#id` | `ALBUMS` | discographie |
+| `ALBUM#id` | `TRACKS` | morceaux, lus à la première ouverture |
+| `ARTIST#id`, `ALBUM#id`, `TRACK#id` | `USER` | note, statut choisi, tags, supports possédés |
+| `LISTEN#AAAA-MM` | `horodatage#source#id` | écoute, valeurs d'origine |
+| `MATCH#empreinte artiste et titre` | `META` | morceau trouvé par les sources, ou absence de résultat |
 | `CORRECTION` | `empreinte artiste et titre` | rattachement choisi par l'utilisateur |
-| `STATE` | `sync`, `enrich#id`, `dismissed#id` | positions, files, propositions écartées |
+| `STATE` | `sync`, `slots#service`, `dismissed#id` | positions, créneaux de requête, propositions écartées |
 
 Les synchronisations n'ont le droit d'écrire que les éléments autres que `USER` et `CORRECTION`. La règle est portée par la couche `repositories` (deux classes distinctes) et vérifiée par des tests. Un index secondaire regroupe les éléments par type, pour la bibliothèque et la constellation.
 
@@ -95,6 +103,10 @@ Un élément sans MBID reçoit un identifiant `local:<uuid>`. Le rattacher à un
 
 L'enrichissement passe par une file SQS FIFO à groupe de messages unique : une seule exécution à la fois. La recherche interactive appelle aussi MusicBrainz ; les deux réservent donc leur créneau d'une seconde par une écriture conditionnelle dans DynamoDB. Un message en échec trois fois part en file d'erreurs, pour ne pas bloquer les suivants.
 
+La synchronisation horaire remplit la file quand elle est vide, avec tout ce qui manque ou a vieilli. Un traitement perdu est donc repris de lui-même. Un message déjà traité est ignoré sans requête.
+
+MusicBrainz répond souvent 503 quand l'ensemble de ses utilisateurs dépasse sa capacité (une requête sur deux à cinq sur six le 31/12/2026). Le client attend le délai demandé par le serveur, puis réessaie jusqu'à 15 fois, 4 fois quand l'utilisateur attend.
+
 Un groupe est mis en file s'il n'a jamais été enrichi ou si ses données ont plus de 30 jours. Les groupes sont traités avant leurs musiciens, dont les autres groupes ne servent qu'à la constellation.
 
 Le User-Agent est lu dans la configuration et contient le nom de l'application et l'URL publique du dépôt, sans adresse e-mail. MusicBrainz demande de ne pas lancer de traitements à heure fixe : les planifications utilisent une fenêtre flexible.
@@ -103,7 +115,7 @@ Le User-Agent est lu dans la configuration et contient le nom de l'application e
 
 ### 6. Constellation
 
-L'API construit le graphe depuis les éléments `MEMBER` : deux groupes sont reliés s'ils partagent un musicien. Un artiste solo est traité comme un groupe dont il est l'unique musicien, ce qui le relie sans cas particulier. Relations retenues : « member of band », « is person » (projet solo sous un autre nom) et « subgroup ». Les musiciens de tournée et invités sont écartés, car ils relieraient presque tout.
+L'API construit le graphe depuis les relations des artistes : deux groupes sont reliés s'ils partagent un musicien. Un artiste solo est traité comme un groupe dont il est l'unique musicien, ce qui le relie sans cas particulier. Relations retenues : « member of band », « is person » (projet solo sous un autre nom) et « subgroup ». Les musiciens de tournée et invités sont écartés, car ils relieraient presque tout.
 
 Affichage avec Cytoscape.js : tactile, filtres et mises en page d'origine, vue en liste à partir des mêmes données. *Écarté* : Sigma.js, plus rapide au-delà de quelques milliers de groupes, mais plus coûteux à développer pour un volume que la V1 n'atteint pas.
 

@@ -37,15 +37,15 @@
 
 ## 4. Enrichissement et fiche groupe
 
-- [ ] 4.1 Réaliser le limiteur partagé d'une requête par seconde ; vérifier par un test à deux appelants simultanés
-- [ ] 4.2 Réaliser le client MusicBrainz (User-Agent configuré, 503, fusions d'identifiants) ; vérifier avec des réponses enregistrées
-- [ ] 4.3 Réaliser le rattachement des écoutes (MBID fournis, recherche de correspondance, plusieurs artistes, non reconnues) ; vérifier un test par scénario
-- [ ] 4.4 Réaliser les dépôts séparés pour les données externes et les saisies ; vérifier qu'une synchronisation ne peut pas écrire un élément `USER` ou `CORRECTION`
-- [ ] 4.5 Réaliser la file d'enrichissement (groupes, puis musiciens, 30 jours, file d'erreurs) ; vérifier qu'un message en échec ne bloque pas les suivants
-- [ ] 4.6 Réaliser le client Wikidata et Wikipédia (français, puis anglais, puis rien) ; vérifier les trois cas
-- [ ] 4.7 Exposer la fiche groupe, l'album avec ses morceaux chargés à la demande, et l'actualisation ; vérifier par tests d'API
-- [ ] 4.8 Créer l'écran de fiche groupe, ouvert aussi depuis l'historique (identité, membres regroupés, discographie par type, pochettes, liens) ; vérifier les cas « en cours », information absente et artiste solo
-- [ ] 4.9 Créer la liste des écoutes non reconnues et leur correction ; vérifier que la correction s'applique aux écoutes passées et futures
+- [x] 4.1 Réaliser le limiteur partagé d'une requête par seconde ; vérifier par un test à deux appelants simultanés
+- [x] 4.2 Réaliser le client MusicBrainz (User-Agent configuré, 503, fusions d'identifiants) ; vérifier avec des réponses enregistrées
+- [x] 4.3 Réaliser le rattachement des écoutes (MBID fournis, recherche de correspondance, plusieurs artistes, non reconnues) ; vérifier un test par scénario
+- [x] 4.4 Réaliser les dépôts séparés pour les données externes et les saisies ; vérifier qu'une synchronisation ne peut pas écrire un élément `USER` ou `CORRECTION`
+- [x] 4.5 Réaliser la file d'enrichissement (groupes, puis musiciens, 30 jours, file d'erreurs) ; vérifier qu'un message en échec ne bloque pas les suivants
+- [x] 4.6 Réaliser le client Wikidata et Wikipédia (français, puis anglais, puis rien) ; vérifier les trois cas
+- [x] 4.7 Exposer la fiche groupe, l'album avec ses morceaux chargés à la demande, et l'actualisation ; vérifier par tests d'API
+- [x] 4.8 Créer l'écran de fiche groupe, ouvert aussi depuis l'historique (identité, membres regroupés, discographie par type, pochettes, liens) ; vérifier les cas « en cours », information absente et artiste solo
+- [x] 4.9 Créer la liste des écoutes non reconnues et leur correction ; vérifier que la correction s'applique aux écoutes passées et futures
 - [ ] 4.10 Présenter `cdk diff`, puis déployer après accord ; vérifier sur l'historique réel que l'enrichissement avance sans réponse 503 répétée
 
 ## 5. Bibliothèque, notes et saisie manuelle
