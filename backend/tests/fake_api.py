@@ -9,6 +9,7 @@ from arcana_musica.connectors.musicbrainz import MusicBrainz
 from arcana_musica.handlers.api import handle
 from arcana_musica.handlers.http import Services
 from arcana_musica.repositories.catalog import CatalogRepository
+from arcana_musica.repositories.discovery import DiscoveryRepository, DismissalRepository
 from arcana_musica.repositories.library import LibraryRepository
 from arcana_musica.repositories.listens import ListenRepository
 from arcana_musica.repositories.matches import (
@@ -32,6 +33,8 @@ class Api:
             CorrectionRepository(table),
             CatalogRepository(table),
             LibraryRepository(table),
+            DiscoveryRepository(table),
+            DismissalRepository(table),
             MusicBrainz("Test/1", lambda: None, self.http, lambda _: None),  # type: ignore[arg-type]
             self.queue,
             lambda: NOON,

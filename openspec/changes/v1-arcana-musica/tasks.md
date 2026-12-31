@@ -49,7 +49,7 @@
 - [x] 4.7 Exposer la fiche groupe, l'album avec ses morceaux chargés à la demande, et l'actualisation ; vérifier par tests d'API
 - [x] 4.8 Créer l'écran de fiche groupe, ouvert aussi depuis l'historique (identité, membres regroupés, discographie par type, pochettes, liens) ; vérifier les cas « en cours », information absente et artiste solo
 - [x] 4.9 Créer la liste des écoutes non reconnues et leur correction ; vérifier que la correction s'applique aux écoutes passées et futures
-- [ ] 4.10 Présenter `cdk diff`, puis déployer après accord ; vérifier sur l'historique réel que l'enrichissement avance sans réponse 503 répétée
+- [ ] 4.10 Présenter `cdk diff`, puis déployer après accord ; vérifier sur l'historique réel que l'enrichissement avance sans tâche perdue malgré les réponses 503
 - [x] 4.11 Écrire les tests e2e du groupe : enrichissement, fiche groupe, album, correction d'une écoute ; vérifier que la correction s'affiche dans l'historique
 
 ## 5. Bibliothèque, notes et saisie manuelle
@@ -77,15 +77,15 @@
 - [x] 6.5 Mesurer l'affichage avec 300 groupes et 1 000 liens inventés ; vérifier moins de 3 secondes sur téléphone de milieu de gamme
 - [x] 6.6 Déplacer dans le menu le lien vers les écoutes non reconnues ; vérifier par tests de composants et par le test e2e de correction
 - [x] 6.7 Écrire les tests e2e du groupe : ouverture de la constellation, sélection d'un groupe, filtres, vue en liste ; vérifier chaque écran à 360 px
-- [ ] 6.8 Présenter `cdk diff`, puis déployer après accord ; vérifier sur la bibliothèque réelle
+- [x] 6.8 Présenter `cdk diff`, puis déployer après accord ; vérifier sur la bibliothèque réelle
 
 ## 7. Découverte
 
-- [ ] 7.1 Réaliser les groupes proches (choix des points de départ, classement, explication, rejet) ; vérifier un test par scénario de `discovery`
-- [ ] 7.2 Réaliser la lecture quotidienne des nouvelles sorties, filtrée et conservée 90 jours ; vérifier avec une réponse enregistrée réduite
-- [ ] 7.3 Compléter les sorties d'un groupe tout juste ajouté depuis sa discographie ; vérifier l'absence de doublon
-- [ ] 7.4 Créer l'écran de découverte (groupes proches, sorties, à venir, bibliothèque vide) ; vérifier par tests de composants
-- [ ] 7.5 Écrire les tests e2e du groupe : groupes proches, rejet, nouvelles sorties, bibliothèque vide ; vérifier chaque écran à 360 px
+- [x] 7.1 Réaliser les groupes proches (choix des points de départ, classement, explication, rejet) ; vérifier un test par scénario de `discovery`
+- [x] 7.2 Réaliser la lecture quotidienne des nouvelles sorties, filtrée et conservée 90 jours ; vérifier avec une réponse enregistrée réduite
+- [x] 7.3 Compléter les sorties d'un groupe tout juste ajouté depuis sa discographie ; vérifier l'absence de doublon
+- [x] 7.4 Créer l'écran de découverte (groupes proches, sorties, à venir, bibliothèque vide) ; vérifier par tests de composants
+- [x] 7.5 Écrire les tests e2e du groupe : groupes proches, rejet, nouvelles sorties, bibliothèque vide ; vérifier chaque écran à 360 px
 - [ ] 7.6 Présenter `cdk diff`, puis déployer après accord ; vérifier les deux listes sur la bibliothèque réelle
 
 ## 8. Contrôle d'ensemble

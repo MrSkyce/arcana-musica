@@ -16,7 +16,7 @@ from arcana_musica.domain.enrichment import FRESH_SECONDS, Attachment, Task, Tra
 from arcana_musica.domain.library import Entry, Key, average
 from arcana_musica.domain.listens import Listen
 from arcana_musica.domain.sync import DAY, SourceError, SyncState
-from arcana_musica.handlers import constellation, library
+from arcana_musica.handlers import constellation, discovery, library
 from arcana_musica.handlers.http import (
     Event,
     InvalidRequest,
@@ -33,6 +33,7 @@ from arcana_musica.handlers.http import (
     text,
 )
 from arcana_musica.repositories.catalog import ArtistRecord, CatalogRepository
+from arcana_musica.repositories.discovery import DiscoveryRepository, DismissalRepository
 from arcana_musica.repositories.library import LibraryRepository
 from arcana_musica.repositories.listens import ListenRepository
 from arcana_musica.repositories.matches import AttachmentReader, CorrectionRepository
@@ -139,8 +140,8 @@ def get_artist(event: Event, services: Services) -> Response:
     artist = record.artist if record else None
     name = artist.name if artist else item.name if item else None
     if name is None and record is None:
-        # Another band of a member, for instance.
-        name = services.catalog.name_in_relations(mbid)
+        # Another band of a member, or a proposal.
+        name = services.catalog.name_in_relations(mbid) or services.discovery.name_of(mbid)
     if name is None:
         raise NotFound
     # A source that knows nothing more will not be asked again soon.
@@ -359,6 +360,8 @@ ROUTES: dict[str, Callable[[Event, Services], Response]] = {
     "POST /api/library/albums/{id}/attachment": library.attach_album,
     "GET /api/tags": library.get_tags,
     "GET /api/constellation": constellation.get_constellation,
+    "GET /api/discovery": discovery.get_discovery,
+    "PUT /api/discovery/artists/{id}": discovery.put_artist,
     "GET /api/search": library.search,
     "GET /api/sync": get_sync,
     "POST /api/sync": post_sync,
@@ -398,6 +401,8 @@ def _services() -> Services:
         CorrectionRepository(table),
         CatalogRepository(table),
         LibraryRepository(table),
+        DiscoveryRepository(table),
+        DismissalRepository(table),
         MusicBrainz(
             os.environ["USER_AGENT"],
             RequestSlots(table, "musicbrainz").wait,

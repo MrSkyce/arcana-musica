@@ -125,6 +125,8 @@ class SignIn(Handler):
                 self.cloud.world.failures = body
             case "job":
                 self.cloud.run_job(body.get("tasks"))
+            case "next-day":
+                self.cloud.forget_discovery_date()
             case "end-sessions":
                 self.access.clear()
                 self.refresh.clear()

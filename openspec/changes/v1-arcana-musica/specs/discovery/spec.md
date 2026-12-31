@@ -22,7 +22,7 @@ Le système SHALL proposer une liste de groupes proches de ceux que l'utilisateu
 - **THEN** l'écran explique que les propositions viendront avec les premières écoutes
 
 ### Requirement: Suite donnée à une proposition
-Le système SHALL permettre d'ajouter un groupe proposé à la bibliothèque ou de l'écarter.
+Le système SHALL permettre d'ajouter un groupe proposé à la bibliothèque ou de l'écarter, et d'annuler un rejet qui vient d'être fait.
 
 #### Scenario: Ajout
 - **WHEN** l'utilisateur ajoute un groupe proposé
@@ -31,6 +31,10 @@ Le système SHALL permettre d'ajouter un groupe proposé à la bibliothèque ou 
 #### Scenario: Rejet
 - **WHEN** l'utilisateur écarte un groupe proposé
 - **THEN** ce groupe n'est plus proposé
+
+#### Scenario: Rejet annulé
+- **WHEN** l'utilisateur annule le rejet qu'il vient de faire
+- **THEN** le groupe retrouve sa place dans la liste
 
 ### Requirement: Nouvelles sorties
 Le système SHALL lister les albums et EP des groupes de la bibliothèque sortis depuis moins de 90 jours ou annoncés, avec leur date, et actualiser cette liste chaque jour.
