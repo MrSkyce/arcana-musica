@@ -64,8 +64,11 @@ test(
     await app.signIn();
     expect((await app.control('state')).sessions).toBe(1);
 
+    // The sign-in button already shows before the browser leaves for the sign-out page.
+    const back = page.waitForRequest(/\/logout\?/).then(() => page.waitForEvent('load'));
     await app.menu();
     await page.getByRole('button', { name: 'Se déconnecter' }).tap();
+    await back;
 
     await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
     expect((await app.control('state')).sessions).toBe(0);
