@@ -40,6 +40,17 @@ Le système SHALL retenir uniquement les entrées de YouTube Music qui ont un ti
 - **WHEN** les titres du fichier commencent par une formule française telle que « Vous avez regardé »
 - **THEN** le titre du morceau est enregistré sans cette formule
 
+### Requirement: Morceaux passés
+Le système SHALL écarter par défaut les morceaux suivis d'une autre lecture en moins de 30 secondes, indiquer leur nombre dans l'aperçu et permettre de les inclure.
+
+#### Scenario: Morceau passé
+- **WHEN** un morceau est suivi d'un autre 12 secondes plus tard
+- **THEN** il est écarté et compté parmi les morceaux passés
+
+#### Scenario: Inclusion demandée
+- **WHEN** l'utilisateur choisit d'inclure les morceaux passés
+- **THEN** le nombre d'écoutes à importer est mis à jour et ces morceaux sont importés
+
 ### Requirement: Confidentialité du fichier
 Le système MUST NOT transmettre au serveur le fichier d'origine ni les entrées écartées.
 

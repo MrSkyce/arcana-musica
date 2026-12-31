@@ -52,7 +52,7 @@ Un seul dépôt : front, API et infrastructure évoluent ensemble. Le domaine ne
 
 ### 2. Connecteur d'écoutes isolé
 
-Une interface unique, `ListenSource`, avec deux opérations : lire les écoutes avant une date, lire les écoutes depuis une date. Elle rend des écoutes normalisées (horodatage, artiste, titre, album, MBID éventuels, identifiant dans la source). `ListenBrainzSource` est la seule réalisation de la V1 : le test avec YouTube Music, mené par l'utilisateur, est concluant (31/12/2026). Last.fm serait une seconde classe. Un jeu de tests commun vérifie toute réalisation.
+Une interface unique, `ListenSource`, avec une seule opération : lire les écoutes avant une date, de la plus récente à la plus ancienne. Elle suffit à la reprise comme à la synchronisation courante. Elle rend des écoutes normalisées (horodatage, artiste, titre, album, MBID éventuels, identifiant dans la source). `ListenBrainzSource` est la seule réalisation de la V1 : le test avec YouTube Music, mené par l'utilisateur, est concluant (31/12/2026). Last.fm serait une seconde classe. Un jeu de tests commun vérifie toute réalisation.
 
 ### 3. Synchronisation des écoutes
 
@@ -64,7 +64,8 @@ Une interface unique, `ListenSource`, avec deux opérations : lire les écoutes 
 
 **Import Google Takeout** : le navigateur lit `watch-history.json`, garde les entrées YouTube Music et envoie des lots d'écoutes normalisées à l'API. Le fichier contient aussi l'historique vidéo : il ne quitte pas l'appareil, et aucun stockage de fichier n'est nécessaire. *Écarté* : le dépôt du fichier dans S3 et son traitement par Lambda.
 
-- **Format** : tableau d'entrées avec `header`, `title`, `titleUrl`, `subtitles` et `time`. Google ne documente ni la valeur `YouTube Music` de `header`, ni le suffixe ` - Topic` des noms d'artistes, ni les formules traduites en tête de titre. Ces conventions viennent d'outils communautaires et sont à confirmer sur un export réel de l'utilisateur, qui n'entre jamais dans le dépôt.
+- **Format** : tableau d'entrées avec `header`, `title`, `titleUrl`, `subtitles` et `time`. Google ne le documente pas ; les conventions suivantes ont été constatées sur un export réel en français, gardé hors du dépôt. Les entrées YouTube Music se reconnaissent à leur adresse `music.youtube.com`, plus sûre que `header`, qui est traduit et contient une espace insécable. L'artiste est le nom de la chaîne sans son suffixe ` - Topic` ; `Release - Topic` signifie que l'artiste est inconnu. Le titre est précédé d'une formule traduite, retirée d'après une liste connue ou, à défaut, d'après le texte commun à toutes les entrées.
+- **Morceaux passés** : Google note chaque lancement, sans durée d'écoute. L'écart avec la lecture suivante, vidéos comprises, sert d'indice.
 - **Rejouable** : identifiant tiré de l'horodatage et de la vidéo, avec la même écriture conditionnelle.
 - **Rapprochement avec ListenBrainz** : même artiste et même titre normalisés à moins de 10 minutes, dans les deux sens. Si ListenBrainz arrive en second, l'écoute Takeout est remplacée.
 - **Rattachement** : l'export ne donne pas l'album ; les écoutes suivent la recherche de correspondance ordinaire.
