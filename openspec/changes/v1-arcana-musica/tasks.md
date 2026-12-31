@@ -3,7 +3,7 @@
 ## 1. Socle du dépôt
 
 - [ ] 1.1 Créer `backend/`, `frontend/` et `infra/` avec leurs dépendances figées ; vérifier que l'installation et un test vide passent dans chacun
-- [ ] 1.2 Compléter `.gitignore` (`.env`, `cdk.context.json`, `config.json`, `cdk.out`) et ajouter `.env.example` commenté, dont `APP_DOMAIN` avec une valeur d'exemple ; vérifier avec `git check-ignore` que ces fichiers sont ignorés
+- [ ] 1.2 Compléter `.gitignore` (`.env`, `cdk.context.json`, `config.json`, `cdk.out`) et ajouter `.env.example` commenté, dont `APP_DOMAIN`, `DNS_ZONE_ID` et `DNS_ZONE_NAME` avec des valeurs d'exemple ; vérifier avec `git check-ignore` que ces fichiers sont ignorés
 - [ ] 1.3 Ajouter Gitleaks en hook de pre-commit ; vérifier qu'un faux jeton est bloqué
 - [ ] 1.4 Ajouter le workflow GitHub Actions (lint, tests, Gitleaks, `cdk synth`, sans accès AWS) ; vérifier qu'il passe au vert
 - [ ] 1.5 Écrire dans le README l'installation locale et les commandes de test ; vérifier en les suivant depuis un clone neuf
@@ -14,11 +14,11 @@
 - [ ] 2.2 Écrire Cognito (TOTP obligatoire, inscription désactivée, PKCE, renouvellement 30 jours) ; vérifier par assertions CDK
 - [ ] 2.3 Écrire l'API HTTP (JWT, limitation de débit) avec une route `/api/me` ; vérifier par test qu'aucune route n'est ouverte sans autorisation
 - [ ] 2.4 Écrire S3 privé, CloudFront, `/api/*`, les en-têtes de sécurité et la génération de `config.json` ; vérifier par assertions CDK que le bucket n'est pas public
-- [ ] 2.5 Écrire la pile `certificate` (`us-east-1`), le domaine lu dans `APP_DOMAIN`, la redirection depuis `cloudfront.net` et l'adresse de retour Cognito ; vérifier par assertions CDK avec un domaine d'exemple
+- [ ] 2.5 Écrire la pile `certificate` (`us-east-1`, validation automatique dans la zone Route 53 existante), les enregistrements DNS de l'application, le domaine lu dans `APP_DOMAIN`, la redirection depuis `cloudfront.net` et l'adresse de retour Cognito ; vérifier par assertions CDK avec un domaine d'exemple, et qu'aucune pile ne crée ni ne supprime la zone
 - [ ] 2.6 Écrire l'alerte de budget, montant et destinataire lus dans la configuration ; vérifier que `cdk synth` échoue clairement s'ils manquent
 - [ ] 2.7 Créer le cadre React en français (navigation mobile, connexion, déconnexion, erreurs) ; vérifier par tests de composants et à 360 px de large
 - [ ] 2.8 Ajouter le manifeste, les icônes et le service worker (interface seule) ; vérifier l'ouverture hors ligne avec le message d'absence de réseau
-- [ ] 2.9 Documenter dans `docs/deploiement.md` : SSO, enregistrements DNS, paramètres SSM, création du compte, réinitialisation du TOTP ; vérifier en suivant la procédure en 2.10
+- [ ] 2.9 Documenter dans `docs/deploiement.md` : SSO, création de la zone Route 53 et sa délégation chez le registrar, paramètres SSM, création du compte, réinitialisation du TOTP ; vérifier en suivant la procédure en 2.10
 - [ ] 2.10 Présenter `cdk diff`, puis déployer après accord de l'utilisateur ; vérifier l'accès en HTTPS par le domaine choisi, la connexion avec TOTP, le refus sans session (401) et l'installation sur téléphone
 
 ## 3. Écoutes ListenBrainz

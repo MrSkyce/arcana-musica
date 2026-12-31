@@ -40,6 +40,6 @@ Aucune : le projet n'a pas encore de spécification.
 
 - **Code** : dépôt vide aujourd'hui. Création du front, de l'API, des synchronisations et de l'infrastructure.
 - **Services externes** : ListenBrainz, MusicBrainz, Cover Art Archive, Wikidata et Wikipédia. YouTube Music par lien de recherche uniquement.
-- **AWS (eu-west-3)** : S3, CloudFront, Cognito, API Gateway, Lambda, DynamoDB, SQS, EventBridge Scheduler, SSM et une alerte de budget.
-- **Prérequis côté utilisateur** : un compte ListenBrainz alimenté par un outil qui y envoie les écoutes de YouTube Music (test concluant), un compte AWS accessible par SSO et la main sur la zone DNS du domaine choisi.
+- **AWS (eu-west-3)** : S3, CloudFront, Cognito, API Gateway, Lambda, DynamoDB, SQS, EventBridge Scheduler, SSM, Route 53, un certificat ACM (en `us-east-1`) et une alerte de budget.
+- **Prérequis côté utilisateur** : un compte ListenBrainz alimenté par un outil qui y envoie les écoutes de YouTube Music (test concluant), un compte AWS accessible par SSO et une zone Route 53 à laquelle le domaine parent est délégué.
 - **Dépôt public** : aucun secret, identifiant privé ni donnée d'écoute réelle ne doit y entrer.

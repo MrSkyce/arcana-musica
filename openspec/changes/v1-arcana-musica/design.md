@@ -118,7 +118,9 @@ Trois piles CDK : `data` (table DynamoDB, protection contre la suppression, rest
 
 Le jeton ListenBrainz est un `SecureString` SSM créé hors CDK ; le code n'en connaît que le nom. Déploiement depuis le poste de l'utilisateur, par SSO, après lecture de `cdk diff`.
 
-L'application est servie sur un sous-domaine déjà choisi. Sa valeur est lue dans `APP_DOMAIN` et n'apparaît ni dans le code ni dans les artefacts, car le dépôt est public. Le certificat est validé par DNS. L'adresse `cloudfront.net` redirige vers ce domaine, seule adresse de retour acceptée par Cognito.
+L'application est servie sur un sous-domaine déjà choisi. Sa valeur est lue dans `APP_DOMAIN` et n'apparaît ni dans le code ni dans les artefacts, car le dépôt est public. L'adresse `cloudfront.net` redirige vers ce domaine, seule adresse de retour acceptée par Cognito.
+
+Le domaine parent des applications est délégué par le registrar à une zone Route 53. Cette zone est partagée avec d'autres applications : elle est donc créée hors des piles du projet, pour que supprimer Arcana Musica ne casse rien d'autre. CDK la reçoit par `DNS_ZONE_ID` et `DNS_ZONE_NAME`, et y crée la validation du certificat et les enregistrements de l'application. *Écarté* : la recherche de la zone par CDK, qui écrit l'identifiant du compte dans `cdk.context.json`, et la gestion des enregistrements à la main chez le registrar.
 
 ### 10. Outils, tests, licence et protection du dépôt
 
