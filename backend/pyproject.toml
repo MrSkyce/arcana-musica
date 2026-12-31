@@ -1,0 +1,17 @@
+[project]
+name = "arcana-musica-backend"
+version = "0.0.0"
+description = "Arcana Musica API and synchronisation jobs"
+license = "GPL-3.0-only"
+requires-python = ">=3.14,<3.15"
+dependencies = ["boto3==1.45.11"]
+
+[dependency-groups]
+dev = ["moto[dynamodb]==5.2.7"]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "arcana_musica"

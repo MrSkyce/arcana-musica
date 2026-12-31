@@ -3,9 +3,13 @@
   "private": true,
   "license": "GPL-3.0-only",
   "engines": {
-    "node": ">=22.20.0"
+    "node": ">=26.0.0"
   },
+  "workspaces": [
+    "frontend"
+  ],
   "devDependencies": {
-    "@fission-ai/openspec": "2.5.0"
+    "@fission-ai/openspec": "2.5.0",
+    "aws-cdk": "2.1153.0"
   }
 }

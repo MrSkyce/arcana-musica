@@ -1,2 +1,19 @@
-node_modules/
+# Private configuration and generated files that may hold account identifiers
 .env
+.env.*
+!.env.example
+cdk.context.json
+config.json
+cdk.out/
+
+# Dependencies and builds
+node_modules/
+.venv/
+dist/
+
+# Caches
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
