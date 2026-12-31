@@ -1,0 +1,146 @@
+# Design
+
+## Context
+
+Le dépôt ne contient que le README, la licence et `SPEC.md`. Trois contraintes façonnent la conception :
+
+- **MusicBrainz limite à 1 requête par seconde et par adresse IP**, et rejette toutes les requêtes tant que le débit reste trop élevé. Enrichir 300 groupes et leurs musiciens représente de l'ordre de 2 000 requêtes, soit plus de 30 minutes : le traitement est forcément différé et découpé.
+- **Le dépôt est public** : tout ce qui identifie le compte, l'utilisateur ou ses écoutes vient de l'extérieur du code.
+- **Un seul utilisateur**, donc de petits volumes : le coût fixe et la simplicité passent avant la montée en charge.
+
+Points d'accès vérifiés le 31/12/2026 dans la documentation. Ils ont aussi été appelés avec succès, sauf les trois premiers et le filtre `release-group-status`, à confirmer pendant la réalisation :
+
+| Besoin | Point d'accès | Constat |
+|---|---|---|
+| Écoutes | `GET /1/user/{nom}/listens` | `max_ts` ou `min_ts`, bornes exclues, 1 000 écoutes au plus par page, ordre décroissant |
+| Correspondance | `GET` ou `POST /1/metadata/lookup/` | rend les MBID à partir de l'artiste et du titre |
+| Album d'un morceau | `GET /1/metadata/recording/` | fournit `release_group_mbid` |
+| Groupes proches | `GET /1/lb-radio/artist/{mbid}` | documenté ; rend des artistes proches, sans score |
+| Nouvelles sorties | `GET /1/explore/fresh-releases/` | toutes les sorties : environ 1,2 Mo sur 14 jours, 17 Mo sur 90 jours |
+| Membres | `GET /ws/2/artist/{mbid}?inc=artist-rels+url-rels+genres` | rôles et périodes ; une ligne par période |
+| Discographie | `GET /ws/2/release-group?artist=` | `release-group-status=website-default` écarte les enregistrements pirates |
+| Résumé | lien Wikidata de MusicBrainz, puis sitelinks `frwiki` / `enwiki`, puis `/api/rest_v1/page/summary/` | chaîne complète vérifiée |
+| Pochettes | `coverartarchive.org/release-group/{mbid}/front-250` | redirection vers archive.org, réponse lente (près de 3 s) |
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- Rendre impossible par construction l'écrasement d'une saisie par une synchronisation.
+- Pouvoir changer de source d'écoutes sans toucher au reste.
+- Rester dans un coût mensuel de quelques euros au plus, sans serveur à maintenir.
+- Tout tester en local, sans compte AWS ni appel aux sources externes.
+
+**Non-Goals:**
+
+- Plusieurs utilisateurs ou partage.
+- Consultation des données hors ligne ou saisie différée.
+- Déploiement automatique depuis GitHub : il exigerait un accès du dépôt public au compte AWS.
+- Copie locale de la base MusicBrainz.
+
+## Decisions
+
+### 1. Organisation du dépôt
+
+```
+backend/   Python : domain/, connectors/, repositories/, handlers/, tests/
+frontend/  React, TypeScript, Vite
+infra/     CDK Python
+```
+
+Un seul dépôt : front, API et infrastructure évoluent ensemble. Le domaine ne dépend ni d'AWS ni des sources externes.
+
+### 2. Connecteur d'écoutes isolé
+
+Une interface unique, `ListenSource`, avec deux opérations : lire les écoutes avant une date, lire les écoutes depuis une date. Elle rend des écoutes normalisées (horodatage, artiste, titre, album, MBID éventuels, identifiant dans la source). `ListenBrainzSource` est la seule réalisation de la V1 : le test avec YouTube Music, mené par l'utilisateur, est concluant (31/12/2026). Last.fm serait une seconde classe. Un jeu de tests commun vérifie toute réalisation.
+
+### 3. Synchronisation des écoutes
+
+- **Reprise** : lecture vers le passé avec `max_ts`. La position est enregistrée après chaque page, ce qui permet de reprendre après une interruption. Comme `max_ts` est exclu, la page suivante part de `dernier horodatage + 1`, pour ne pas perdre les écoutes de la même seconde.
+- **Courant** : toutes les heures, relecture depuis maintenant jusqu'à 7 jours avant la dernière écoute connue. Ce recouvrement rattrape les envois tardifs.
+- **Dédoublonnage** : clé `horodatage + identifiant du morceau dans la source` et écriture conditionnelle. Relire une page est donc sans effet.
+
+*Écarté* : ne lire que depuis la dernière écoute connue. Plus économe, mais perd les écoutes envoyées en retard.
+
+### 4. DynamoDB, une table, saisies séparées des données externes
+
+| Clé de partition | Clé de tri | Contenu |
+|---|---|---|
+| `ARTIST#id`, `ALBUM#id`, `TRACK#id` | `META` | données externes, date d'actualisation |
+| idem | `USER` | note, statut choisi, tags, supports possédés |
+| `ARTIST#id` | `ALBUM#id`, `MEMBER#id` | discographie, membres avec rôles et périodes |
+| `LISTEN#AAAA-MM` | `horodatage#source#id` | écoute, valeurs d'origine et rattachement |
+| `CORRECTION` | `empreinte artiste et titre` | rattachement choisi par l'utilisateur |
+| `STATE` | `sync`, `enrich#id`, `dismissed#id` | positions, files, propositions écartées |
+
+Les synchronisations n'ont le droit d'écrire que les éléments autres que `USER` et `CORRECTION`. La règle est portée par la couche `repositories` (deux classes distinctes) et vérifiée par des tests. Un index secondaire regroupe les éléments par type, pour la bibliothèque et la constellation.
+
+Le statut par défaut est calculé à la lecture et jamais enregistré comme un choix : c'est ce qui permet le passage automatique de « à découvrir » à « écouté ». Retirer un cœur efface le statut choisi.
+
+Les notes sont stockées en demi-points entiers (de 1 à 10), pour éviter les arrondis. La moyenne est calculée à la lecture.
+
+Un élément sans MBID reçoit un identifiant `local:<uuid>`. Le rattacher à un MBID déplace son élément `USER`. Une fusion MusicBrainz (l'identifiant rendu diffère du demandé) suit le même chemin. Si les deux éléments portent une saisie, celle de l'identifiant conservé l'emporte pour la note et le statut, et les tags et supports sont réunis.
+
+*Écarté* : PostgreSQL sur RDS ou Aurora. Les requêtes de graphe et de filtre y seraient plus simples, mais le coût fixe et le réseau privé sont disproportionnés pour un utilisateur. À ce volume, filtres et graphe se calculent en mémoire.
+
+### 5. Un seul point de passage vers MusicBrainz
+
+L'enrichissement passe par une file SQS FIFO à groupe de messages unique : une seule exécution à la fois. La recherche interactive appelle aussi MusicBrainz ; les deux réservent donc leur créneau d'une seconde par une écriture conditionnelle dans DynamoDB. Un message en échec trois fois part en file d'erreurs, pour ne pas bloquer les suivants.
+
+Un groupe est mis en file s'il n'a jamais été enrichi ou si ses données ont plus de 30 jours. Les groupes sont traités avant leurs musiciens, dont les autres groupes ne servent qu'à la constellation.
+
+Le User-Agent est lu dans la configuration et contient le nom de l'application et l'URL publique du dépôt, sans adresse e-mail. MusicBrainz demande de ne pas lancer de traitements à heure fixe : les planifications utilisent une fenêtre flexible.
+
+*Écarté* : la concurrence réservée de Lambda. Elle ne couvre pas la recherche interactive, et les comptes AWS récents ont un quota trop bas pour la réserver.
+
+### 6. Constellation
+
+L'API construit le graphe depuis les éléments `MEMBER` : deux groupes sont reliés s'ils partagent un musicien. Un artiste solo est traité comme un groupe dont il est l'unique musicien, ce qui le relie sans cas particulier. Relations retenues : « member of band », « is person » (projet solo sous un autre nom) et « subgroup ». Les musiciens de tournée et invités sont écartés, car ils relieraient presque tout.
+
+Affichage avec Cytoscape.js : tactile, filtres et mises en page d'origine, vue en liste à partir des mêmes données. *Écarté* : Sigma.js, plus rapide au-delà de quelques milliers de groupes, mais plus coûteux à développer pour un volume que la V1 n'atteint pas.
+
+### 7. Découverte
+
+- **Groupes proches** : `lb-radio/artist` pour les groupes adorés, notés 4 ou plus, puis les plus écoutés. Comme la source ne donne pas de score, le classement repose sur le nombre de groupes de la bibliothèque qui mènent à la même proposition. *Écarté* : l'API `labs`, qui fournit un score mais est expérimentale.
+- **Nouvelles sorties** : lecture quotidienne de `fresh-releases` sur 14 jours, filtrée sur les MBID de la bibliothèque, puis conservée 90 jours. Pour un groupe tout juste ajouté, les dates de sa discographie complètent la liste. *Écarté* : la lecture quotidienne de 90 jours (17 Mo) et la liste personnalisée de ListenBrainz, qui ignore les groupes ajoutés à la main.
+
+### 8. Accès et exposition
+
+- CloudFront sert le front (S3 privé) et l'API sous `/api/*` : même origine, donc pas de CORS et une politique de sécurité de contenu stricte.
+- Cognito avec page de connexion hébergée, code d'autorisation et PKCE. TOTP obligatoire, inscription désactivée, jeton de renouvellement de 30 jours. Le compte est créé par une commande documentée.
+- L'API HTTP vérifie le jeton JWT et limite le débit.
+- Le front ne contient aucune donnée. Les identifiants techniques sont écrits dans un `config.json` généré au déploiement et absent du dépôt.
+- Les pochettes sont chargées par le navigateur depuis Cover Art Archive et gardées par le service worker. *Écarté* : les copier dans S3, ce qui revient à redistribuer des images protégées.
+
+### 9. Infrastructure et coûts
+
+Trois piles CDK : `data` (table DynamoDB, protection contre la suppression, restauration à 35 jours), `certificate` (certificat TLS, en `us-east-1` comme l'impose CloudFront) et `app` (tout le reste, reconstructible). Alerte de budget dont le montant et le destinataire viennent de la configuration.
+
+Le jeton ListenBrainz est un `SecureString` SSM créé hors CDK ; le code n'en connaît que le nom. Déploiement depuis le poste de l'utilisateur, par SSO, après lecture de `cdk diff`.
+
+L'application est servie sur un sous-domaine déjà choisi. Sa valeur est lue dans `APP_DOMAIN` et n'apparaît ni dans le code ni dans les artefacts, car le dépôt est public. L'adresse `cloudfront.net` redirige vers ce domaine, seule adresse de retour acceptée par Cognito.
+
+Le domaine parent des applications est délégué par le registrar à une zone Route 53. Cette zone est partagée avec d'autres applications : elle est donc créée hors des piles du projet, pour que supprimer Arcana Musica ne casse rien d'autre. CDK la reçoit par `DNS_ZONE_ID` et `DNS_ZONE_NAME`, et y crée la validation du certificat et les enregistrements de l'application. *Écarté* : la recherche de la zone par CDK, qui écrit l'identifiant du compte dans `cdk.context.json`, et la gestion des enregistrements à la main chez le registrar.
+
+### 10. Outils, tests, licence et protection du dépôt
+
+OpenSpec est une dépendance de développement figée dans `package.json`, à la racine. Un hook de session place `node_modules/.bin` en tête du `PATH` de Claude Code ; dans un terminal, utiliser `npx openspec`.
+
+`pytest` et `moto` pour le backend, réponses externes enregistrées et inventées pour l'utilisateur, Vitest et Testing Library pour le front, assertions CDK pour l'infrastructure. Gitleaks en hook local et dans GitHub Actions, qui lance aussi tests et `cdk synth`, sans accès AWS. `cdk.context.json`, `.env` et `config.json` sont ignorés par Git.
+
+Le projet est publié sous GPL v3, déjà présente dans `LICENSE`. Les dépendances livrées avec l'application doivent être compatibles avec elle.
+
+## Risks / Trade-offs
+
+- [L'outil qui envoie les écoutes de YouTube Music à ListenBrainz cesse de fonctionner] → date de la dernière écoute visible dans l'historique ; connecteur isolé, Last.fm en repli.
+- [Premier enrichissement long, plus de 30 minutes pour 300 groupes] → traitement en arrière-plan, groupes les plus écoutés d'abord, état « en cours » affiché.
+- [Mauvaise correspondance automatique] → valeurs d'origine conservées, correction manuelle appliquée à toutes les écoutes identiques.
+- [`lb-radio` ou `fresh-releases` change ou s'arrête] → appels isolés dans les connecteurs ; la dernière liste obtenue reste affichée.
+- [Membres incomplets dans MusicBrainz, liens manquants] → limite assumée ; l'utilisateur peut compléter MusicBrainz, puis actualiser le groupe.
+- [Fuite d'une donnée privée dans le dépôt public] → Gitleaks, fichiers ignorés, jeux de test inventés. Gitleaks ne reconnaît pas un nom d'utilisateur ni une écoute : la relecture avant commit reste nécessaire.
+- [Perte du téléphone TOTP] → réinitialisation du second facteur par l'administrateur AWS, documentée.
+- [Lecture de toute la bibliothèque à chaque filtre] → acceptable jusqu'à quelques milliers d'éléments, à revoir au-delà.
+
+## Migration Plan
+
+Aucune donnée existante. Chaque groupe de tâches livre un incrément déployable. Avant chaque déploiement : lecture de `cdk diff` et accord de l'utilisateur. Retour arrière : redéployer le commit précédent ; la pile `data` n'est jamais détruite, et la table se restaure à un instant choisi.
