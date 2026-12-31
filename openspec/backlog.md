@@ -41,3 +41,16 @@ Aujourd'hui, un album peut être marqué comme possédé en CD, en vinyle ou en 
 ## Ajout d'un support par scan de code-barres
 
 Prévu après la V1 dans `SPEC.md`. L'utilisateur scanne le code-barres d'un vinyle ou d'un CD avec son téléphone pour l'ajouter à ses supports, ou à sa liste de souhaits. À spécifier avec la page précédente, ou à sa suite.
+
+## Page de statistiques d'écoute
+
+Prévu après la V1 dans `SPEC.md` (« statistiques détaillées »). Une nouvelle page donne des statistiques sur les écoutes : par morceau, par album, par genre, etc.
+
+À préciser au moment de la spécification :
+
+- les autres regroupements utiles, par exemple par groupe, par support ou par source ;
+- les périodes : semaine, mois, année, depuis le début ;
+- la mesure : le nombre d'écoutes, ou aussi le temps d'écoute, que l'application n'enregistre pas aujourd'hui ;
+- le compte d'un album écouté en entier sur CD ou vinyle, enregistré comme une seule écoute ;
+- le sort des écoutes non reconnues, qui n'ont ni album ni genre ;
+- l'accès à la page, comme pour celle des supports physiques.
