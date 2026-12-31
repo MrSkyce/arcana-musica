@@ -21,6 +21,7 @@ export class ApiError extends Error {
 
 export interface ApiClient {
   get(path: string): Promise<unknown>;
+  post(path: string, body?: unknown): Promise<unknown>;
 }
 
 export function createApiClient(auth: Auth, onSignedOut: () => void): ApiClient {
@@ -30,20 +31,35 @@ export function createApiClient(auth: Auth, onSignedOut: () => void): ApiClient 
     throw new ApiError('signed-out');
   }
 
+  async function send(path: string, init: RequestInit = {}): Promise<unknown> {
+    let response: Response;
+    try {
+      const token = await auth.getAccessToken();
+      if (!token) return await signedOut();
+      response = await fetch(path, {
+        ...init,
+        headers: { ...init.headers, authorization: `Bearer ${token}` },
+      });
+    } catch (error) {
+      throw error instanceof ApiError ? error : new ApiError('offline');
+    }
+    if (response.status === 401) return signedOut();
+    if (response.status === 429) throw new ApiError('too-many-requests');
+    if (!response.ok) throw new ApiError('server');
+    return response.json();
+  }
+
   return {
-    async get(path) {
-      let response: Response;
-      try {
-        const token = await auth.getAccessToken();
-        if (!token) return await signedOut();
-        response = await fetch(path, { headers: { authorization: `Bearer ${token}` } });
-      } catch (error) {
-        throw error instanceof ApiError ? error : new ApiError('offline');
-      }
-      if (response.status === 401) return signedOut();
-      if (response.status === 429) throw new ApiError('too-many-requests');
-      if (!response.ok) throw new ApiError('server');
-      return response.json();
-    },
+    get: (path) => send(path),
+    post: (path, body = {}) =>
+      send(path, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
   };
+}
+
+export function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? error.message : MESSAGES.server;
 }

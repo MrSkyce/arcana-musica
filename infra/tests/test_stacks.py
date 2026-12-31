@@ -3,6 +3,8 @@ import json
 from aws_cdk import App, Stack
 from aws_cdk.assertions import Match, Template
 
+from arcana_musica.handlers.api import ROUTES
+
 DOMAIN = "music.apps.example.com"
 APP_URL = f"https://{DOMAIN}/"
 
@@ -169,3 +171,42 @@ def test_budget_only_counts_this_project(web_app: Template) -> None:
             )
         },
     )
+
+
+def test_synchronisation_runs_hourly_at_a_flexible_time(web_app: Template) -> None:
+    web_app.has_resource_properties(
+        "AWS::Scheduler::Schedule",
+        {
+            "ScheduleExpression": "rate(1 hour)",
+            "FlexibleTimeWindow": {"Mode": "FLEXIBLE", "MaximumWindowInMinutes": 15},
+        },
+    )
+
+
+def test_token_is_only_known_by_name(web_app: Template) -> None:
+    web_app.resource_count_is("AWS::SSM::Parameter", 0)
+    web_app.has_resource_properties(
+        "AWS::Lambda::Function",
+        {
+            "Handler": "arcana_musica.handlers.sync.handler",
+            "Environment": {
+                "Variables": Match.object_like(
+                    {"LISTENBRAINZ_TOKEN_PARAMETER": "/arcana-musica/listenbrainz-token"}
+                )
+            },
+        },
+    )
+
+
+def test_only_the_synchronisation_reads_the_token(web_app: Template) -> None:
+    policies = web_app.find_resources("AWS::IAM::Policy")
+    readers = [name for name, policy in policies.items() if "listenbrainz-token" in str(policy)]
+
+    assert len(readers) == 1
+    assert readers[0].startswith("SyncFunction")
+
+
+def test_every_api_route_is_handled(web_app: Template) -> None:
+    routes = web_app.find_resources("AWS::ApiGatewayV2::Route")
+
+    assert {route["Properties"]["RouteKey"] for route in routes.values()} == set(ROUTES)

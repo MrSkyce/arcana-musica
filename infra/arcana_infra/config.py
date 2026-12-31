@@ -16,6 +16,7 @@ class Config:
     dns_zone_id: str
     budget_limit_usd: float
     budget_email: str
+    listenbrainz_user: str
 
     @property
     def login_prefix(self) -> str:
@@ -30,6 +31,7 @@ class Config:
             "DNS_ZONE_ID",
             "BUDGET_LIMIT_USD",
             "BUDGET_EMAIL",
+            "LISTENBRAINZ_USER",
         ]
         values = {name: env.get(name, "").strip() for name in names}
         if missing := [name for name, value in values.items() if not value]:
@@ -51,4 +53,5 @@ class Config:
             dns_zone_id=values["DNS_ZONE_ID"],
             budget_limit_usd=budget,
             budget_email=values["BUDGET_EMAIL"],
+            listenbrainz_user=values["LISTENBRAINZ_USER"],
         )

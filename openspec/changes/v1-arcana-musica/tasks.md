@@ -23,17 +23,17 @@
 
 ## 3. Écoutes ListenBrainz
 
-- [ ] 3.1 Définir `ListenSource`, l'écoute normalisée et le jeu de tests commun ; vérifier avec une source factice
-- [ ] 3.2 Réaliser `ListenBrainzSource` (pagination, limites de débit, erreurs) ; vérifier avec des réponses enregistrées, dont un changement de page au milieu d'une même seconde
-- [ ] 3.3 Réaliser l'enregistrement des écoutes avec écriture conditionnelle ; vérifier que rejouer une page ne crée aucun doublon
-- [ ] 3.4 Réaliser la reprise de l'historique avec position enregistrée ; vérifier qu'une interruption simulée reprend sans perte
-- [ ] 3.5 Réaliser la synchronisation horaire avec recouvrement de 7 jours, planification flexible et déclenchement manuel ; vérifier qu'une écoute tardive est importée
-- [ ] 3.6 Exposer l'historique paginé et l'état de la synchronisation ; vérifier par tests d'API
-- [ ] 3.7 Créer l'écran d'historique (défilement, source, état, bouton de synchronisation) ; vérifier par tests de composants, dont le cas d'échec
-- [ ] 3.8 Réaliser la lecture d'un export Takeout dans le navigateur (YouTube Music seul, formules traduites, HTML ou fichier tronqué refusés) ; vérifier avec des exports inventés, puis avec un export réel de l'utilisateur gardé hors du dépôt
-- [ ] 3.9 Réaliser la réception des écoutes par lots et leur rapprochement à moins de 10 minutes, dans les deux sens ; vérifier un test par scénario de `takeout-import`
-- [ ] 3.10 Créer l'écran d'import (choix, aperçu, progression, bilan, reprise) ; vérifier par tests de composants que ni le fichier ni les entrées écartées ne sont envoyés
-- [ ] 3.11 Présenter `cdk diff`, puis déployer après accord ; vérifier que le nombre d'écoutes importées égale celui annoncé par ListenBrainz
+- [x] 3.1 Définir `ListenSource`, l'écoute normalisée et le jeu de tests commun ; vérifier avec une source factice
+- [x] 3.2 Réaliser `ListenBrainzSource` (pagination, limites de débit, erreurs) ; vérifier avec des réponses enregistrées, dont un changement de page au milieu d'une même seconde
+- [x] 3.3 Réaliser l'enregistrement des écoutes avec écriture conditionnelle ; vérifier que rejouer une page ne crée aucun doublon
+- [x] 3.4 Réaliser la reprise de l'historique avec position enregistrée ; vérifier qu'une interruption simulée reprend sans perte
+- [x] 3.5 Réaliser la synchronisation horaire avec recouvrement de 7 jours, planification flexible et déclenchement manuel ; vérifier qu'une écoute tardive est importée
+- [x] 3.6 Exposer l'historique paginé et l'état de la synchronisation ; vérifier par tests d'API
+- [x] 3.7 Créer l'écran d'historique (défilement, source, état, bouton de synchronisation) ; vérifier par tests de composants, dont le cas d'échec
+- [x] 3.8 Réaliser la lecture d'un export Takeout dans le navigateur (YouTube Music seul, formules traduites, morceaux passés, HTML ou fichier tronqué refusés) ; vérifier avec des exports inventés, puis avec un export réel de l'utilisateur gardé hors du dépôt
+- [x] 3.9 Réaliser la réception des écoutes par lots et leur rapprochement à moins de 10 minutes, dans les deux sens ; vérifier un test par scénario de `takeout-import`
+- [x] 3.10 Créer l'écran d'import (choix, aperçu, progression, bilan, reprise) ; vérifier par tests de composants que ni le fichier ni les entrées écartées ne sont envoyés
+- [x] 3.11 Présenter `cdk diff`, puis déployer après accord ; vérifier que le nombre d'écoutes importées égale celui annoncé par ListenBrainz
 
 ## 4. Enrichissement et fiche groupe
 
@@ -44,7 +44,7 @@
 - [ ] 4.5 Réaliser la file d'enrichissement (groupes, puis musiciens, 30 jours, file d'erreurs) ; vérifier qu'un message en échec ne bloque pas les suivants
 - [ ] 4.6 Réaliser le client Wikidata et Wikipédia (français, puis anglais, puis rien) ; vérifier les trois cas
 - [ ] 4.7 Exposer la fiche groupe, l'album avec ses morceaux chargés à la demande, et l'actualisation ; vérifier par tests d'API
-- [ ] 4.8 Créer l'écran de fiche groupe (identité, membres regroupés, discographie par type, pochettes, liens) ; vérifier les cas « en cours », information absente et artiste solo
+- [ ] 4.8 Créer l'écran de fiche groupe, ouvert aussi depuis l'historique (identité, membres regroupés, discographie par type, pochettes, liens) ; vérifier les cas « en cours », information absente et artiste solo
 - [ ] 4.9 Créer la liste des écoutes non reconnues et leur correction ; vérifier que la correction s'applique aux écoutes passées et futures
 - [ ] 4.10 Présenter `cdk diff`, puis déployer après accord ; vérifier sur l'historique réel que l'enrichissement avance sans réponse 503 répétée
 

@@ -13,6 +13,7 @@ CONFIG = Config(
     dns_zone_id="Z0000000EXAMPLE",
     budget_limit_usd=10,
     budget_email="me@example.com",
+    listenbrainz_user="someone",
 )
 
 
