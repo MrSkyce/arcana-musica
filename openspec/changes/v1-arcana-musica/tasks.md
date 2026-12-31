@@ -60,7 +60,8 @@
 - [ ] 5.8 Réaliser la possession par support et la saisie libre ; vérifier l'ajout, le retrait et le rattachement ultérieur
 - [ ] 5.9 Réaliser les écoutes d'album saisies à la main (date, support, suppression) ; vérifier leur place dans l'historique
 - [ ] 5.10 Réaliser le report des saisies lors d'une fusion ou d'un rattachement ; vérifier le cas où les deux éléments portent une note
-- [ ] 5.11 Présenter `cdk diff`, puis déployer après accord ; vérifier sur téléphone la note, le cœur et l'ajout d'un vinyle
+- [ ] 5.11 Créer le menu de l'en-tête (bouton burger à la place de « Se déconnecter »), y déplacer l'import Takeout et la déconnexion ; vérifier par tests de composants, clavier compris, et sur un écran de 360 px
+- [ ] 5.12 Présenter `cdk diff`, puis déployer après accord ; vérifier sur téléphone la note, le cœur et l'ajout d'un vinyle
 
 ## 6. Constellation
 
