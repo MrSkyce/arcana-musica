@@ -35,6 +35,7 @@ from arcana_musica.handlers.http import (
 )
 from arcana_musica.repositories.catalog import ArtistRecord, CatalogRepository
 from arcana_musica.repositories.discovery import DiscoveryRepository, DismissalRepository
+from arcana_musica.repositories.genres import GenreRepository
 from arcana_musica.repositories.library import LibraryRepository
 from arcana_musica.repositories.listens import ListenRepository
 from arcana_musica.repositories.matches import AttachmentReader, CorrectionRepository
@@ -502,6 +503,7 @@ ROUTES: dict[str, Callable[[Event, Services], Response]] = {
     "POST /api/library/albums/{id}/attachment": library.attach_album,
     "GET /api/tags": library.get_tags,
     "GET /api/genres": genres.get_genres,
+    "PUT /api/genres": genres.put_genre,
     "GET /api/constellation": constellation.get_constellation,
     "GET /api/discovery": discovery.get_discovery,
     "PUT /api/discovery/artists/{id}": discovery.put_artist,
@@ -546,6 +548,7 @@ def _services() -> Services:
         LibraryRepository(table),
         DiscoveryRepository(table),
         DismissalRepository(table),
+        GenreRepository(table),
         MusicBrainz(
             os.environ["USER_AGENT"],
             RequestSlots(table, "musicbrainz").wait,

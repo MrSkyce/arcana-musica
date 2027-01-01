@@ -36,7 +36,21 @@ beforeEach(() => {
       };
       return Promise.resolve(Response.json(status));
     }
-    return Promise.resolve(Response.json({ id: 'user-1', listens: [], next: null, items: [], families: [], genres: {}, nodes: [], links: [], artists: [], releases: [] }));
+    return Promise.resolve(
+      Response.json({
+        id: 'user-1',
+        listens: [],
+        next: null,
+        items: [],
+        families: [],
+        genres: {},
+        changed: [],
+        nodes: [],
+        links: [],
+        artists: [],
+        releases: [],
+      }),
+    );
   });
   vi.stubGlobal('fetch', fetchMock);
   setOnline(true);

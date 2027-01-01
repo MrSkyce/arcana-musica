@@ -392,3 +392,26 @@ def test_sorts_the_genres_of_the_bands(api: Api) -> None:
     assert status == 200
     assert body["genres"] == {"rock": ["rock"]}
     assert body["families"][0] == {"id": "metal", "name": "Metal", "parent": None}
+
+
+def test_moves_a_genre_whatever_the_sources_say_next(api: Api) -> None:
+    move = {"genre": "rock", "families": ["metal-doom", "pop"]}
+    assert api.call("PUT /api/genres", move)[0] == 200
+
+    band = Artist(BAND, "Les Phares", solo=False, genres=("rock", "jazz"))
+    api.services.catalog.save_artist(band, [], None, NOON + 1)
+    body = api.call("GET /api/genres")[1]
+    assert body["genres"] == {"jazz": ["jazz"], "rock": ["metal", "metal-doom", "pop"]}
+    assert body["changed"] == ["rock"]
+
+    status, body = api.call("PUT /api/genres", {"genre": "rock", "families": None})
+    assert (status, body) == api.call("GET /api/genres")
+    assert (body["genres"]["rock"], body["changed"]) == (["rock"], [])
+
+
+@pytest.mark.parametrize("families", [[], ["zouk"], [["rock"]], "rock", [1]])
+def test_refuses_a_genre_without_any_known_family(api: Api, families: Any) -> None:
+    status, _ = api.call("PUT /api/genres", {"genre": "rock", "families": families})
+
+    assert status == 400
+    assert api.call("GET /api/genres")[1]["changed"] == []

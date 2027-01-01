@@ -48,7 +48,8 @@ test(
     await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
 
     await app.menu();
-    await page.getByRole('heading', { level: 2 }).first().tap();
+    // Far enough: the browser moves a touch to the closest link.
+    await page.locator('.brand').tap({ position: { x: 4, y: 4 } });
     await expect(takeout).toBeHidden();
     await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
 

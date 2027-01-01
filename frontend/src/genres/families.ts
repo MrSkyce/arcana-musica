@@ -42,15 +42,39 @@ export function styleGroups(bands: Band[], sorting: Sorting): StyleGroup[] {
     .sort((a, b) => Number(b.value === METAL) - Number(a.value === METAL));
 }
 
-/** The genres of a family, the most frequent first. */
-export function genresOf(family: string, bands: Band[], sorting: Sorting): Style[] {
+/** The genres of these bands, the most frequent first. */
+export function countGenres(bands: Band[]): Style[] {
   const counts = new Map<string, number>();
   for (const genre of bands.flatMap(({ genres }) => genres)) {
-    if (sorting.genres[genre]?.includes(family)) counts.set(genre, (counts.get(genre) ?? 0) + 1);
+    counts.set(genre, (counts.get(genre) ?? 0) + 1);
   }
   return [...counts]
     .map(([genre, count]) => ({ value: GENRE + genre, name: genre, bands: count }))
     .sort(mostBands);
+}
+
+export const genresOf = (family: string, bands: Band[], sorting: Sorting): Style[] =>
+  countGenres(bands).filter(({ name }) => sorting.genres[name]?.includes(family));
+
+/** Each family and subfamily with its genres. A divided family only keeps the undivided ones. */
+export function genreShelves(bands: Band[], sorting: Sorting): (Style & { genres: Style[] })[] {
+  const parents = new Map(sorting.families.map(({ id, parent }) => [id, parent]));
+  return styleGroups(bands, sorting)
+    .flatMap(({ parts, ...family }) => [family, ...parts])
+    .map(({ value, name }) => {
+      const familiesIn = (genre: string) => sorting.genres[genre] ?? [];
+      const genres = genresOf(value, bands, sorting).filter(
+        (genre) => !familiesIn(genre.name).some((id) => parents.get(id) === value),
+      );
+      const names = new Set(genres.map((genre) => genre.name));
+      return {
+        value,
+        name: [...parents.values()].includes(value) ? `${name}, sans précision` : name,
+        bands: bands.filter((band) => band.genres.some((genre) => names.has(genre))).length,
+        genres,
+      };
+    })
+    .filter(({ genres }) => genres.length > 0);
 }
 
 const familyOf = (style: string, { families }: Sorting): Family | undefined =>

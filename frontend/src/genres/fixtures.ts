@@ -25,4 +25,5 @@ export const SORTING: Sorting = {
     jazz: ['jazz'],
     comedy: ['others'],
   },
+  changed: [],
 };

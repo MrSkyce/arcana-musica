@@ -8,13 +8,13 @@
 - [x] 1.4 Filtrer la constellation de la même façon, avec plusieurs styles ; vérifier par tests, projets parallèles compris
 - [x] 1.5 Mesurer en lecture seule le rangement sur la bibliothèque réelle, et faire relire à l'utilisateur les genres de chaque famille et ceux restés dans Autres ; corriger les règles
 - [x] 1.6 Écrire les tests e2e du groupe 1 ; vérifier que les scénarios de filtre de `music-library` et de `constellation` sont couverts
-- [ ] 1.7 Déployer après lecture de `cdk diff` et accord ; vérifier en production les nombres de groupes par famille
+- [x] 1.7 Déployer après lecture de `cdk diff` et accord ; vérifier en production les nombres de groupes par famille
 
 ## 2. Rangement modifiable
 
-- [ ] 2.1 Enregistrer et retirer le choix de familles d'un genre ; vérifier par tests qu'aucune tâche de fond ne peut l'écrire
-- [ ] 2.2 Créer l'écran « Ranger les genres » et son accès dans le menu, avec la recherche, la modification et le rétablissement ; vérifier par tests
-- [ ] 2.3 Écrire les tests e2e du groupe 2 ; vérifier que les scénarios de « Rangement modifiable », « Consultation du rangement » et « Accès au rangement des genres » sont couverts
+- [x] 2.1 Enregistrer et retirer le choix de familles d'un genre ; vérifier par tests qu'aucune tâche de fond ne peut l'écrire
+- [x] 2.2 Créer l'écran « Ranger les genres » et son accès dans le menu, avec la recherche, la modification et le rétablissement ; vérifier par tests
+- [x] 2.3 Écrire les tests e2e du groupe 2 ; vérifier que les scénarios de « Rangement modifiable », « Consultation du rangement » et « Accès au rangement des genres » sont couverts
 - [ ] 2.4 Déployer après accord ; vérifier en production un déplacement puis son rétablissement, avec les mêmes nombres avant et après
 
 ## 3. Pistes d'un album marqué écouté
