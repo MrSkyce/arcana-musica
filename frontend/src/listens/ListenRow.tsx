@@ -83,7 +83,7 @@ export function ListenRow({ listen, onLoved, onDeleted }: Props) {
         {!albumId && (
           <Link
             className="icon-link"
-            to={correctionPath(listen.artist, title)}
+            to={correctionPath(listen.artist, title, listen.foundAlbumId)}
             aria-label={`Corriger « ${title} »`}
           >
             <PencilIcon />

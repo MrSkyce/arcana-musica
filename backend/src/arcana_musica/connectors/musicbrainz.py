@@ -81,6 +81,9 @@ class MusicBrainz:
             total = data["release-group-count"]
         return found
 
+    def album(self, mbid: str) -> FoundAlbum:
+        return _read(_found_album, self._get(f"release-group/{mbid}", inc="artist-credits"))
+
     def tracks(self, album_mbid: str) -> list[Track]:
         """The tracks of the first official edition."""
         data = self._get(
@@ -94,11 +97,24 @@ class MusicBrainz:
 
     def match(self, artist: str, title: str) -> Match | None:
         """The track with this very artist and title, on its studio album if possible."""
+        return self._find(title, f'artist:"{_quote(artist)}"', lambda found: _is_by(found, artist))
+
+    def match_by(self, artist_mbid: str, title: str) -> Match | None:
+        """The same, for an artist whose name does not matter."""
+        return self._find(
+            title,
+            f"arid:{artist_mbid}",
+            lambda found: any(credit.mbid == artist_mbid for credit in _credits(found)),
+        )
+
+    def _find(
+        self, title: str, artist: str, is_by: Callable[[dict[str, Any]], bool]
+    ) -> Match | None:
         core = core_title(title)
-        query = f'recording:"{_quote(core)}" AND artist:"{_quote(artist)}"'
+        query = f'recording:"{_quote(core)}" AND {artist}'
         # Bootlegs hide the official recordings of well-known tracks.
-        recordings = self._same(f"{query} AND status:official", artist, core)
-        recordings = recordings or self._same(query, artist, core)
+        recordings = self._same(f"{query} AND status:official", core, is_by)
+        recordings = recordings or self._same(query, core, is_by)
         if not recordings:
             return None
         exact = track_key("", title)
@@ -133,11 +149,13 @@ class MusicBrainz:
         groups.sort(key=lambda group: (KIND_RANKS[_kind(group)], -group.get("score", 0)))
         return _read(lambda items: [_found_album(item) for item in items], groups)
 
-    def _same(self, query: str, artist: str, core: str) -> list[dict[str, Any]]:
+    def _same(
+        self, query: str, core: str, is_by: Callable[[dict[str, Any]], bool]
+    ) -> list[dict[str, Any]]:
         return [
             recording
             for recording in self._search(query)
-            if _is_by(recording, artist)
+            if is_by(recording)
             and track_key("", core_title(recording["title"])) == track_key("", core)
         ]
 

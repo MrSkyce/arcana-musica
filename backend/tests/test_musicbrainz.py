@@ -4,7 +4,7 @@ import pytest
 from factories import FakeHttp, answer, recorded
 
 from arcana_musica.connectors.musicbrainz import ATTEMPTS, MusicBrainz
-from arcana_musica.domain.catalog import Album, Credit, Period, Relation
+from arcana_musica.domain.catalog import Album, Credit, FoundAlbum, Period, Relation
 from arcana_musica.domain.sync import SourceError
 
 BAND = "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11"
@@ -149,6 +149,35 @@ def test_does_not_match_another_artist_or_title() -> None:
 
     assert search("Quelqu'un", "Glory Box") is None
     assert search("Portishead", "Glory Box (Remix)") is None
+
+
+def test_matches_a_track_of_a_given_artist_whatever_its_name() -> None:
+    service = Service(recorded("musicbrainz_search_official"))
+
+    found = service.api.match_by(BAND, "Glory Box")
+
+    assert found
+    assert found.artists == (Credit(BAND, "Portishead"),)
+    query = service.http.requests[0]["fields"]["query"]
+    assert query == f'recording:"Glory Box" AND arid:{BAND} AND status:official'
+    other = Service(recorded("musicbrainz_search"), recorded("musicbrainz_search"))
+    assert other.api.match_by("another", "Glory Box") is None
+
+
+def test_reads_an_album_with_its_artists() -> None:
+    group = {
+        "id": "album",
+        "title": "Dummy",
+        "primary-type": "Album",
+        "first-release-date": "1994",
+        "artist-credit": [{"name": "P.", "artist": {"id": BAND, "name": "Portishead"}}],
+    }
+    service = Service(answer(group))
+
+    assert service.api.album("album") == FoundAlbum(
+        Album("album", "Dummy", "album", "1994"), (Credit(BAND, "Portishead"),)
+    )
+    assert service.http.requests[0]["fields"]["inc"] == "artist-credits"
 
 
 def test_quotes_cannot_change_the_search() -> None:

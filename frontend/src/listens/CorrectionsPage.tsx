@@ -7,7 +7,7 @@ import { LoadError } from '../ui/LoadError';
 import { useLoad } from '../ui/useLoad';
 import { cancelCorrection, type Correction, fetchCorrections } from './api';
 
-/** Everything that the user decided about the names of the tracks. Each choice can be undone. */
+/** Everything that the user decided about what the sources say. Each choice can be undone. */
 export function CorrectionsPage() {
   const api = useApi();
   const load = useCallback(() => fetchCorrections(api), [api]);
@@ -23,7 +23,7 @@ export function CorrectionsPage() {
         <ul className="rows">
           {shown.map((correction) => (
             <Row
-              key={`${correction.artist}|${correction.title}`}
+              key={correction.albumId ?? `${correction.artist}|${correction.title ?? ''}`}
               correction={correction}
               onCancelled={() => {
                 show(corrections?.filter((other) => other !== correction) ?? []);
@@ -43,9 +43,19 @@ export function CorrectionsPage() {
       {error && <LoadError message={error} onRetry={reload} />}
       {corrections?.length === 0 && (
         <p>
-          Aucune correction pour l’instant. Les morceaux que vous corrigez ou effacez apparaîtront
-          ici.
+          Aucune correction pour l’instant. Les groupes, albums et morceaux que vous corrigez ou
+          effacez apparaîtront ici.
         </p>
+      )}
+      {list(
+        'artist',
+        'Groupes corrigés',
+        'Chaque choix vaut pour toutes les écoutes qui portent ce nom.',
+      )}
+      {list(
+        'album',
+        'Albums corrigés',
+        'Annuler une correction rend à l’ancien album ses écoutes et ce que vous y aviez noté.',
       )}
       {list(
         'track',
@@ -72,8 +82,9 @@ function Row({ correction, onCancelled }: RowProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const { title, artist, chosen } = correction;
-
-  const label = chosen ? `Annuler la correction de « ${title} »` : `Rétablir « ${title} »`;
+  const name = title ?? artist;
+  const by = chosen?.artists.map((credit) => credit.name).join(', ');
+  const label = chosen ? `Annuler la correction de « ${name} »` : `Rétablir « ${name} »`;
 
   async function cancel() {
     setBusy(true);
@@ -91,12 +102,10 @@ function Row({ correction, onCancelled }: RowProps) {
   return (
     <li>
       <div>
-        <strong>{title}</strong>
-        <span>{artist}</span>
+        <strong>{name}</strong>
+        {title && <span>{artist}</span>}
         <span className="muted small">
-          {chosen
-            ? `Remplacé par « ${chosen.title} », de ${chosen.artists.map(({ name }) => name).join(', ')}`
-            : 'Effacé'}
+          {chosen ? `Remplacé par « ${chosen.name} »${by && `, de ${by}`}` : 'Effacé'}
         </span>
         {error && (
           <span role="alert" className="error">

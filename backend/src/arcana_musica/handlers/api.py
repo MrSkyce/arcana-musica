@@ -11,8 +11,9 @@ from typing import Any
 import boto3
 
 from arcana_musica.connectors.musicbrainz import MusicBrainz
-from arcana_musica.domain.catalog import Match, Relation
-from arcana_musica.domain.enrichment import FRESH_SECONDS, Attachment, Task, TrackName
+from arcana_musica.domain.attachments import artist_key
+from arcana_musica.domain.catalog import Credit, FoundAlbum, Match, Relation
+from arcana_musica.domain.enrichment import FRESH_SECONDS, Attachment, Task, TrackName, searches
 from arcana_musica.domain.library import Entry, Key, average
 from arcana_musica.domain.listens import Listen
 from arcana_musica.domain.sync import DAY, SourceError, SyncState
@@ -72,7 +73,11 @@ def get_listens(event: Event, services: Services) -> Response:
         200,
         {
             "listens": [
-                _album_listen(listen, entries.get(("album", listen.release_group_mbid or "")))
+                _album_listen(
+                    listen,
+                    entries.get(("album", listen.release_group_mbid or "")),
+                    attachments.albums.get(listen.release_group_mbid or ""),
+                )
                 if listen.is_album
                 else _listen(listen, attachments.get(listen.track_key), entries)
                 for listen in page
@@ -89,23 +94,44 @@ def _listen(
     entry = entries.get(("track", match.recording_mbid)) if match else None
     return {
         **_origin(listen),
-        "album": listen.album or (match.album if match else None),
+        "album": _album_name(listen, attachment),
         "recognition": _recognition(attachment),
-        "artists": _credits(match),
+        "artists": _artists(attachment),
         "trackId": match.recording_mbid if match else None,
         "albumId": None,
+        "foundAlbumId": _found_album_id(attachment),
         "loved": entry is not None and entry.status == "loved",
     }
 
 
-def _album_listen(listen: Listen, entry: Entry | None) -> dict[str, Any]:
+def _album_name(listen: Listen, attachment: Attachment | None) -> str | None:
+    if attachment and attachment.album:
+        return attachment.album.album.title
+    found = attachment.match.album if attachment and attachment.match else None
+    # The choice of the user comes before what the source says.
+    return found or listen.album if attachment and attachment.corrected else listen.album or found
+
+
+def _found_album_id(attachment: Attachment | None) -> str | None:
+    """The album that can be corrected. A corrected track keeps the one chosen with it."""
+    if attachment is None or attachment.match is None or attachment.corrected:
+        return None
+    if attachment.album:
+        return attachment.album.album.mbid
+    return attachment.match.release_group_mbid
+
+
+def _album_listen(listen: Listen, entry: Entry | None, chosen: FoundAlbum | None) -> dict[str, Any]:
+    artists = chosen.artists if chosen else entry.artists if entry else ()
     return {
         **_origin(listen),
+        "title": chosen.album.title if chosen else listen.title,
         "album": None,
         "recognition": "typed",
-        "artists": show_credits(entry.artists) if entry else [],
+        "artists": show_credits(artists),
         "trackId": None,
-        "albumId": listen.release_group_mbid,
+        "albumId": chosen.album.mbid if chosen else listen.release_group_mbid,
+        "foundAlbumId": None,
         "loved": False,
     }
 
@@ -121,15 +147,18 @@ def _origin(listen: Listen) -> dict[str, Any]:
 
 
 def _recognition(attachment: Attachment | None) -> str:
-    if attachment is None:
+    if attachment is None or not attachment.is_searched:
         return "pending"
     if attachment.match is None:
         return "unmatched"
-    return "corrected" if attachment.corrected else "matched"
+    chosen = attachment.corrected or attachment.artist or attachment.album
+    return "corrected" if chosen else "matched"
 
 
-def _credits(match: Match | None) -> list[dict[str, str | None]]:
-    return show_credits(match.artists) if match else []
+def _artists(attachment: Attachment | None) -> list[dict[str, str | None]]:
+    if attachment and attachment.match:
+        return show_credits(attachment.match.artists)
+    return show_credits((attachment.artist,)) if attachment and attachment.artist else []
 
 
 def get_artist(event: Event, services: Services) -> Response:
@@ -180,7 +209,8 @@ def get_artist(event: Event, services: Services) -> Response:
             "heard": [
                 {
                     "kind": element.kind,
-                    "id": element.id,
+                    # A track that was not found has no page.
+                    "id": element.id or None,
                     "name": element.name,
                     "listenCount": len(times),
                     "latest": times[0].listened_at,
@@ -243,12 +273,10 @@ def get_tracks(event: Event, services: Services) -> Response:
 
 
 def get_unmatched(_event: Event, services: Services) -> Response:
-    unmatched = {
-        key for key, attachment in services.attachments.all().items() if attachment.match is None
-    }
+    attachments = services.attachments.all()
     groups: dict[str, list[Listen]] = {}
-    for listen in services.listens.everything() if unmatched else ():
-        if listen.track_key in unmatched and not listen.is_album:
+    for listen in services.listens.everything():
+        if not listen.is_album and _recognition(attachments.get(listen.track_key)) == "unmatched":
             groups.setdefault(listen.track_key, []).append(listen)
     tracks = [
         {
@@ -276,33 +304,88 @@ def _suggestion(match: Match) -> dict[str, Any]:
     return {
         "id": match.recording_mbid,
         "title": match.title,
-        "artists": _credits(match),
+        "artists": show_credits(match.artists),
         "album": match.album,
     }
 
 
 def put_correction(event: Event, services: Services) -> Response:
+    """What is chosen is read from the source, rather than trusted from the request."""
     body = read_body(event)
+    match body.get("kind"):
+        case "track":
+            return _correct_track(body, services)
+        case "artist":
+            return _correct_artist(body, services)
+        case "album":
+            return _correct_album(body, services)
+    raise InvalidRequest
+
+
+def _correct_track(body: dict[str, Any], services: Services) -> Response:
     name = TrackName(text(body.get("artist")), text(body.get("title")))
-    recording = mbid(body.get("recordingId"))
-    # Read from the source rather than trusted from the request.
-    chosen = services.musicbrainz.recording(recording)
+    chosen = services.musicbrainz.recording(mbid(body.get("chosenId")))
     services.corrections.save(name, chosen, services.clock())
     services.queue.send(Task("artist", mbid=credit.mbid) for credit in chosen.artists)
-    return answer(200, _suggestion(chosen))
+    return answer(200, _chosen(chosen))
+
+
+def _correct_artist(body: dict[str, Any], services: Services) -> Response:
+    """Shown at once. The tracks are then searched among those of this artist."""
+    name, now = text(body.get("artist")), services.clock()
+    found = services.musicbrainz.artist(mbid(body.get("chosenId")))
+    chosen = Credit(found.mbid, found.name)
+    services.corrections.save_artist(name, chosen, now)
+    names = {
+        listen.track_key: TrackName(listen.artist, listen.title)
+        for listen in services.listens.everything()
+        if not listen.is_album and artist_key(listen.artist) == artist_key(name)
+    }
+    tasks = searches(names.values(), services.attachments.of(names), now)
+    services.queue.send([Task("artist", mbid=chosen.mbid), *tasks])
+    return answer(200, _chosen(chosen))
+
+
+def _correct_album(body: dict[str, Any], services: Services) -> Response:
+    old, new = mbid(body.get("albumId")), mbid(body.get("chosenId"))
+    item = library.load(services)[0].get("album", old)
+    if item is None:
+        raise NotFound
+    chosen = services.musicbrainz.album(new)
+    if chosen.album.mbid == old:
+        raise InvalidRequest
+    replaced = services.attachments.choices().chain(chosen.album.mbid)
+    if any(found.album.mbid == old for found in replaced):
+        # The user goes back to an album that had been replaced.
+        services.corrections.forget_album(chosen.album.mbid)
+    name = TrackName(", ".join(artist.name for artist in item.artists), item.name)
+    services.corrections.save_album(old, name, chosen, services.clock())
+    return answer(200, _chosen(chosen))
+
+
+def _chosen(chosen: Match | Credit | FoundAlbum) -> dict[str, Any]:
+    match chosen:
+        case Match():
+            identifier, name, artists = chosen.recording_mbid, chosen.title, chosen.artists
+        case Credit():
+            identifier, name, artists = chosen.mbid, chosen.name, ()
+        case FoundAlbum():
+            identifier, name, artists = chosen.album.mbid, chosen.album.title, chosen.artists
+    return {"id": identifier, "name": name, "artists": show_credits(artists)}
 
 
 def get_corrections(_event: Event, services: Services) -> Response:
-    """Everything that the user decided about the names of the tracks."""
+    """Everything that the user decided about the names of their sources."""
     return answer(
         200,
         {
             "corrections": [
                 {
-                    "kind": "track" if choice.match else "erased",
-                    "artist": choice.name.artist,
-                    "title": choice.name.title,
-                    "chosen": _suggestion(choice.match) if choice.match else None,
+                    "kind": choice.kind,
+                    "artist": choice.artist,
+                    "title": choice.title or None,
+                    "albumId": choice.album_id or None,
+                    "chosen": _chosen(choice.chosen) if choice.chosen else None,
                 }
                 for choice in services.corrections.choices()
             ]
@@ -312,15 +395,22 @@ def get_corrections(_event: Event, services: Services) -> Response:
 
 def delete_correction(event: Event, services: Services) -> Response:
     """The listens are again what they would be without this decision."""
-    name = TrackName(text(read_query(event, "artist")), text(read_query(event, "title")))
     match read_query(event, "kind"):
         case "track":
-            services.corrections.forget(name)
+            services.corrections.forget(_track_name(event))
         case "erased":
-            services.corrections.restore(name)
+            services.corrections.restore(_track_name(event))
+        case "artist":
+            services.corrections.forget_artist(text(read_query(event, "artist")))
+        case "album":
+            services.corrections.forget_album(mbid(read_query(event, "albumId")))
         case _:
             raise InvalidRequest
     return answer(200, {})
+
+
+def _track_name(event: Event) -> TrackName:
+    return TrackName(text(read_query(event, "artist")), text(read_query(event, "title")))
 
 
 def put_erasure(event: Event, services: Services) -> Response:

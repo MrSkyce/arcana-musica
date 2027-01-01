@@ -25,16 +25,16 @@
 - [x] 3.5 Écrire les tests e2e du groupe 3 ; vérifier que les scénarios de `listening-history`, « Accès aux corrections » et « Retour après une correction » sont couverts
 - [x] 3.6 Déployer après accord ; vérifier en production un effacement puis son rétablissement, avec le même total avant et après
 - [x] 3.7 Afficher dans la constellation le nom que les groupes reliés donnent à un musicien ; vérifier par tests et sur la bibliothèque réelle que chaque nom figure parmi les membres du groupe cité
-- [ ] 3.8 Déployer après accord ; vérifier en production les noms des musiciens communs
+- [x] 3.8 Déployer après accord ; vérifier en production les noms des musiciens communs
 
 ## 4. Correction d'un groupe ou d'un album
 
-- [ ] 4.1 Enregistrer le groupe choisi pour un nom d'artiste et l'appliquer à la lecture, morceau trouvé ou non ; vérifier par tests l'ordre de priorité
-- [ ] 4.2 Rechercher en arrière-plan les titres concernés chez ce groupe, pour les écoutes passées et à venir ; vérifier par tests, sans dépasser une requête par seconde
-- [ ] 4.3 Enregistrer l'album choisi et rediriger écoutes et saisies à la lecture ; vérifier par tests la fusion des saisies et l'annulation
-- [ ] 4.4 Ajouter à l'écran de correction le choix entre le morceau, le groupe et l'album, avec de quoi distinguer les homonymes ; vérifier par tests
-- [ ] 4.5 Ajouter groupes et albums à l'écran des corrections ; vérifier par tests l'annulation de chacun
-- [ ] 4.6 Écrire les tests e2e du groupe 4 ; vérifier que tous les scénarios de `metadata-enrichment` de ce changement sont couverts
+- [x] 4.1 Enregistrer le groupe choisi pour un nom d'artiste et l'appliquer à la lecture, morceau trouvé ou non ; vérifier par tests l'ordre de priorité
+- [x] 4.2 Rechercher en arrière-plan les titres concernés chez ce groupe, pour les écoutes passées et à venir ; vérifier par tests, sans dépasser une requête par seconde
+- [x] 4.3 Enregistrer l'album choisi et rediriger écoutes et saisies à la lecture ; vérifier par tests la fusion des saisies et l'annulation
+- [x] 4.4 Ajouter à l'écran de correction le choix entre le morceau, le groupe et l'album, avec de quoi distinguer les homonymes ; vérifier par tests
+- [x] 4.5 Ajouter groupes et albums à l'écran des corrections ; vérifier par tests l'annulation de chacun
+- [x] 4.6 Écrire les tests e2e du groupe 4 ; vérifier que tous les scénarios de `metadata-enrichment` de ce changement sont couverts
 - [ ] 4.7 Déployer après accord ; vérifier en production la correction d'un groupe, puis son annulation
 
 ## 5. Contrôle d'ensemble

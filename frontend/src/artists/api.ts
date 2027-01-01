@@ -51,7 +51,8 @@ export interface Artist {
 /** A track, or an album heard as a whole. */
 export interface Heard {
   kind: 'track' | 'album';
-  id: string;
+  /** Null for a track that no source knows, of a band chosen by the user. */
+  id: string | null;
   name: string;
   listenCount: number;
   latest: number;

@@ -46,6 +46,7 @@ def test_history_is_paginated(api: Api) -> None:
         "artists": [],
         "trackId": None,
         "albumId": None,
+        "foundAlbumId": None,
         "loved": False,
     }
 
@@ -291,7 +292,12 @@ def test_correction_applies_to_past_and_future_listens(api: Api) -> None:
     api.matches.save(NAME, None, NOON)
     recording = json.loads(recorded("musicbrainz_search_official").data)["recordings"][0]
     api.http.responses = [answer(recording)]
-    body = {"artist": NAME.artist, "title": NAME.title, "recordingId": RECORDING}
+    body = {
+        "kind": "track",
+        "artist": NAME.artist,
+        "title": NAME.title,
+        "chosenId": RECORDING,
+    }
 
     assert api.call("PUT /api/corrections", body)[0] == 200
     api.services.listens.save([listen(NOON)])
@@ -306,9 +312,10 @@ def test_correction_applies_to_past_and_future_listens(api: Api) -> None:
 
 
 def test_invalid_correction_is_refused(api: Api) -> None:
-    body = {"artist": "A", "title": "B", "recordingId": "x"}
+    body = {"kind": "track", "artist": "A", "title": "B", "chosenId": "x"}
 
     assert api.call("PUT /api/corrections", body)[0] == 400
+    assert api.call("PUT /api/corrections", body | {"kind": "other"})[0] == 400
 
 
 def erase(api: Api, name: TrackName) -> None:
@@ -333,7 +340,13 @@ def test_an_erased_track_leaves_every_screen_until_it_is_restored(api: Api) -> N
     assert api.call("GET /api/listens/unmatched")[1]["tracks"] == []
     assert [item.track_key for item in api.services.listens.everything()] == [listen().track_key]
     assert api.call("GET /api/corrections")[1]["corrections"] == [
-        {"kind": "erased", "artist": "Personne", "title": "Bruit", "chosen": None}
+        {
+            "kind": "erased",
+            "artist": "Personne",
+            "title": "Bruit",
+            "albumId": None,
+            "chosen": None,
+        }
     ]
 
     query = {"kind": "erased", "artist": "Personne", "title": "Bruit"}
@@ -361,7 +374,7 @@ def test_a_cancelled_correction_gives_back_what_the_sources_found(api: Api) -> N
     chosen = replace(FOUND, title="Autre morceau")
     api.services.corrections.save(NAME, chosen, NOON)
     [correction] = api.call("GET /api/corrections")[1]["corrections"]
-    assert (correction["kind"], correction["chosen"]["title"]) == ("track", "Autre morceau")
+    assert (correction["kind"], correction["chosen"]["name"]) == ("track", "Autre morceau")
 
     query = {"kind": "track", "artist": NAME.artist, "title": NAME.title}
     assert api.call("DELETE /api/corrections", **query) == (200, {})

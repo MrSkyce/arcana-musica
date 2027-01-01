@@ -3,10 +3,10 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
-import { ALBUM_KINDS, countryName } from '../artists/labels';
 import { BackLink } from '../ui/BackLink';
 import { useKept } from '../ui/trail';
 import { attachAlbum, createAlbum, pagePath, type Result, saveChanges, search } from './api';
+import { describe } from './describe';
 
 /** Adds a band or an album, or links an album typed by hand to a known one. */
 export function AddPage() {
@@ -136,13 +136,6 @@ function Add({ attached, words: initial }: { attached: string | null; words: str
       {!attached && kind === 'album' && results && <TypedAlbum busy={busy} onCreate={create} />}
     </section>
   );
-}
-
-function describe({ country, details, albumKind, released }: Result): string {
-  const kind = ALBUM_KINDS.find(([value]) => value === albumKind)?.[2];
-  return [country && countryName(country), details, kind, released?.slice(0, 4)]
-    .filter(Boolean)
-    .join(' · ');
 }
 
 interface TypedAlbumProps {

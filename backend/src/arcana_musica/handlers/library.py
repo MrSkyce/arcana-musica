@@ -17,7 +17,9 @@ from arcana_musica.domain.library import (
     Item,
     Kind,
     Library,
+    merge,
     reuse_tags,
+    withdraw,
 )
 from arcana_musica.domain.listens import ALBUM_SOURCES, Listen, track_key
 from arcana_musica.handlers.http import (
@@ -49,11 +51,13 @@ CLOCK_MARGIN = 5 * 60
 
 def load(services: Services, outline: Outline | None = None) -> tuple[Library, Outline]:
     outline = outline or services.catalog.outline()
+    attachments = services.attachments.all()
     library = Library(
         services.library.all(),
         services.listens.everything(),
-        services.attachments.all(),
+        attachments,
         outline.merged,
+        attachments.albums,
     )
     return library, outline
 
@@ -86,7 +90,7 @@ def get_library(_event: Event, services: Services) -> Response:
 def get_element(event: Event, services: Services) -> Response:
     kind, identifier = _element(event)
     library, outline = load(services)
-    item = library.get(kind, identifier)
+    item = library.find(kind, identifier)
     if item is None:
         raise NotFound
     return answer(200, _item(item, outline))
@@ -127,6 +131,12 @@ def patch_element(event: Event, services: Services) -> Response:
     entry = services.library.update(new, change)
     if changes.get("added"):
         _complete(entry, services)
+    if kind == "album":
+        for old, chosen in services.attachments.choices().albums.items():
+            # Its entry stays apart, in case the user takes the correction back.
+            if chosen.album.mbid == identifier and (typed := services.library.get(kind, old)):
+                left = services.library.update(typed, lambda entry: withdraw(entry, changes))
+                entry = merge(entry, left)
     return answer(200, _typed(entry))
 
 
@@ -297,9 +307,11 @@ def attach_album(event: Event, services: Services) -> Response:
 
 def post_listen(event: Event, services: Services) -> Response:
     body, now = read_body(event), services.clock()
-    entry = services.library.get("album", _album_id(event))
-    if entry is None:
+    # Its media may have been typed about an album that it replaces.
+    item = load(services)[0].find("album", _album_id(event))
+    if item is None or item.entry is None:
         raise NotFound
+    entry = item.entry
     medium, listened_at = body.get("medium"), body.get("listenedAt", now)
     if medium not in entry.media:
         raise InvalidRequest

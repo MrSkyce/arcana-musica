@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 
 import { ApiError } from '../api/client';
 import { fakeApi, renderWithApi } from '../test-api';
-import { correctionPath } from './api';
+import { albumCorrectionPath, correctionPath } from './api';
 import { CorrectionPage } from './CorrectionPage';
 import { CorrectionsPage } from './CorrectionsPage';
 import { UnmatchedPage } from './UnmatchedPage';
@@ -55,9 +55,10 @@ test('searches with other words, then links the original listen to the choice', 
   );
   expect(api.get).toHaveBeenCalledWith('/api/tracks/suggestions?artist=Phares&title=Mar%C3%A9e');
   expect(api.put).toHaveBeenCalledWith('/api/corrections', {
+    kind: 'track',
     artist: 'Phares',
     title: 'Maree (bis)',
-    recordingId: 'rec-1',
+    chosenId: 'rec-1',
   });
 });
 
@@ -116,8 +117,14 @@ test('lists the corrections, and cancels them', async () => {
   const api = fakeApi();
   api.get.mockResolvedValue({
     corrections: [
-      { kind: 'track', artist: 'Phares', title: 'Maree (bis)', chosen: FOUND },
-      { kind: 'erased', artist: 'A', title: 'Bruit', chosen: null },
+      {
+        kind: 'track',
+        artist: 'Phares',
+        title: 'Maree (bis)',
+        albumId: null,
+        chosen: { id: 'rec-1', name: 'Marée basse', artists: FOUND.artists },
+      },
+      { kind: 'erased', artist: 'A', title: 'Bruit', albumId: null, chosen: null },
     ],
   });
   api.delete.mockResolvedValue({});
@@ -138,5 +145,109 @@ test('lists the corrections, and cancels them', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Rétablir « Bruit »' }));
   expect(api.delete).toHaveBeenLastCalledWith('/api/corrections?kind=erased&artist=A&title=Bruit');
+  expect(await screen.findByText(/Aucune correction/)).toBeInTheDocument();
+});
+
+test('chooses a band for every listen with this name', async () => {
+  const api = fakeApi();
+  const result = { kind: 'artist', id: 'band-1', name: 'Les Phares', artists: [] };
+  api.get.mockResolvedValue({
+    results: [{ ...result, country: 'FR', details: 'groupe de Brest' }],
+  });
+  api.put.mockResolvedValue({});
+  renderWithApi(<CorrectionPage />, api, correctionPath('Phares FM', 'Marée'));
+  // Nothing tells which album to replace.
+  expect(screen.queryByRole('radio', { name: 'L’album' })).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('radio', { name: 'Le groupe' }));
+  expect(screen.getByText(/toutes les écoutes de « Phares FM »/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
+  expect(api.get).toHaveBeenLastCalledWith('/api/search?kind=artist&q=Phares+FM');
+  await userEvent.click(
+    await screen.findByRole('button', {
+      name: 'Choisir « Les Phares », France · groupe de Brest',
+    }),
+  );
+
+  expect(api.put).toHaveBeenCalledWith('/api/corrections', {
+    kind: 'artist',
+    artist: 'Phares FM',
+    chosenId: 'band-1',
+  });
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Toutes les écoutes de « Phares FM » sont rattachées à Les Phares.',
+  );
+});
+
+test('replaces an album, but not by itself', async () => {
+  const api = fakeApi();
+  const artists = [{ id: 'band-1', name: 'Les Phares' }];
+  const album = (id: string, name: string) => ({ kind: 'album', id, name, artists });
+  api.get.mockImplementation((path) =>
+    Promise.resolve(
+      path.startsWith('/api/search')
+        ? { results: [album('old', 'Best of'), album('new', 'Grandes marées')] }
+        : album('old', 'Best of'),
+    ),
+  );
+  api.put.mockResolvedValue({});
+  renderWithApi(<CorrectionPage />, api, albumCorrectionPath('old'));
+
+  expect(await screen.findByLabelText('Titre de l’album, artiste')).toHaveValue(
+    'Les Phares Best of',
+  );
+  expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
+  const [choice, ...others] = await screen.findAllByRole('button', { name: /Choisir/ });
+  expect(others).toEqual([]);
+  if (choice) await userEvent.click(choice);
+
+  expect(api.put).toHaveBeenCalledWith('/api/corrections', {
+    kind: 'album',
+    albumId: 'old',
+    chosenId: 'new',
+  });
+  expect(await screen.findByRole('link', { name: 'Grandes marées' })).toHaveAttribute(
+    'href',
+    '/albums/new',
+  );
+});
+
+test('cancels the correction of a band and of an album', async () => {
+  const api = fakeApi();
+  const artists = [{ id: 'band-1', name: 'Les Phares' }];
+  api.get.mockResolvedValue({
+    corrections: [
+      {
+        kind: 'artist',
+        artist: 'Phares FM',
+        title: null,
+        albumId: null,
+        chosen: { id: 'band-1', name: 'Les Phares', artists: [] },
+      },
+      {
+        kind: 'album',
+        artist: 'Les Phares',
+        title: 'Best of',
+        albumId: 'old',
+        chosen: { id: 'new', name: 'Grandes marées', artists },
+      },
+    ],
+  });
+  api.delete.mockResolvedValue({});
+  renderWithApi(<CorrectionsPage />, api);
+  expect(await screen.findByText('Remplacé par « Les Phares »')).toBeVisible();
+  expect(screen.getByText('Remplacé par « Grandes marées », de Les Phares')).toBeVisible();
+
+  for (const [name, query] of [
+    ['Phares FM', 'kind=artist&artist=Phares+FM'],
+    ['Best of', 'kind=album&albumId=old'],
+  ] as const) {
+    await userEvent.click(
+      screen.getByRole('button', { name: `Annuler la correction de « ${name} »` }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer ?' }));
+    expect(api.delete).toHaveBeenLastCalledWith(`/api/corrections?${query}`);
+  }
   expect(await screen.findByText(/Aucune correction/)).toBeInTheDocument();
 });

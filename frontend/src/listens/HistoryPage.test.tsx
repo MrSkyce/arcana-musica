@@ -30,6 +30,7 @@ function listen(title: string, listenedAt = NOON, source = 'listenbrainz'): List
     artists: [],
     trackId: null,
     albumId: null,
+    foundAlbumId: null,
     loved: false,
   };
 }

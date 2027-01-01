@@ -2,11 +2,11 @@
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
-from typing import Literal, get_args
+from typing import Any, Literal, get_args
 
-from arcana_musica.domain.catalog import Credit
+from arcana_musica.domain.catalog import Credit, FoundAlbum
 from arcana_musica.domain.enrichment import Attachment
-from arcana_musica.domain.listens import Listen
+from arcana_musica.domain.listens import Listen, track_key
 
 type Kind = Literal["artist", "album", "track"]
 type Status = Literal["to_discover", "listened", "loved"]
@@ -72,6 +72,21 @@ def merge(kept: Entry, other: Entry) -> Entry:
     )
 
 
+def withdraw(entry: Entry, changes: Mapping[str, Any]) -> Entry:
+    """Takes away what was just removed from the element that `entry` is merged into.
+
+    It would come back otherwise, since nothing typed is lost in a merge.
+    """
+    removed: dict[str, Any] = {
+        name: None for name in ("rating", "status") if name in changes and changes[name] is None
+    }
+    for name in ("tags", "media"):
+        if name in changes:
+            kept = {_fold(value) for value in changes[name]}
+            removed[name] = tuple(v for v in getattr(entry, name) if _fold(v) in kept)
+    return replace(entry, **removed)
+
+
 def reuse_tags(tags: Iterable[str], known: Iterable[str]) -> tuple[str, ...]:
     """Cleaned, without duplicates, spelled as the tags that already exist."""
     spellings: dict[str, str] = {}
@@ -104,9 +119,14 @@ class Library:
         listens: Iterable[Listen],
         attachments: Mapping[str, Attachment],
         merged: Mapping[str, str],
+        albums: Mapping[str, FoundAlbum] | None = None,
     ) -> None:
-        """`merged` gives the new identifier of the artists that have changed it."""
+        """`merged` gives the new identifier of the artists that have changed it.
+
+        `albums` are those that the user chose, by identifier of the replaced one.
+        """
         self._merged = merged
+        self._albums = albums or {}
         self._attachments = attachments
         self._entries = self._gather(entries.values())
         self._items: dict[Key, Item] = {}
@@ -119,6 +139,11 @@ class Library:
 
     def get(self, kind: Kind, identifier: str) -> Item | None:
         return self._items.get((kind, identifier))
+
+    def find(self, kind: Kind, identifier: str) -> Item | None:
+        """Also finds an album under the identifier of one that it replaces."""
+        chosen = self._albums.get(identifier) if kind == "album" else None
+        return self.get(kind, chosen.album.mbid if chosen else identifier)
 
     def items(self) -> Iterable[Item]:
         return self._items.values()
@@ -133,7 +158,12 @@ class Library:
         for listen in artist.listens if artist else ():
             # The element itself comes before its album and its artists.
             item = next(iter(self._heard(listen)))
-            heard.setdefault((item.kind, item.id), (item, []))[1].append(listen)
+            key = item.kind, item.id
+            if item.kind == "artist":
+                # The user chose the artist, but the track is unknown.
+                item = Item("track", "", listen.title, ())
+                key = "track", track_key("", listen.title)
+            heard.setdefault(key, (item, []))[1].append(listen)
         return list(heard.values())
 
     def ratings_of(self, artist_id: str) -> list[int]:
@@ -147,27 +177,41 @@ class Library:
     def _gather(self, entries: Iterable[Entry]) -> dict[Key, Entry]:
         gathered: dict[Key, Entry] = {}
         # Those of the current identifiers first: they win.
-        for entry in sorted(entries, key=lambda entry: entry.id in self._merged):
+        for entry in sorted(entries, key=self._is_replaced):
             identifier = self._merged.get(entry.id, entry.id)
             current = replace(entry, id=identifier, artists=self._current(entry.artists))
+            if entry.kind == "album" and (chosen := self._albums.get(entry.id)):
+                album, artists = chosen.album, self._current(chosen.artists)
+                current = replace(entry, id=album.mbid, name=album.title, artists=artists)
             known = gathered.get(current.key)
             gathered[current.key] = merge(known, current) if known else current
         return gathered
+
+    def _is_replaced(self, entry: Entry) -> bool:
+        return entry.id in self._merged or (entry.kind == "album" and entry.id in self._albums)
 
     def _heard(self, listen: Listen) -> Iterable[Item]:
         attachment = None if listen.is_album else self._attachments.get(listen.track_key)
         match = attachment.match if attachment else None
         album_id = listen.release_group_mbid
-        if listen.is_album and album_id:
+        if listen.is_album and (chosen := self._albums.get(album_id or "")):
+            artists = self._current(chosen.artists)
+            yield self._item("album", chosen.album.mbid, chosen.album.title, artists)
+        elif listen.is_album and album_id:
             entry = self._entries.get(("album", album_id))
             artists = entry.artists if entry else ()
             yield self._item("album", album_id, listen.title, artists)
-        elif match:
+        elif attachment and match:
             artists = self._current(match.artists)
             yield self._item("track", match.recording_mbid, match.title, artists)
-            if match.release_group_mbid and match.album:
+            if album := attachment.album:
+                signed = self._current(album.artists)
+                yield self._item("album", album.album.mbid, album.album.title, signed)
+            elif match.release_group_mbid and match.album:
                 # Guests on a track do not sign the album.
                 yield self._item("album", match.release_group_mbid, match.album, artists[:1])
+        elif attachment and attachment.artist:
+            artists = self._current([attachment.artist])
         else:
             return
         for artist in artists:

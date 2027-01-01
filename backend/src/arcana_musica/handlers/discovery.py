@@ -45,11 +45,13 @@ def update(table: Any, source: ListenBrainzDiscovery, now: int) -> None:
         return
     catalog = CatalogRepository(table)
     records = catalog.everything()
+    attachments = AttachmentReader(table).all()
     shelf = Library(
         LibraryRepository(table).all(),
         ListenRepository(table).everything(),
-        AttachmentReader(table).all(),
+        attachments,
         outline_of(records).merged,
+        attachments.albums,
     )
     bands = _bands(shelf)
     if not bands:

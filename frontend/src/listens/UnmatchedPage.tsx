@@ -67,7 +67,7 @@ function Tracks({ tracks, onChange }: Props) {
 
   function takeBack({ track, before }: { track: UnmatchedTrack; before: UnmatchedTrack[] }) {
     void attempt(
-      () => cancelCorrection(api, { kind: 'erased', ...track }),
+      () => cancelCorrection(api, { kind: 'erased', albumId: null, ...track }),
       () => {
         setErased(undefined);
         onChange(before);
@@ -106,7 +106,8 @@ function Tracks({ tracks, onChange }: Props) {
       ) : (
         <p>
           {count(tracks.length, 'morceau introuvable', 'morceaux introuvables')} dans les sources.
-          Corriger ou effacer un morceau vaut pour toutes ses écoutes, passées et à venir.
+          Corriger ou effacer un morceau vaut pour toutes ses écoutes, passées et à venir. Quand le
+          nom du groupe est en cause, « Corriger » permet de le choisir pour tous ses morceaux.
         </p>
       )}
       <ul className="rows unmatched">
