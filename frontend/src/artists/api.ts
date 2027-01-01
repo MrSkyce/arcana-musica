@@ -17,7 +17,7 @@ export interface Relation {
   periods: Period[];
   current: boolean;
   otherBands: { id: string; name: string }[];
-  /** On stage: each one may have its own records. */
+  /** On stage: they tell who the member is, and lead nowhere. */
   otherNames: { id: string; name: string }[];
 }
 

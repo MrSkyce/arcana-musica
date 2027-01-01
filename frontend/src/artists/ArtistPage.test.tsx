@@ -145,7 +145,8 @@ test('separates current and former members, once each with all their periods', a
 
   expect(await screen.findByText('chant, theremin · 1990 – 1995, depuis 2001')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Actuels' })).toBeInTheDocument();
-  // Not among the bands.
+  // Neither a band nor a link.
+  expect(screen.queryByRole('link', { name: 'Nom de scène' })).not.toBeInTheDocument();
   expect(screen.getByText(/^Autre nom :/)).toHaveTextContent('Autre nom : Nom de scène');
   expect(screen.getByRole('heading', { name: 'Anciens' })).toBeInTheDocument();
   expect(screen.getByText('période inconnue')).toBeInTheDocument();
