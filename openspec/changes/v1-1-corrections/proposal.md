@@ -12,6 +12,7 @@ Les premiers jours d'usage de la V1 ont fait apparaître des gênes concrètes :
 - **Chaînes officielles** : un artiste nommé « Groupe Official » est recherché aussi sous le nom « Groupe ».
 - **Effacement** : un morceau non reconnu peut être effacé, avec ses écoutes passées et à venir.
 - **Correction d'un groupe ou d'un album** : un seul choix dans MusicBrainz vaut pour toutes les écoutes concernées, passées et à venir.
+- **Noms de scène** : dans la constellation, un musicien porte le nom que lui donnent les groupes reliés, et non un nom de scène utilisé ailleurs.
 - **Écran des corrections** : il liste les corrections et les effacements, et permet d'annuler chacun d'eux.
 
 Hors de ce changement : saisir un nom libre pour un groupe ou un album absent de MusicBrainz, et effacer une écoute reconnue.
@@ -26,6 +27,7 @@ Aucune.
 
 - `app-shell` : retour à l'écran précédent ; accès à l'écran des corrections depuis le menu.
 - `artist-profile` : rôles en français ; écoutes présentées par morceau.
+- `constellation` : nom des musiciens communs.
 - `listening-history` : effacement d'un morceau non reconnu.
 - `metadata-enrichment` : chaînes officielles ; correction d'un groupe ou d'un album ; corrections annulables.
 

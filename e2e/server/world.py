@@ -84,7 +84,10 @@ BANDS = (
     Band("Bureau des Brumes Official"),
     Band("Clément Vase", kind="Person"),
     Band("Dora Quille", kind="Person"),
+    Band("La Vigie", kind="Person"),
 )
+# The person, then the name used on stage.
+STAGE_NAMES = (("Ada Corail", "La Vigie"),)
 MEMBERS = (
     Member("Ada Corail", "Les Phares Imaginaires", "lead vocals", "1990"),
     Member("Bruno Écume", "Les Phares Imaginaires", "guitar", "1990", "1995"),
@@ -297,6 +300,22 @@ def _band(band: Band) -> dict[str, Any]:
                     "begin": member.begin,
                     "end": member.end,
                     "ended": member.end is not None,
+                }
+            )
+    for person, stage in STAGE_NAMES:
+        if band.name in (person, stage):
+            forward = band.name == person
+            other = next(b for b in BANDS if b.name == (stage if forward else person))
+            relations.append(
+                {
+                    "type": "is person",
+                    "target-type": "artist",
+                    "direction": "forward" if forward else "backward",
+                    "artist": {"id": other.id, "name": other.name, "type": other.kind},
+                    "attributes": [],
+                    "begin": None,
+                    "end": None,
+                    "ended": False,
                 }
             )
     if band.summary:

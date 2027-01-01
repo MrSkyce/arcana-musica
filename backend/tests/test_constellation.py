@@ -73,24 +73,45 @@ def test_a_solo_career_is_linked_to_the_band() -> None:
 
 
 def test_a_solo_career_under_another_name() -> None:
-    alias = Relation("alias", "ada", "Ada", True, True)
-    expected = [("coral", "phares")]
+    # Ada performs as Coral. The relation is known from either side.
+    stage = Relation("alias", "ada", "Ada", True, False)
+    found = graph("phares coral", band("phares", member("ada")), band("coral", stage, solo=True))
+    assert ends(found) == [("coral", "phares")]
+    assert names(found.links[0]) == ["Ada"]
 
-    # The relation is known from either side.
-    found = graph("phares coral", band("phares", member("ada")), band("coral", alias, solo=True))
-    assert ends(found) == expected
-    back = Relation("alias", "coral", "Coral", True, False)
-    found = graph("phares coral", band("phares", member("ada")), band("ada", back, solo=True))
-    assert ends(found) == expected
+    person = Relation("alias", "coral", "Coral", True, True)
+    found = graph("phares coral", band("phares", member("ada")), band("ada", person, solo=True))
+    assert ends(found) == [("coral", "phares")]
+    assert names(found.links[0]) == ["Ada"]
 
 
 def test_two_projects_of_the_same_person() -> None:
-    alias = Relation("alias", "ada", "Ada", True, True)
+    stage = Relation("alias", "ada", "Ada", True, False)
 
-    found = graph("coral moss", band("coral", alias), band("moss", alias))
+    found = graph("coral moss", band("coral", stage), band("moss", stage))
 
     assert ends(found) == [("coral", "moss")]
     assert names(found.links[0]) == ["Ada"]
+
+
+def test_a_musician_has_the_name_used_in_the_linked_bands() -> None:
+    """A stage name of a single band must not replace the real one everywhere."""
+    person = Relation("alias", "vigie", "Vigie", True, True)
+
+    found = graph(
+        "phares nocturne masques",
+        band("phares", member("ada")),
+        band("nocturne", member("ada")),
+        band("masques", member("vigie")),
+        band("ada", person, solo=True),
+    )
+
+    by_ends = {(link.source, link.target): names(link) for link in found.links}
+    assert by_ends == {
+        ("nocturne", "phares"): ["Ada"],
+        ("masques", "phares"): ["Ada (Vigie)"],
+        ("masques", "nocturne"): ["Ada (Vigie)"],
+    }
 
 
 def test_a_subgroup_is_linked_without_any_known_musician() -> None:

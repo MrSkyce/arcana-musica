@@ -1,7 +1,7 @@
 """How bands are linked by their musicians."""
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import combinations
 
 from arcana_musica.domain.catalog import Artist, Period
@@ -15,6 +15,12 @@ class Part:
     periods: tuple[Period, ...] = ()
     itself: bool = False
     """The band is the musician: a solo career."""
+    name: str = field(default="", compare=False)
+    """In this band: many musicians have a stage name in some of their bands only."""
+
+    @property
+    def is_known(self) -> bool:
+        return bool(self.roles or self.periods or self.itself)
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,7 +81,8 @@ def build(
         for one, other in combinations(bands, 2):
             if found := link(one, other):
                 source, target = bands[found.source], bands[found.target]
-                found.musicians.append(Shared(known.names[musician], source, target))
+                name = known.name_of(musician, source, target)
+                found.musicians.append(Shared(name, source, target))
     for one, other in known.subgroups:
         if found := link(one, other):
             found.subgroup = True
@@ -116,12 +123,13 @@ class _Relations:
                     case "member":
                         members.append((first, second, Part(relation.roles, relation.periods)))
                     case "alias":
-                        self._same[self._musician(first)] = self._musician(second)
+                        # The person performs under the second name.
+                        self._same[self._musician(second)] = self._musician(first)
                     case "subgroup":
                         self.subgroups[min(first, second), max(first, second)] = None
         # Once every other name is known.
         for person, band, part in members:
-            self._add(self._musician(person), band, part)
+            self._add(self._musician(person), band, replace(part, name=self.names[person]))
 
     def add_solo_careers(self, artists: Iterable[str]) -> None:
         """A solo artist counts as a band of which they are the only musician."""
@@ -133,8 +141,18 @@ class _Relations:
     def _add(self, musician: str, band: str, part: Part) -> None:
         self.names.setdefault(musician, self.names.get(band, ""))
         bands = self.bands.setdefault(musician, {})
-        if band not in bands or bands[band] == Part():
+        if band not in bands or not bands[band].is_known:
             bands[band] = part
+
+    def name_of(self, musician: str, *parts: Part) -> str:
+        """As these bands name this musician, so that they are found on their pages."""
+        names = dict.fromkeys(part.name for part in parts if part.name)
+        person = self.names[musician]
+        if not names:
+            return person
+        # The name of the person first, then the one of the stage.
+        first, *others = sorted(names, key=lambda name: name != person)
+        return f"{first} ({', '.join(others)})" if others else first
 
     def _musician(self, mbid: str) -> str:
         while (other := self._same.get(mbid, mbid)) != mbid:
