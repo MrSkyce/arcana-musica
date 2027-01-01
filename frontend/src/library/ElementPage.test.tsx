@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
 import { expect, test } from 'vitest';
@@ -6,7 +6,7 @@ import { expect, test } from 'vitest';
 import { ApiError } from '../api/client';
 import { fakeApi, renderWithApi } from '../test-api';
 import type { Track } from '../artists/api';
-import type { Item } from './api';
+import type { Item, TrackItem } from './api';
 import { ElementPage } from './ElementPage';
 import { item, nothing } from './fixtures';
 
@@ -15,11 +15,13 @@ const NAMED = {
   artists: [{ id: 'band-1', name: 'Les Phares' }],
 };
 
-function open(shown: Item, tracks: Track[] = []) {
+function open(shown: Item, tracks: Track[] | Error = []) {
   const api = fakeApi();
   api.get.mockImplementation((path) => {
     if (path === '/api/tags') return Promise.resolve({ tags: ['mer', 'nuit'] });
-    if (path.endsWith('/tracks')) return Promise.resolve({ tracks });
+    if (path.endsWith('/tracks')) {
+      return tracks instanceof Error ? Promise.reject(tracks) : Promise.resolve({ tracks });
+    }
     return Promise.resolve(shown);
   });
   // As the server does: the changed fields, with the others.
@@ -207,4 +209,76 @@ test('the tracks follow the status chosen for their album', async () => {
   await choose('Écouté');
   await screen.findByRole('alert');
   expect(shown()).toEqual(['À découvrir', ...before]);
+});
+
+const SONG = item('track', 'Marée basse', {
+  listenCount: 2,
+  albums: [{ id: 'album-1', name: 'Grandes marées' }],
+  lineup: {
+    year: 1994,
+    musicians: [
+      { id: 'ada', name: 'Ada Corail', roles: ['lead vocals', 'guitar'], doubt: null },
+      {
+        id: 'bruno',
+        name: 'Bruno Écume',
+        roles: [],
+        doubt: { begin: null, end: null, ended: true },
+      },
+    ],
+  },
+} as Partial<TrackItem>);
+const onAlbum = (title: string, mbid: string, milliseconds: number | null): Track => ({
+  mbid,
+  title,
+  disc: 1,
+  position: 1,
+  milliseconds,
+  personal: nothing('track', mbid),
+});
+
+test('a track shows its album, and the members of the band at that time', async () => {
+  open(SONG);
+
+  expect(await screen.findByRole('link', { name: 'Grandes marées' })).toHaveAttribute(
+    'href',
+    '/albums/album-1',
+  );
+  const lineup = screen.getByRole('heading', { name: 'Membres du groupe en 1994' });
+  const [ada, bruno] = within(lineup.nextElementSibling as HTMLElement).getAllByRole('listitem');
+  expect(ada).toHaveTextContent('Ada Corailchant, guitare');
+  expect(bruno).toHaveTextContent('Bruno Écumepériode inconnue');
+  expect(screen.getByRole('link', { name: 'Ada Corail' })).toHaveAttribute('href', '/groupes/ada');
+});
+
+test.each([
+  ['by identifier', [onAlbum('Autre nom', SONG.id, 245_000)]],
+  ['by title', [onAlbum('Sel', 'other', 60_000), onAlbum('MARÉE BASSE', 'edition', 245_000)]],
+])('a track tells its length, found %s', async (_, tracks) => {
+  open(SONG, tracks);
+
+  expect(await screen.findByText(/4 min 05/)).toBeVisible();
+});
+
+test.each([
+  ['the source fails', new ApiError('offline')],
+  ['the album does not hold it', [onAlbum('Sel', 'other', 60_000)]],
+  ['the source does not know it', [onAlbum('Marée basse', SONG.id, null)]],
+])('a track has no length when %s', async (_, tracks) => {
+  const api = open(SONG, tracks);
+
+  expect(await screen.findByRole('link', { name: 'Grandes marées' })).toBeVisible();
+  await waitFor(() => {
+    expect(api.get).toHaveBeenCalledWith('/api/albums/album-1/tracks');
+  });
+  expect(screen.queryByText(/ min /)).not.toBeInTheDocument();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('a track alone shows neither album nor musicians', async () => {
+  const api = open(item('track', 'Sel', { albums: [], lineup: null } as Partial<TrackItem>));
+
+  await screen.findByRole('heading', { name: 'Sel' });
+  expect(screen.queryByText(/^Album/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/^Membres du groupe/)).not.toBeInTheDocument();
+  expect(api.get).not.toHaveBeenCalledWith(expect.stringContaining('/tracks'));
 });

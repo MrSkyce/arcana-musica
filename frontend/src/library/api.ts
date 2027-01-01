@@ -1,6 +1,8 @@
-import type { AlbumKind } from '../artists/api';
+import { type AlbumKind, fetchTracks, type Period } from '../artists/api';
 import type { ApiClient } from '../api/client';
 import type { Credit } from '../listens/api';
+
+const { compare } = new Intl.Collator('fr', { sensitivity: 'base', ignorePunctuation: true });
 
 export type Kind = 'artist' | 'album' | 'track';
 export type Status = 'to_discover' | 'listened' | 'loved';
@@ -29,6 +31,23 @@ export interface Item extends Personal {
   artists: Credit[];
   genres: string[];
   latest: number | null;
+}
+
+/** A track, with what surrounds it. */
+export interface TrackItem extends Item {
+  kind: 'track';
+  /** Those that its listens belong to, the latest heard first. */
+  albums: { id: string; name: string }[];
+  /** The members of its band when its album came out. Null when nobody knows. */
+  lineup: { year: number; musicians: Musician[] } | null;
+}
+
+export interface Musician {
+  id: string;
+  name: string;
+  roles: string[];
+  /** What is known of their time in the band, when it may not cover that year. */
+  doubt: Period | null;
 }
 
 export interface Named {
@@ -71,6 +90,22 @@ export async function fetchLibrary(api: ApiClient): Promise<Item[]> {
 
 export async function fetchItem(api: ApiClient, kind: Kind, id: string): Promise<Item> {
   return (await api.get(path(kind, id))) as Item;
+}
+
+/** The track may have another identifier on the album: they are then told apart by title. */
+export async function fetchLength(
+  api: ApiClient,
+  { id, name, albums }: TrackItem,
+): Promise<number | null> {
+  const isNamed = (title: string) => compare(title, name) === 0;
+  for (const album of albums) {
+    const tracks = await fetchTracks(api, album.id);
+    const track =
+      tracks.find(({ mbid, personal }) => mbid === id || personal.id === id) ??
+      tracks.find(({ title }) => isNamed(title));
+    if (track?.milliseconds) return track.milliseconds;
+  }
+  return null;
 }
 
 export async function saveChanges(

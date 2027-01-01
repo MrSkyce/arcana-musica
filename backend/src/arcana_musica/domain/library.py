@@ -127,6 +127,7 @@ class Library:
         """
         self._merged = merged
         self._albums = albums or {}
+        self.chosen = [found.album for found in self._albums.values()]
         self._attachments = attachments
         self._entries = self._gather(entries.values())
         self._items: dict[Key, Item] = {}
@@ -174,6 +175,18 @@ class Library:
             for entry in self._entries.values()
             if entry.kind == "album" and entry.status in ("listened", "loved")
         ]
+
+    def albums_of(self, track_id: str) -> list[Item]:
+        """Those that the listens of a track belong to, the latest heard first."""
+        track = self.get("track", track_id)
+        return list(
+            {
+                item.id: item
+                for listen in (track.listens if track else ())
+                for item in self._heard(listen)
+                if item.kind == "album"
+            }.values()
+        )
 
     def heard_of(self, artist_id: str) -> list[tuple[Item, list[Listen]]]:
         """The tracks heard of an artist, and the albums heard as a whole, each with its listens.

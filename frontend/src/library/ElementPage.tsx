@@ -10,9 +10,10 @@ import { count, formatShortDay } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
 import { useScreenName } from '../ui/trail';
 import { useLoad } from '../ui/useLoad';
-import { fetchItem, isLocal, type Item } from './api';
+import { fetchItem, isLocal, type Item, type TrackItem } from './api';
 import { Editor } from './Editor';
 import { Heart } from './Heart';
+import { Lineup, TrackAlbums } from './TrackContext';
 import { usePersonal } from './usePersonal';
 
 /** An album or a track of the library. Bands have their own page. */
@@ -59,11 +60,13 @@ function Details({ item, onListened }: { item: Item; onListened: () => void }) {
         )}
       </div>
       <ArtistLinks artists={item.artists} />
+      {isTrack(item) && <TrackAlbums track={item} />}
       <p className="muted">
         {item.listenCount > 0 ? count(item.listenCount, 'écoute') : 'Aucune écoute'}
         {item.latest !== null && `, la dernière le ${formatShortDay(item.latest)}`}
       </p>
       <Editor editing={editing} onListened={onListened} />
+      {isTrack(item) && <Lineup lineup={item.lineup} />}
       {item.kind === 'album' && !isLocal(item.id) && (
         <>
           <h2>Morceaux</h2>
@@ -79,6 +82,9 @@ function Details({ item, onListened }: { item: Item; onListened: () => void }) {
     </>
   );
 }
+
+/** False while the API is older than the page, during a release. */
+const isTrack = (item: Item): item is TrackItem => item.kind === 'track' && 'albums' in item;
 
 const attachment = ({ id, name, artists }: Item) =>
   new URLSearchParams({

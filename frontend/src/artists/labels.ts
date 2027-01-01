@@ -126,6 +126,10 @@ const ROLES: Record<string, string> = {
   'tubular bells': 'cloches tubulaires',
 };
 
+export const rolesName = (roles: string[]) =>
+  // Several instruments may have the same name in French.
+  [...new Set(roles.map(roleName))].join(', ');
+
 const roleName = (role: string) => (Object.hasOwn(ROLES, role) ? (ROLES[role] as string) : role);
 
 const regions = new Intl.DisplayNames('fr', {
@@ -154,11 +158,7 @@ export function periodName({ begin, end, ended }: Period): string {
 
 /** What a musician does in a band, and when. Empty when nothing is known. */
 export function partName({ roles, periods }: { roles: string[]; periods: Period[] }): string {
-  // Several instruments may have the same name in French.
-  return [
-    [...new Set(roles.map(roleName))].join(', '),
-    periods.map(periodName).filter(Boolean).join(', '),
-  ]
+  return [rolesName(roles), periods.map(periodName).filter(Boolean).join(', ')]
     .filter(Boolean)
     .join(' · ');
 }
@@ -167,4 +167,12 @@ export function duration(milliseconds: number | null): string {
   if (milliseconds === null) return '';
   const seconds = Math.round(milliseconds / 1000);
   return `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/** For example "4 min 05". */
+export function length(milliseconds: number): string {
+  const seconds = Math.round(milliseconds / 1000);
+  const rest = seconds % 60;
+  if (seconds < 60) return `${String(rest)} s`;
+  return `${String(Math.floor(seconds / 60))} min ${String(rest).padStart(2, '0')}`;
 }

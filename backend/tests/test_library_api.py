@@ -7,7 +7,16 @@ import pytest
 from factories import NOON, answer, listen
 from fake_api import Api
 
-from arcana_musica.domain.catalog import Album, Artist, Credit, Match, Track
+from arcana_musica.domain.catalog import (
+    Album,
+    Artist,
+    Credit,
+    FoundAlbum,
+    Match,
+    Period,
+    Relation,
+    Track,
+)
 from arcana_musica.domain.enrichment import Task, TrackName
 from arcana_musica.handlers.api import handle
 
@@ -452,3 +461,70 @@ def test_tracks_follow_the_album_that_the_user_listened_to(api: Api) -> None:
     for erased in ("to_discover", None):
         change(api, "album", ALBUM, status=erased)
         assert followed() == nothing
+
+
+def test_a_track_tells_its_album_and_its_musicians(api: Api) -> None:
+    members = (
+        Relation(
+            "member", mbid(20), "Ada", True, False, ("guitar",), (Period("1990", None, False),)
+        ),
+        Relation(
+            "member", mbid(21), "Bruno", True, False, ("bass",), (Period("1992", None, False),)
+        ),
+        Relation("member", mbid(22), "Clément", True, False),
+    )
+    albums = [Album(ALBUM, "Grandes marées", "album", "1991-03")]
+    band = Artist(BAND, "Les Phares", solo=False, relations=members)
+    api.services.catalog.save_artist(band, albums, None, NOON)
+
+    track = element(api, "track", TRACK)
+    assert track["albums"] == [{"id": ALBUM, "name": "Grandes marées"}]
+    assert track["lineup"] == {
+        "year": 1991,
+        "musicians": [
+            {"id": mbid(20), "name": "Ada", "roles": ["guitar"], "doubt": None},
+            {
+                "id": mbid(22),
+                "name": "Clément",
+                "roles": [],
+                "doubt": {"begin": None, "end": None, "ended": True},
+            },
+        ],
+    }
+    assert "albums" not in element(api, "album", ALBUM)
+
+
+def test_a_track_follows_the_album_chosen_by_the_user(api: Api) -> None:
+    other = mbid(30)
+    chosen = FoundAlbum(
+        Album(other, "Petites marées", "album", "1999"), (Credit(BAND, "Les Phares"),)
+    )
+    name = TrackName("Les Phares", "Grandes marées")
+    api.services.corrections.save_album(ALBUM, name, chosen, NOON)
+
+    ada = Relation("member", mbid(20), "Ada", True, False)
+    band = Artist(BAND, "Les Phares", solo=False, relations=(ada,))
+    api.services.catalog.save_artist(band, [], None, NOON)
+
+    track = element(api, "track", TRACK)
+    assert track["albums"] == [{"id": other, "name": "Petites marées"}]
+    # Even when the album is not in the discography of the band.
+    assert track["lineup"]["year"] == 1999
+
+
+def test_a_track_heard_on_several_albums(api: Api) -> None:
+    other = mbid(31)
+    heard = listen(NOON + 60, title="Marée basse (en public)")
+    api.services.listens.save([heard])
+    match = Match(TRACK, "Marée basse", (Credit(BAND, "Les Phares"),), other, "En public")
+    api.matches.save(TrackName(heard.artist, heard.title), match, NOON)
+
+    albums = element(api, "track", TRACK)["albums"]
+    assert [album["name"] for album in albums] == ["En public", "Grandes marées"]
+
+
+def test_a_track_without_any_album(api: Api) -> None:
+    change(api, "track", mbid(32), rating=4)
+
+    track = element(api, "track", mbid(32))
+    assert (track["albums"], track["lineup"]) == ([], None)
