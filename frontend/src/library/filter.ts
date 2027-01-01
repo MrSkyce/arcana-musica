@@ -1,3 +1,4 @@
+import { searchFor } from '../ui/search';
 import { type Item, type Kind, type Medium, type Status, statusOf } from './api';
 
 export interface Filters {
@@ -9,14 +10,6 @@ export interface Filters {
   owned: Medium | 'any' | '';
 }
 
-/** Without case nor accents. */
-export const fold = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim();
-
 const ORDER: Kind[] = ['artist', 'album', 'track'];
 const { compare } = new Intl.Collator('fr', {
   sensitivity: 'base',
@@ -24,12 +17,11 @@ const { compare } = new Intl.Collator('fr', {
 });
 
 export function filterItems(items: Item[], filters: Filters): Item[] {
-  const words = fold(filters.words).split(/\s+/);
+  const isNamed = searchFor(filters.words);
   return items
     .filter((item) => {
-      const text = fold([item.name, ...item.artists.map(({ name }) => name)].join(' '));
       return (
-        words.every((word) => text.includes(word)) &&
+        isNamed(item.name, ...item.artists.map(({ name }) => name)) &&
         (!filters.kind || item.kind === filters.kind) &&
         (!filters.status || statusOf(item) === filters.status) &&
         (!filters.tag || item.tags.includes(filters.tag)) &&

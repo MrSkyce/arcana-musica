@@ -36,6 +36,8 @@
 - [x] 4.5 Ajouter groupes et albums à l'écran des corrections ; vérifier par tests l'annulation de chacun
 - [x] 4.6 Écrire les tests e2e du groupe 4 ; vérifier que tous les scénarios de `metadata-enrichment` de ce changement sont couverts
 - [x] 4.7 Déployer après accord ; vérifier en production la correction d'un groupe, puis son annulation
+- [x] 4.8 Séparer les noms de scène des autres groupes d'un musicien, et proposer le remplacement d'un album depuis la fiche du groupe ; vérifier par tests
+- [x] 4.9 Ajouter la recherche à la liste des écoutes non reconnues ; vérifier par tests qu'elle est conservée au retour d'une correction
 
 ## 5. Contrôle d'ensemble
 

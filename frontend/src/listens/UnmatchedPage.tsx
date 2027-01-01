@@ -6,6 +6,8 @@ import { errorMessage } from '../api/client';
 import { BackLink } from '../ui/BackLink';
 import { count } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
+import { searchFor } from '../ui/search';
+import { useKept } from '../ui/trail';
 import { useLoad } from '../ui/useLoad';
 import {
   cancelCorrection,
@@ -39,8 +41,12 @@ interface Props {
 function Tracks({ tracks, onChange }: Props) {
   const api = useApi();
   const [erased, setErased] = useState<{ track: UnmatchedTrack; before: UnmatchedTrack[] }>();
+  const [words, setWords] = useKept('words', '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+
+  const isNamed = searchFor(words);
+  const shown = tracks.filter(({ title, artist }) => isNamed(title, artist));
 
   async function attempt(action: () => Promise<void>, after: () => void) {
     setBusy(true);
@@ -107,11 +113,31 @@ function Tracks({ tracks, onChange }: Props) {
         <p>
           {count(tracks.length, 'morceau introuvable', 'morceaux introuvables')} dans les sources.
           Corriger ou effacer un morceau vaut pour toutes ses écoutes, passées et à venir. Quand le
-          nom du groupe est en cause, « Corriger » permet de le choisir pour tous ses morceaux.
+          nom du groupe est en cause, «&nbsp;Corriger&nbsp;» permet de le choisir pour tous ses
+          morceaux.
+        </p>
+      )}
+      {tracks.length > 0 && (
+        <div role="search" className="filters">
+          <label>
+            Rechercher
+            <input
+              type="search"
+              value={words}
+              onChange={({ target }) => {
+                setWords(target.value);
+              }}
+            />
+          </label>
+        </div>
+      )}
+      {words.trim() && tracks.length > 0 && (
+        <p role="status">
+          {shown.length > 0 ? count(shown.length, 'résultat') : 'Aucun morceau ne correspond.'}
         </p>
       )}
       <ul className="rows unmatched">
-        {tracks.map((track) => {
+        {shown.map((track) => {
           const { artist, title, listenCount } = track;
           return (
             <li key={`${artist}|${title}`}>

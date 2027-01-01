@@ -251,3 +251,24 @@ test('cancels the correction of a band and of an album', async () => {
   }
   expect(await screen.findByText(/Aucune correction/)).toBeInTheDocument();
 });
+
+test('searches the unmatched tracks by title or artist', async () => {
+  const api = fakeApi();
+  const track = (title: string, artist: string) => ({ artist, title, listenCount: 1, latest: 1 });
+  api.get.mockResolvedValue({
+    tracks: [track('Démo', 'Les Phares'), track('Bruit', 'Les Phares'), track('Démo', 'Ada')],
+  });
+  api.put.mockResolvedValue({});
+  renderWithApi(<UnmatchedPage />, api);
+
+  await userEvent.type(await screen.findByLabelText('Rechercher'), 'phar DEMO');
+
+  expect(screen.getByText('1 résultat')).toBeInTheDocument();
+  expect(screen.getAllByRole('listitem')).toHaveLength(1);
+  // The whole list is still there once the search is over.
+  await userEvent.click(screen.getByRole('button', { name: 'Effacer « Démo »' }));
+  expect(await screen.findByText('Aucun morceau ne correspond.')).toBeInTheDocument();
+  await userEvent.clear(screen.getByLabelText('Rechercher'));
+  expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  expect(screen.getByText(/2 morceaux introuvables/)).toBeInTheDocument();
+});

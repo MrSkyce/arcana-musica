@@ -11,6 +11,7 @@ Les premiers jours d'usage de la V1 ont fait apparaître des gênes concrètes :
 - **Écoutes d'un groupe** : la fiche liste les morceaux écoutés, chacun avec son nombre d'écoutes, et permet de tous les voir. Le total annoncé correspond à la liste.
 - **Chaînes officielles** : un artiste nommé « Groupe Official » est recherché aussi sous le nom « Groupe ».
 - **Effacement** : un morceau non reconnu peut être effacé, avec ses écoutes passées et à venir.
+- **Recherche** : la liste des écoutes non reconnues se filtre par titre ou par artiste.
 - **Correction d'un groupe ou d'un album** : un seul choix dans MusicBrainz vaut pour toutes les écoutes concernées, passées et à venir.
 - **Noms de scène** : dans la constellation, un musicien porte le nom que lui donnent les groupes reliés, et non un nom de scène utilisé ailleurs.
 - **Écran des corrections** : il liste les corrections et les effacements, et permet d'annuler chacun d'eux.
@@ -28,7 +29,7 @@ Aucune.
 - `app-shell` : retour à l'écran précédent ; accès à l'écran des corrections depuis le menu.
 - `artist-profile` : rôles en français ; écoutes présentées par morceau.
 - `constellation` : nom des musiciens communs.
-- `listening-history` : effacement d'un morceau non reconnu.
+- `listening-history` : effacement d'un morceau non reconnu ; recherche dans les écoutes non reconnues.
 - `metadata-enrichment` : chaînes officielles ; correction d'un groupe ou d'un album ; corrections annulables.
 
 ## Impact
