@@ -1,8 +1,8 @@
 # Backlog
 
-Idées retenues, à spécifier dans un prochain changement OpenSpec. La V1 est archivée, rien ici n'en fait partie.
+Idées retenues, à spécifier dans un prochain changement OpenSpec. Les versions 1.0 et 1.1 sont archivées, rien ici n'en fait partie.
 
-Les corrections issues des premiers jours d'usage sont sorties de cette liste : elles sont spécifiées dans le changement `v1-1-corrections`. Restent hors de ce changement : saisir un nom libre pour un groupe ou un album absent de MusicBrainz, et effacer une écoute reconnue.
+La version 1.1 a apporté les corrections issues des premiers jours d'usage. En restent exclus : saisir un nom libre pour un groupe ou un album absent de MusicBrainz, et effacer une écoute reconnue.
 
 ## Vérification restante de la V1
 
@@ -29,6 +29,19 @@ La fiche d'un morceau ne montre aujourd'hui que son titre, ses artistes, ses éc
 
 - les musiciens d'un morceau sont souvent absents de MusicBrainz : ne rien afficher, ou montrer les membres du groupe à la date de l'album, en le précisant ;
 - quand lire ces informations : à l'ouverture de la fiche, avec une courte attente, ou en arrière-plan pour tous les morceaux, à une requête par seconde.
+
+## Mises à jour en attente dans le menu
+
+Le menu indique combien de mises à jour restent à traiter, et environ combien de temps il faut pour les finir. L'utilisateur sait ainsi pourquoi un album ou un musicien manque encore, par exemple après un gros import ou la correction d'un groupe.
+
+Ces mises à jour passent par une file d'attente, à une requête par seconde vers MusicBrainz. AWS en donne un nombre approximatif.
+
+À préciser au moment de la spécification :
+
+- la mesure affichée : un nombre de mises à jour, une durée estimée, ou les deux ; une mise à jour demande plus ou moins de requêtes, donc la durée reste approximative ;
+- le détail utile : morceaux à reconnaître, groupes à compléter, musiciens à lire ;
+- ce qui a échoué plusieurs fois et attend une nouvelle tentative : le montrer ou non ;
+- l'affichage quand il n'y a rien à traiter : « À jour », ou rien.
 
 ## Page des supports physiques et liste de souhaits
 
