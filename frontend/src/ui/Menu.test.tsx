@@ -34,6 +34,8 @@ test('opens with the keyboard, signing out comes last', async () => {
   await userEvent.tab();
   expect(screen.getByRole('link', { name: /non reconnues/ })).toHaveFocus();
   await userEvent.tab();
+  expect(screen.getByRole('link', { name: 'Voir les corrections' })).toHaveFocus();
+  await userEvent.tab();
   expect(screen.getByRole('link', { name: /Google Takeout/ })).toHaveFocus();
   await userEvent.tab();
   expect(signOut()).toHaveFocus();

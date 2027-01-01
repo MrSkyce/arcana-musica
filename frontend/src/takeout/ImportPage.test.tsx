@@ -50,7 +50,7 @@ test('only sends the selected listens', async () => {
 
   await userEvent.click(await screen.findByRole('button', { name: 'Importer' }));
 
-  expect(await screen.findByText(/1 écoute ajoutée, 0 déjà présente\./)).toBeInTheDocument();
+  expect(await screen.findByText(/1 écoute ajoutée, 0 ignorée\./)).toBeInTheDocument();
   expect(api.get).not.toHaveBeenCalled();
   expect(batches(api)).toHaveLength(1);
   // The search for the bands starts at once.
@@ -92,7 +92,7 @@ test('resumes after a failure without sending the first batches again', async ()
 
   await userEvent.click(screen.getByRole('button', { name: 'Reprendre' }));
 
-  expect(await screen.findByText(/400 écoutes ajoutées, 50 déjà présentes/)).toBeInTheDocument();
+  expect(await screen.findByText(/400 écoutes ajoutées, 50 ignorées/)).toBeInTheDocument();
   const sizes = batches(api).map(([, body]) => (body as { listens: [] }).listens.length);
   expect(sizes).toEqual([200, 200, 200, 50]);
 });

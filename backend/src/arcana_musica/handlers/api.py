@@ -292,6 +292,44 @@ def put_correction(event: Event, services: Services) -> Response:
     return answer(200, _suggestion(chosen))
 
 
+def get_corrections(_event: Event, services: Services) -> Response:
+    """Everything that the user decided about the names of the tracks."""
+    return answer(
+        200,
+        {
+            "corrections": [
+                {
+                    "kind": "track" if choice.match else "erased",
+                    "artist": choice.name.artist,
+                    "title": choice.name.title,
+                    "chosen": _suggestion(choice.match) if choice.match else None,
+                }
+                for choice in services.corrections.choices()
+            ]
+        },
+    )
+
+
+def delete_correction(event: Event, services: Services) -> Response:
+    """The listens are again what they would be without this decision."""
+    name = TrackName(text(read_query(event, "artist")), text(read_query(event, "title")))
+    match read_query(event, "kind"):
+        case "track":
+            services.corrections.forget(name)
+        case "erased":
+            services.corrections.restore(name)
+        case _:
+            raise InvalidRequest
+    return answer(200, {})
+
+
+def put_erasure(event: Event, services: Services) -> Response:
+    body = read_body(event)
+    name = TrackName(text(body.get("artist")), text(body.get("title")))
+    services.corrections.erase(name, services.clock())
+    return answer(200, {})
+
+
 def get_sync(_event: Event, services: Services) -> Response:
     state = services.sync_states.load()
     running = state.is_running(services.clock())
@@ -354,7 +392,10 @@ ROUTES: dict[str, Callable[[Event, Services], Response]] = {
     "POST /api/artists/{id}/refresh": refresh_artist,
     "GET /api/albums/{id}/tracks": get_tracks,
     "GET /api/tracks/suggestions": get_suggestions,
+    "GET /api/corrections": get_corrections,
     "PUT /api/corrections": put_correction,
+    "DELETE /api/corrections": delete_correction,
+    "PUT /api/erasures": put_erasure,
     "DELETE /api/listens": library.delete_listen,
     "GET /api/library": library.get_library,
     "GET /api/library/{kind}/{id}": library.get_element,

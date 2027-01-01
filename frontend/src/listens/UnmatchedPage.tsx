@@ -1,16 +1,24 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
+import { errorMessage } from '../api/client';
 import { BackLink } from '../ui/BackLink';
 import { count } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
 import { useLoad } from '../ui/useLoad';
-import { correctionPath, fetchUnmatched } from './api';
+import {
+  cancelCorrection,
+  correctionPath,
+  eraseTrack,
+  fetchUnmatched,
+  type UnmatchedTrack,
+} from './api';
 
 export function UnmatchedPage() {
   const api = useApi();
-  const { data: tracks, error, reload } = useLoad(useCallback(() => fetchUnmatched(api), [api]));
+  const load = useCallback(() => fetchUnmatched(api), [api]);
+  const { data: tracks, error, reload, show } = useLoad(load);
 
   return (
     <section>
@@ -18,21 +26,100 @@ export function UnmatchedPage() {
       <h1>Écoutes non reconnues</h1>
       {!tracks && !error && <p className="muted">Chargement…</p>}
       {error && <LoadError message={error} onRetry={reload} />}
-      {tracks?.length === 0 && <p>Toutes les écoutes recherchées ont été reconnues.</p>}
-      {tracks && tracks.length > 0 && (
-        <>
-          <p>
-            {count(tracks.length, 'morceau introuvable', 'morceaux introuvables')} dans les sources.
-            Une correction vaut pour toutes les écoutes du même morceau.
-          </p>
-          <ul className="rows">
-            {tracks.map(({ artist, title, listenCount }) => (
-              <li key={`${artist}|${title}`}>
-                <div>
-                  <strong>{title}</strong>
-                  <span>{artist}</span>
-                  <span className="muted small">{count(listenCount, 'écoute')}</span>
-                </div>
+      {tracks && <Tracks tracks={tracks} onChange={show} />}
+    </section>
+  );
+}
+
+interface Props {
+  tracks: UnmatchedTrack[];
+  onChange: (tracks: UnmatchedTrack[]) => void;
+}
+
+function Tracks({ tracks, onChange }: Props) {
+  const api = useApi();
+  const [erased, setErased] = useState<{ track: UnmatchedTrack; before: UnmatchedTrack[] }>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function attempt(action: () => Promise<void>, after: () => void) {
+    setBusy(true);
+    setError(undefined);
+    try {
+      await action();
+      after();
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function erase(track: UnmatchedTrack) {
+    void attempt(
+      () => eraseTrack(api, track),
+      () => {
+        setErased({ track, before: tracks });
+        onChange(tracks.filter((other) => other !== track));
+      },
+    );
+  }
+
+  function takeBack({ track, before }: { track: UnmatchedTrack; before: UnmatchedTrack[] }) {
+    void attempt(
+      () => cancelCorrection(api, { kind: 'erased', ...track }),
+      () => {
+        setErased(undefined);
+        onChange(before);
+      },
+    );
+  }
+
+  return (
+    <>
+      <div role="status" className={erased && 'notice'}>
+        {erased && (
+          <>
+            <span>
+              « {erased.track.title} » est effacé, avec {count(erased.track.listenCount, 'écoute')}.
+            </span>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => {
+                takeBack(erased);
+              }}
+            >
+              Annuler
+            </button>
+          </>
+        )}
+      </div>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      {tracks.length === 0 ? (
+        <p>Toutes les écoutes recherchées ont été reconnues ou effacées.</p>
+      ) : (
+        <p>
+          {count(tracks.length, 'morceau introuvable', 'morceaux introuvables')} dans les sources.
+          Corriger ou effacer un morceau vaut pour toutes ses écoutes, passées et à venir.
+        </p>
+      )}
+      <ul className="rows unmatched">
+        {tracks.map((track) => {
+          const { artist, title, listenCount } = track;
+          return (
+            <li key={`${artist}|${title}`}>
+              <div>
+                <strong>{title}</strong>
+                <span>{artist}</span>
+                <span className="muted small">{count(listenCount, 'écoute')}</span>
+              </div>
+              <div className="actions">
                 <Link
                   className="touch"
                   to={correctionPath(artist, title)}
@@ -40,11 +127,22 @@ export function UnmatchedPage() {
                 >
                   Corriger
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </section>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={busy}
+                  aria-label={`Effacer « ${title} »`}
+                  onClick={() => {
+                    erase(track);
+                  }}
+                >
+                  Effacer
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

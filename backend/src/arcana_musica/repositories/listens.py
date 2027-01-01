@@ -7,6 +7,7 @@ from botocore.exceptions import ClientError
 
 from arcana_musica.domain.listens import SAME_LISTEN_SECONDS, Listen
 from arcana_musica.repositories.items import of_type
+from arcana_musica.repositories.matches import erased_tracks
 
 TYPE = "LISTEN"
 # The periodic source is more precise than an imported file: its version is kept.
@@ -24,11 +25,13 @@ def _previous(partition: str) -> str:
 
 
 class ListenRepository:
+    """Keeps every listen, and only shows those of the tracks that the user has not erased."""
+
     def __init__(self, table: Any) -> None:
         self._table = table
 
     def save(self, listens: Iterable[Listen]) -> int:
-        """Adds the listens that are not known yet, and returns how many were added."""
+        """Adds the listens that are not known yet, and returns how many the user will see."""
         new = sorted(listens, key=lambda listen: listen.key)
         if not new:
             return 0
@@ -43,6 +46,7 @@ class ListenRepository:
         for listen in known.values():
             by_track.setdefault(listen.track_key, []).append(listen)
 
+        erased = erased_tracks(self._table)
         added = 0
         for listen in new:
             if listen.key in known:
@@ -62,7 +66,7 @@ class ListenRepository:
                 closest = min(replaced, key=lambda o: abs(o.listened_at - listen.listened_at))
                 self.delete(closest.key)
                 by_track[listen.track_key].remove(closest)
-            else:
+            elif _is_shown(listen, erased):
                 added += 1
         return added
 
@@ -70,8 +74,9 @@ class ListenRepository:
         """Newest first. `before` is the value returned with the previous page."""
         partition = _partition(int(before.split("#")[0])) if before else self._newest()
 
-        items: list[dict[str, Any]] = []
-        while partition and len(items) <= limit:
+        erased = erased_tracks(self._table)
+        found: list[Listen] = []
+        while partition and len(found) <= limit:
             condition = Key("pk").eq(partition)
             if before:
                 condition &= Key("sk").lt(before)
@@ -79,19 +84,22 @@ class ListenRepository:
                 KeyConditionExpression=condition,
                 ScanIndexForward=False,
                 # One more than asked, to know whether there is a next page.
-                Limit=limit + 1 - len(items),
+                Limit=limit + 1,
             )
-            items += response["Items"]
-            if "LastEvaluatedKey" not in response or len(items) > limit:
+            listens = map(_from_item, response["Items"])
+            found += [listen for listen in listens if _is_shown(listen, erased)]
+            if "LastEvaluatedKey" not in response:
                 partition = self._newest(before=partition)
             else:
                 before = response["LastEvaluatedKey"]["sk"]
-        page = [_from_item(item) for item in items[:limit]]
-        return page, page[-1].key if len(items) > limit else None
+        page = found[:limit]
+        return page, page[-1].key if len(found) > limit else None
 
     def everything(self) -> Iterable[Listen]:
         """In no useful order."""
-        return map(_from_item, of_type(self._table, TYPE))
+        erased = erased_tracks(self._table)
+        listens = map(_from_item, of_type(self._table, TYPE))
+        return (listen for listen in listens if _is_shown(listen, erased))
 
     def _between(self, start: int, end: int) -> Iterable[Listen]:
         partition, first = _partition(end), _partition(start)
@@ -132,6 +140,11 @@ class ListenRepository:
 
     def delete(self, key: str) -> None:
         self._table.delete_item(Key={"pk": _partition(int(key.split("#")[0])), "sk": key})
+
+
+def _is_shown(listen: Listen, erased: frozenset[str]) -> bool:
+    # An album heard as a whole may have the name of an erased track.
+    return listen.is_album or listen.track_key not in erased
 
 
 def _to_item(listen: Listen) -> dict[str, Any]:

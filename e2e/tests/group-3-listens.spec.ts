@@ -149,12 +149,12 @@ test(
     await app.checkScreen();
     expect(sent.join()).not.toContain('Néon un');
     await page.getByRole('button', { name: 'Importer', exact: true }).tap();
-    await expect(page.getByText('2 écoutes ajoutées, 1 déjà présente.')).toBeVisible();
+    await expect(page.getByText('2 écoutes ajoutées, 1 ignorée.')).toBeVisible();
 
     await page.getByRole('button', { name: 'Importer un autre fichier' }).tap();
     await page.getByLabel('Choisir un fichier').setInputFiles(file(history));
     await page.getByRole('button', { name: 'Importer', exact: true }).tap();
-    await expect(page.getByText('0 écoute ajoutée, 3 déjà présentes.')).toBeVisible();
+    await expect(page.getByText('0 écoute ajoutée, 3 ignorées.')).toBeVisible();
 
     await app.goTo('Écoutes');
     await expect(page.getByText('Le large', { exact: true })).toBeVisible();

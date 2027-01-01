@@ -11,6 +11,7 @@ import { AddPage } from './library/AddPage';
 import { ElementPage } from './library/ElementPage';
 import { LibraryPage } from './library/LibraryPage';
 import { CorrectionPage } from './listens/CorrectionPage';
+import { CorrectionsPage } from './listens/CorrectionsPage';
 import { HistoryPage } from './listens/HistoryPage';
 import { UnmatchedPage } from './listens/UnmatchedPage';
 import { SignInPage } from './pages/SignInPage';
@@ -84,6 +85,7 @@ export function App({ auth }: { auth: Auth }) {
               <Route path="/ecoutes" element={<HistoryPage />} />
               <Route path="/ecoutes/import" element={<ImportPage />} />
               <Route path="/ecoutes/non-reconnues" element={<UnmatchedPage />} />
+              <Route path="/ecoutes/corrections" element={<CorrectionsPage />} />
               <Route path="/ecoutes/correction" element={<CorrectionPage />} />
               <Route path="/groupes/:id" element={<ArtistPage />} />
               <Route path="/albums/:id" element={<ElementPage kind="album" />} />
