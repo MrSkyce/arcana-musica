@@ -38,6 +38,7 @@
 - [x] 4.7 Déployer après accord ; vérifier en production la correction d'un groupe, puis son annulation
 - [x] 4.8 Séparer les noms de scène des autres groupes d'un musicien, et proposer le remplacement d'un album depuis la fiche du groupe ; vérifier par tests
 - [x] 4.9 Ajouter la recherche à la liste des écoutes non reconnues ; vérifier par tests qu'elle est conservée au retour d'une correction
+- [x] 4.10 Afficher les noms de scène d'un musicien en texte simple, sans lien ; vérifier par tests
 
 ## 5. Contrôle d'ensemble
 

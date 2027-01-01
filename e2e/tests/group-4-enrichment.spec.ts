@@ -34,7 +34,7 @@ test(
 test(
   'leads from a member to a band that is not in the library',
   covers({
-    'artist-profile': ["Autres groupes d'un membre"],
+    'artist-profile': ["Autres groupes d'un membre", "Nom de scène d'un membre"],
     'metadata-enrichment': ['Groupe en attente'],
   }),
   async ({ app, page }) => {
@@ -43,9 +43,10 @@ test(
     await app.signIn();
     await page.getByRole('link', { name: PHARES }).tap();
     await page.getByText('Ada Corail').tap();
-    // Her stage name is not one of her bands.
+    // Her stage name is not one of her bands, and leads nowhere.
     await expect(page.getByText('Autre nom : La Vigie')).toBeVisible();
     await expect(page.getByRole('listitem').filter({ hasText: 'La Vigie' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'La Vigie' })).toHaveCount(0);
     await app.checkScreen();
     await page.getByRole('link', { name: 'Nocturne Plastique' }).tap();
     await expect(page.getByRole('heading', { name: 'Nocturne Plastique' })).toBeVisible();

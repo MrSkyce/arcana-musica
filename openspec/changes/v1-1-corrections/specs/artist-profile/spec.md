@@ -35,3 +35,10 @@ La fiche SHALL indiquer le nombre total d'écoutes du groupe et lister les morce
 #### Scenario: Accès au morceau
 - **WHEN** l'utilisateur touche un morceau reconnu de cette liste
 - **THEN** la fiche du morceau s'ouvre
+
+### Requirement: Noms de scène d'un membre
+La fiche SHALL afficher les noms de scène connus d'un membre à part de ses autres groupes, comme une simple information, sans lien.
+
+#### Scenario: Nom de scène d'un membre
+- **WHEN** l'utilisateur touche un membre qui a aussi un nom de scène
+- **THEN** ce nom s'affiche en texte simple sous ses autres groupes, et ne figure pas parmi eux
