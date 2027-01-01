@@ -3,10 +3,17 @@ import { useSearchParams } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
 import { fetchSorting, type Sorting } from '../genres/api';
-import { genresOf, isFamily, isStyle, styleGroups, styleName } from '../genres/families';
-import { Option, StyleOptions } from '../genres/StyleOptions';
+import {
+  genresOf,
+  isFamily,
+  isStyle,
+  styleChoices,
+  styleGroups,
+  styleName,
+} from '../genres/families';
 import { count } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
+import { Picker } from '../ui/Picker';
 import { useLoad } from '../ui/useLoad';
 import { type Constellation, fetchConstellation } from './api';
 import { Details } from './Details';
@@ -103,35 +110,31 @@ function View({
   return (
     <>
       <div className="filters">
-        <label>
-          Ajouter un style
-          <select
-            value=""
-            onChange={({ target }) => {
-              onChange('style', [...new Set([...styles, target.value])]);
+        <div className="pickers">
+          <Picker
+            label="Ajouter un style"
+            all="Tous les styles"
+            groups={styleChoices(groups)}
+            chosen={styles}
+            // The list below tells them, and removes them.
+            showChoice={false}
+            onChoose={(style) => {
+              onChange('style', style ? [...new Set([...styles, style])] : []);
             }}
-          >
-            <option value="">{styles.length > 0 ? 'Choisir…' : 'Tous les styles'}</option>
-            <StyleOptions groups={groups} />
-          </select>
-        </label>
-        {last && genres.length > 0 && (
-          <label>
-            Genre ({styleName(last, sorting)})
-            <select
-              value=""
-              onChange={({ target }) => {
+          />
+          {last && genres.length > 0 && (
+            <Picker
+              label={`Genre (${styleName(last, sorting)})`}
+              groups={[{ choices: genres }]}
+              chosen={[]}
+              search="Rechercher un genre"
+              onChoose={(genre) => {
                 // More precise than the family, which would show more bands.
-                onChange('style', [...styles.slice(0, -1), target.value]);
+                onChange('style', [...styles.slice(0, -1), genre]);
               }}
-            >
-              <option value="">Tous</option>
-              {genres.map((style) => (
-                <Option key={style.value} style={style} />
-              ))}
-            </select>
-          </label>
-        )}
+            />
+          )}
+        </div>
         {styles.length > 0 && (
           <ul className="tags" aria-label="Styles affichés">
             {styles.map((style) => (

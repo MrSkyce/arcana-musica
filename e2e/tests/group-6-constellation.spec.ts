@@ -126,12 +126,12 @@ test(
   async ({ app, page }) => {
     await open(app, page);
 
-    await page.getByLabel('Ajouter un style').selectOption('Rock (1)');
+    await app.choose('Ajouter un style', 'Rock (1)');
     await expect(page.getByText('1 groupe, 0 lien.')).toBeVisible();
-    await page.getByLabel('Ajouter un style').selectOption('Électronique (2)');
+    await app.choose('Ajouter un style', 'Électronique (2)');
     await expect(page.getByText('2 groupes, 1 lien.')).toBeVisible();
     // "trip hop" makes the first band electronic too.
-    await page.getByLabel('Genre (Électronique)').selectOption('electronic (1)');
+    await app.choose('Genre (Électronique)', 'electronic (1)');
     await expect(page.getByText('2 groupes, 1 lien.')).toBeVisible();
     await app.checkScreen();
 
@@ -168,7 +168,7 @@ test(
     await open(app, page);
     await expect(page.getByText('379 groupes sont sans lien connu.')).toBeVisible();
 
-    await page.getByLabel('Ajouter un style').selectOption('Électronique (4)');
+    await app.choose('Ajouter un style', 'Électronique (4)');
 
     await expect(
       page.getByText('4 groupes, 1 lien. 2 groupes sont sans lien connu.'),

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 
 import { SORTING } from '../genres/fixtures';
-import { fakeApi, renderWithApi } from '../test-api';
+import { choose, fakeApi, filter, renderWithApi } from '../test-api';
 import type { Item } from './api';
 import { item } from './fixtures';
 import { LibraryPage } from './LibraryPage';
@@ -46,11 +46,16 @@ test('lists bands, then albums, then tracks, by name', async () => {
 
 test('combines filters', async () => {
   await open();
-  await userEvent.selectOptions(screen.getByLabelText('Statut'), 'Adoré');
+  await choose('Statut', 'Adoré');
   expect(names()).toEqual(['Été', 'Grandes marées']);
 
-  await userEvent.selectOptions(screen.getByLabelText('Tag'), 'mer');
+  await choose('Tag', 'mer');
   expect(names()).toEqual(['Grandes marées']);
+  expect(filter('Statut')).toHaveAccessibleName('Statut : Adoré');
+
+  await choose('Statut', 'Tous');
+  expect(names()).toEqual(['Écume', 'Grandes marées']);
+  expect(filter('Statut')).toHaveAccessibleName('Statut');
 
   await userEvent.click(screen.getByRole('button', { name: 'Effacer les filtres' }));
   expect(names()).toHaveLength(5);
@@ -63,7 +68,7 @@ test.each([
   ['Possession', 'CD', []],
 ])('filters by %s: %s', async (label, option, expected) => {
   await open();
-  await userEvent.selectOptions(screen.getByLabelText(label), option);
+  await choose(label, option);
 
   expect(names()).toEqual(expected);
 });
@@ -107,37 +112,44 @@ const METAL = [
   item('artist', 'Houle', { genres: ['rock'] }),
   item('artist', 'Ressac', { genres: ['rock'] }),
 ];
-const options = (label: string) =>
-  within(screen.getByLabelText(label))
-    .getAllByRole('option')
-    .map((option) => option.textContent);
+async function options(label: string) {
+  await userEvent.click(filter(label));
+  const panel = within(screen.getByRole('dialog', { name: label }));
+  const names = panel.getAllByRole('listitem').map((choice) => choice.textContent);
+  await userEvent.click(panel.getByRole('button', { name: 'Fermer' }));
+  return names;
+}
 
 test('offers metal and its subfamilies first, with their bands', async () => {
   await open(METAL);
 
-  expect(options('Style')).toEqual([
-    'Tous',
+  expect(await options('Style')).toEqual([
+    'Tous✓',
     'Tout le metal (2)',
     'Black metal (2)',
     'Folk, viking et pagan (1)',
     'Rock (3)',
     'Folk et country (1)',
   ]);
-  expect(screen.queryByLabelText('Genre')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Genre/ })).not.toBeInTheDocument();
 });
 
 test('filters by family, then by genre', async () => {
   await open(METAL);
-  await userEvent.selectOptions(screen.getByLabelText('Style'), 'Black metal (2)');
+  await choose('Style', 'Black metal (2)');
   expect(names()).toEqual(['Enclume', 'Forge', 'Braises']);
-  expect(options('Genre')).toEqual(['Tous', 'atmospheric black metal (1)', 'black metal (1)']);
+  expect(await options('Genre')).toEqual([
+    'Tous✓',
+    'atmospheric black metal (1)',
+    'black metal (1)',
+  ]);
 
-  await userEvent.selectOptions(screen.getByLabelText('Genre'), 'atmospheric black metal (1)');
+  await choose('Genre', 'atmospheric black metal (1)');
   expect(names()).toEqual(['Forge', 'Braises']);
 
   // The genre belonged to the former family.
-  await userEvent.selectOptions(screen.getByLabelText('Style'), 'Tout le metal (2)');
-  expect(screen.getByLabelText('Genre')).toHaveValue('');
+  await choose('Style', 'Tout le metal (2)');
+  expect(filter('Genre')).toHaveAccessibleName('Genre');
   expect(names()).toEqual(['Enclume', 'Forge', 'Braises']);
 });
 
@@ -145,6 +157,6 @@ test('ignores the style of an old address', async () => {
   await open(METAL, '/?style=black+metal');
 
   expect(names()).toHaveLength(6);
-  expect(screen.getByLabelText('Style')).toHaveValue('');
+  expect(filter('Style')).toHaveAccessibleName('Style');
   expect(screen.queryByRole('button', { name: 'Effacer les filtres' })).not.toBeInTheDocument();
 });

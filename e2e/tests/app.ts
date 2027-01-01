@@ -54,6 +54,19 @@ export class App {
     await expect(this.page.getByRole('heading', { name: section, level: 1 })).toBeVisible();
   }
 
+  /** The button of a filter: it also tells the current choice. */
+  filter(label: string) {
+    const name = label.replace(/[()]/g, '\\$&');
+    return this.page.getByRole('button', { name: new RegExp(`^${name}( :.*)?$`) });
+  }
+
+  async choose(label: string, choice: string) {
+    await this.filter(label).tap();
+    const panel = this.page.getByRole('dialog');
+    await panel.getByRole('button', { name: choice, exact: true }).tap();
+    await expect(panel).toBeHidden();
+  }
+
   async menu() {
     await this.page.getByRole('button', { name: 'Menu' }).tap();
   }

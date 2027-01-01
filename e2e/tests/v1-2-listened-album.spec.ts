@@ -60,7 +60,7 @@ test(
 
     // The track that was never heard stays out of the library.
     await app.goTo('Bibliothèque');
-    await page.getByLabel('Type').selectOption('Morceaux');
+    await app.choose('Type', 'Morceaux');
     await expect(page.getByText('2 résultats')).toBeVisible();
 
     // The same after another reading.
@@ -80,9 +80,9 @@ test(
   async ({ app, page }) => {
     const filtered = async (name: string) => {
       await app.goTo('Bibliothèque');
-      await page.getByLabel('Type').selectOption('Morceaux');
+      await app.choose('Type', 'Morceaux');
       await page.getByLabel('Rechercher').fill('phare éteint');
-      await page.getByLabel('Statut').selectOption(name);
+      await app.choose('Statut', name);
       await expect(page.getByText('1 résultat')).toBeVisible();
     };
     await openTracks(page, 'Phare éteint');

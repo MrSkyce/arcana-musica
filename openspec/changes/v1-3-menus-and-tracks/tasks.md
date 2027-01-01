@@ -10,11 +10,11 @@
 
 ## 2. Panneaux de choix
 
-- [ ] 2.1 Créer le panneau de choix, avec la recherche, la fermeture sans choix et le retour du focus ; vérifier par tests au clavier et au doigt
-- [ ] 2.2 L'utiliser pour les six filtres de la bibliothèque ; vérifier par tests que les filtres, l'adresse et le retour depuis une fiche se comportent comme avant
-- [ ] 2.3 L'utiliser pour les styles et les genres de la constellation ; vérifier par tests
-- [ ] 2.4 Présenter des captures des deux écrans à l'utilisateur avant de poursuivre ; corriger selon ses remarques
-- [ ] 2.5 Écrire les tests e2e du groupe 2 ; vérifier que les scénarios de « Panneaux de choix » et de « Filtres compacts » sont couverts
+- [x] 2.1 Créer le panneau de choix, avec la recherche, la fermeture sans choix et le retour du focus ; vérifier par tests au clavier et au doigt
+- [x] 2.2 L'utiliser pour les six filtres de la bibliothèque ; vérifier par tests que les filtres, l'adresse et le retour depuis une fiche se comportent comme avant
+- [x] 2.3 L'utiliser pour les styles et les genres de la constellation ; vérifier par tests
+- [x] 2.4 Présenter des captures des deux écrans à l'utilisateur avant de poursuivre ; corriger selon ses remarques
+- [x] 2.5 Écrire les tests e2e du groupe 2 ; vérifier que les scénarios de « Panneaux de choix » et de « Filtres compacts » sont couverts
 - [ ] 2.6 Déployer après accord ; vérifier en production
 
 ## 3. Fiche d'un morceau

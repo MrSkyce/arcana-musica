@@ -197,7 +197,7 @@ test(
     await expect(page.getByText('An invented band.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Lire sur Wikipédia (en anglais)' })).toBeVisible();
     await app.goTo('Bibliothèque');
-    await page.getByLabel('Statut').selectOption('À découvrir');
+    await app.choose('Statut', 'À découvrir');
     await expect(page.getByRole('link', { name: 'Les Inconnus du Quai' })).toHaveCount(1);
   },
 );
@@ -274,9 +274,9 @@ test(
     );
 
     await app.goTo('Bibliothèque');
-    await page.getByLabel('Tag').selectOption('Fin de soirée');
+    await app.choose('Tag', 'Fin de soirée');
     await expect(page.getByText('2 résultats')).toBeVisible();
-    await page.getByLabel('Statut').selectOption('Adoré');
+    await app.choose('Statut', 'Adoré');
     await expect(page.getByText('1 résultat')).toBeVisible();
     await app.checkScreen();
 
