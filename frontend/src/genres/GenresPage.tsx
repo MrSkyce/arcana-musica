@@ -9,6 +9,7 @@ import { KeptDetails } from '../ui/KeptDetails';
 import { LoadError } from '../ui/LoadError';
 import { searchFor } from '../ui/search';
 import { useKept } from '../ui/trail';
+import { useUnsaved } from '../update/busy';
 import { useLoad } from '../ui/useLoad';
 import { fetchSorting, moveGenre, type Sorting } from './api';
 import { countGenres, genreShelves, type Style } from './families';
@@ -164,6 +165,8 @@ interface FamiliesProps {
 function Families({ genre, sorting, isChanged, onMoved }: FamiliesProps) {
   const api = useApi();
   const { families } = sorting;
+  // This form only shows while the user sorts a genre.
+  useUnsaved();
   const [chosen, setChosen] = useState(() => sorting.genres[genre] ?? []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();

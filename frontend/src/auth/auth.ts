@@ -1,5 +1,7 @@
 import { ErrorResponse, UserManager, WebStorageStateStore } from 'oidc-client-ts';
 
+import { whileBusy } from '../update/busy';
+
 /** Written at deployment time, never committed. */
 export interface AppConfig {
   loginUrl: string;
@@ -48,7 +50,7 @@ export function createAuth({ loginUrl, clientId }: AppConfig): Auth {
 
   async function renew(): Promise<string | null> {
     try {
-      const user = await manager.signinSilent();
+      const user = await whileBusy(manager.signinSilent());
       return user?.access_token ?? null;
     } catch (error) {
       // Refused by the server: the session is over. Anything else is temporary.
@@ -63,7 +65,8 @@ export function createAuth({ loginUrl, clientId }: AppConfig): Auth {
       const params = new URLSearchParams(window.location.search);
       if (params.has('state') && (params.has('code') || params.has('error'))) {
         try {
-          const user = await manager.signinCallback();
+          // The code of a sign-in only works once.
+          const user = await whileBusy(manager.signinCallback());
           const path = typeof user?.state === 'string' ? user.state : '/';
           window.history.replaceState(null, '', path);
         } catch {

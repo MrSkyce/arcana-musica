@@ -9,7 +9,7 @@ import re
 import sys
 import threading
 from base64 import b64decode, urlsafe_b64encode
-from hashlib import sha256
+from hashlib import md5, sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from secrets import token_urlsafe
@@ -114,6 +114,7 @@ class SignIn(Handler):
         match action:
             case "reset":
                 self.cloud.reset()
+                Site.files = Site.built
                 for tokens in (self.codes, self.access, self.refresh):
                     tokens.clear()
             case "listens":
@@ -129,6 +130,8 @@ class SignIn(Handler):
                 self.cloud.forget_discovery_date()
             case "previous-rules":
                 self.cloud.forget_matches()
+            case "publish":
+                Site.publish(body["name"])
             case "end-sessions":
                 self.access.clear()
                 self.refresh.clear()
@@ -149,12 +152,28 @@ class Site(Handler):
 
     cloud: ClassVar[Cloud]
     login_url: ClassVar[str]
+    built: ClassVar[dict[str, bytes]] = {}
     files: ClassVar[dict[str, bytes]] = {}
     routes: ClassVar[list[tuple[str, re.Pattern[str]]]] = [
         (route, re.compile(re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", route)))
         # The exact paths first.
         for route in sorted(ROUTES, key=lambda route: "{" in route)
     ]
+
+    @classmethod
+    def publish(cls, name: str) -> None:
+        """A new version: its main script has another name, as after any change."""
+        page = cls.built["/index.html"]
+        script = re.findall(rb"/assets/(index-[^\"]+)\.js", page)[0]
+        revision = md5(page, usedforsecurity=False).hexdigest().encode()
+        cls.files = {
+            path.replace(script.decode(), name): content.replace(script, name.encode()).replace(
+                revision, name.encode()
+            )
+            if path.endswith((".html", ".js"))
+            else content
+            for path, content in cls.built.items()
+        }
 
     def handle_request(self) -> None:
         path = urlsplit(self.path).path
@@ -224,7 +243,7 @@ def main(port: int) -> None:
     site, login = f"http://localhost:{port}", f"http://localhost:{port + 1}"
     Site.cloud = SignIn.cloud = Cloud()
     Site.login_url, SignIn.site = login, site
-    Site.files = {
+    Site.files = Site.built = {
         f"/{file.relative_to(DIST)}": file.read_bytes()
         for file in DIST.rglob("*")
         if file.is_file()

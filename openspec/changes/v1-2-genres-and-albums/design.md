@@ -71,6 +71,12 @@ Dans la bibliothèque, une piste notée mais jamais écoutée suit la même règ
 
 *Écarté* : donner un statut à chaque piste. Choix refusé par l'utilisateur : les pistes entreraient dans la bibliothèque et ne suivraient plus l'album.
 
+### 6. La nouvelle version prend la main aussitôt
+
+Défaut relevé pendant les essais de la 1.2 : la copie de l'application gardée sur l'appareil n'était remplacée qu'après la fermeture de toutes ses fenêtres, même si l'utilisateur rechargeait la page. La nouvelle copie remplace désormais l'ancienne dès qu'elle est prête, et la page se recharge quand rien ne risque d'être perdu : aucun champ en cours de saisie, aucun envoi, aucun choix non enregistré, et aucun geste depuis 2 secondes.
+
+*Écarté* : un bandeau « Nouvelle version disponible », qui demande un geste à chaque livraison.
+
 ## Risks / Trade-offs
 
 - [Un genre mal rangé par une règle] → modifiable par l'utilisateur, et vérifié avant livraison sur la bibliothèque réelle.
@@ -78,6 +84,7 @@ Dans la bibliothèque, une piste notée mais jamais écoutée suit la même règ
 - [Groupes sans aucun genre dans MusicBrainz, absents de tout filtre par style] → inchangé par rapport à aujourd'hui.
 - [Deux menus de plus sur un petit écran] → le second n'apparaît qu'au besoin.
 - [Deux albums partagent la même piste, un seul est marqué écouté] → la piste est « écouté » dans la bibliothèque et sur les deux albums : c'est le même morceau.
+- [Un rechargement fait oublier la hauteur de la page et l'écran précédent, gardés en mémoire] → il a lieu à l'ouverture ou au retour dans l'application ; l'écran et ses filtres sont conservés.
 
 ## Migration Plan
 

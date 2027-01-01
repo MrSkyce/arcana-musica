@@ -1,0 +1,90 @@
+import type { Page } from '@playwright/test';
+
+import { type App, expect, listen, PHARES, test } from './app';
+import { covers } from './scenarios';
+
+const script = (page: Page) => page.locator('script[type=module]');
+
+/** Uses the copy of the application that is on the device, as from the second visit. */
+async function install(app: App, page: Page) {
+  await app.heard(listen('Marée basse', 10));
+  await app.runJob();
+  await app.signIn();
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+  await page.reload();
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+}
+
+/** The test browser never hides its page: only the event is simulated. */
+const comeBack = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('focus')));
+
+const installed = (page: Page, name: string) =>
+  page.waitForFunction(
+    async (script) => (await caches.match(`/assets/${script}.js`)) !== undefined,
+    name,
+  );
+
+test(
+  'shows a new version by itself, on the same screen with the same filters',
+  covers({
+    'app-shell': ["Nouvelle version à l'ouverture", "Retour dans l'application"],
+  }),
+  async ({ app, page }) => {
+    await install(app, page);
+
+    await app.control('publish', { name: 'index-second' });
+    await app.open('/constellation');
+    await expect(script(page)).toHaveAttribute('src', /index-second/);
+    await expect(page.getByRole('heading', { name: 'Constellation' })).toBeVisible();
+
+    await app.goTo('Bibliothèque');
+    await page.getByLabel('Style').selectOption('Rock (1)');
+    await page.getByLabel('Genre', { exact: false }).last().selectOption({ index: 1 });
+    const address = page.url();
+    expect(address).toContain('genre=');
+    await app.control('publish', { name: 'index-third' });
+    await comeBack(page);
+    await expect(script(page)).toHaveAttribute('src', /index-third/);
+    expect(page.url()).toBe(address);
+    await expect(page.getByLabel('Style')).toHaveValue('rock');
+    await expect(page.getByRole('link', { name: PHARES })).toBeVisible();
+  },
+);
+
+test(
+  'does not interrupt what the user writes or chooses',
+  covers({
+    'app-shell': ['Saisie en cours', 'Choix non enregistré'],
+  }),
+  async ({ app, page }) => {
+    await install(app, page);
+    await app.goTo('Bibliothèque');
+    const search = page.getByRole('searchbox');
+    await search.fill('phar');
+
+    await app.control('publish', { name: 'index-second' });
+    await comeBack(page);
+    await installed(page, 'index-second');
+    // Longer than the pause that follows any action.
+    await page.waitForTimeout(3000);
+    await expect(script(page)).not.toHaveAttribute('src', /index-second/);
+    await search.pressSequentially('es');
+    await search.blur();
+    await expect(script(page)).toHaveAttribute('src', /index-second/);
+    await expect(search).toHaveValue('phares');
+
+    await app.menu();
+    await page.getByRole('link', { name: 'Ranger les genres' }).tap();
+    await page.getByLabel('Rechercher un genre').fill('trip');
+    await page.getByRole('button', { name: 'Ranger « trip hop »' }).tap();
+    await page.getByLabel('Doom, gothic et sludge').check();
+    await app.control('publish', { name: 'index-third' });
+    await comeBack(page);
+    await installed(page, 'index-third');
+    await page.waitForTimeout(3000);
+    await expect(script(page)).not.toHaveAttribute('src', /index-third/);
+    await expect(page.getByLabel('Doom, gothic et sludge')).toBeChecked();
+    await page.getByRole('button', { name: 'Enregistrer' }).tap();
+    await expect(script(page)).toHaveAttribute('src', /index-third/);
+  },
+);

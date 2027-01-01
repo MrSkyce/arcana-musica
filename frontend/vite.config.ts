@@ -7,8 +7,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // A separate file: the security policy forbids inline scripts.
-      injectRegister: 'script-defer',
+      // Done by src/update, which also reloads the page.
+      injectRegister: false,
       manifest: {
         name: 'Arcana Musica',
         short_name: 'Arcana',
@@ -25,6 +25,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Otherwise a new version waits until every window is closed.
+        skipWaiting: true,
         // Interface only: user data is never kept offline.
         globPatterns: ['**/*.{js,css,html,svg,png}'],
         navigateFallback: '/index.html',
