@@ -21,6 +21,7 @@ from arcana_musica.domain.library import (
     reuse_tags,
     withdraw,
 )
+from arcana_musica.domain.lineup import Musician, lineup
 from arcana_musica.domain.listens import ALBUM_SOURCES, Listen, track_key
 from arcana_musica.handlers.http import (
     MBID,
@@ -106,8 +107,37 @@ def get_element(event: Event, services: Services) -> Response:
     item = library.find(kind, identifier)
     if item is None:
         raise NotFound
-    listened = listened_tracks(services, library) if kind == "track" else ()
-    return answer(200, _item(item, outline, listened))
+    if kind != "track":
+        return answer(200, _item(item, outline, ()))
+    shown = _item(item, outline, listened_tracks(services, library))
+    return answer(200, shown | _context(item, library, services))
+
+
+def _context(track: Item, library: Library, services: Services) -> dict[str, Any]:
+    """The albums of a track, and its musicians."""
+    albums = library.albums_of(track.id)
+    artists = {artist.mbid for item in (track, *albums) for artist in item.artists if artist.mbid}
+    discographies = services.catalog.discographies(artists).values()
+    known = {album.mbid: album for found in (library.chosen, *discographies) for album in found}
+    records = services.catalog.artists(artist.mbid for artist in track.artists if artist.mbid)
+    bands = {mbid: record.artist for mbid, record in records.items() if record.artist}
+    found = lineup(track.artists, bands, [known[a.id] for a in albums if a.id in known])
+    return {
+        "albums": [{"id": album.id, "name": album.name} for album in albums],
+        "lineup": {"year": found.year, "musicians": [_musician(m) for m in found.musicians]}
+        if found
+        else None,
+    }
+
+
+def _musician(musician: Musician) -> dict[str, Any]:
+    member, doubt = musician.member, musician.doubt
+    return {
+        "id": member.mbid,
+        "name": member.name,
+        "roles": member.roles,
+        "doubt": asdict(doubt) if doubt else None,
+    }
 
 
 def _item(item: Item, outline: Outline, listened: Container[str]) -> dict[str, Any]:

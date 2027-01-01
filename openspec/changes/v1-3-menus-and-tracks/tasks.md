@@ -19,10 +19,10 @@
 
 ## 3. Fiche d'un morceau
 
-- [ ] 3.1 Ajouter à la fiche d'un morceau son album et les membres du groupe à la sortie de cet album ; vérifier par tests les scénarios de « Album du morceau » et de « Musiciens du morceau »
-- [ ] 3.2 Afficher l'album, la durée et les musiciens sur la fiche, sans attendre la durée ; vérifier par tests, source indisponible comprise
-- [ ] 3.3 Écrire les tests e2e du groupe 3 ; vérifier que les scénarios de `track-profile` sont couverts
-- [ ] 3.4 Mesurer en lecture seule le résultat sur la bibliothèque réelle ; vérifier qu'environ 8 morceaux sur 10 ont des musiciens
+- [x] 3.1 Ajouter à la fiche d'un morceau son album et les membres du groupe à la sortie de cet album ; vérifier par tests les scénarios de « Album du morceau » et de « Musiciens du morceau »
+- [x] 3.2 Afficher l'album, la durée et les musiciens sur la fiche, sans attendre la durée ; vérifier par tests, source indisponible comprise
+- [x] 3.3 Écrire les tests e2e du groupe 3 ; vérifier que les scénarios de `track-profile` sont couverts
+- [x] 3.4 Mesurer en lecture seule le résultat sur la bibliothèque réelle ; vérifier qu'environ 8 morceaux sur 10 ont des musiciens
 - [ ] 3.5 Déployer après accord ; vérifier en production
 
 ## 4. Contrôle d'ensemble

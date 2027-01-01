@@ -87,8 +87,12 @@ function Panel({
     (first as HTMLElement | null)?.focus();
   }, []);
 
-  // The browser gives the focus back to the filter.
-  const close = () => dialog.current?.close();
+  const close = () => {
+    // The browser gives the focus back to the filter.
+    dialog.current?.close();
+    // It only tells later that the panel is closed: the filter could not open it in between.
+    onClose();
+  };
   const long = groups.flatMap(({ choices }) => choices).length > SEARCH_FROM;
   const isNamed = searchFor(words);
   const shown = groups
@@ -122,8 +126,12 @@ function Panel({
   return (
     <dialog
       ref={dialog}
-      className="panel"
+      className="sheet"
       aria-labelledby={title}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
       onClose={onClose}
       onClick={({ target }) => {
         // What surrounds the panel belongs to it, but not to what it holds.

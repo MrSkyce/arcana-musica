@@ -43,7 +43,7 @@ class Member:
     person: str
     band: str
     role: str
-    begin: str
+    begin: str | None = None
     end: str | None = None
     other_roles: tuple[str, ...] = ()
 
@@ -91,6 +91,7 @@ BANDS = (
     Band("Clément Vase", kind="Person"),
     Band("Dora Quille", kind="Person"),
     Band("La Vigie", kind="Person"),
+    Band("Élie Silex", kind="Person"),
 )
 # The person, then the name used on stage.
 STAGE_NAMES = (("Ada Corail", "La Vigie"),)
@@ -101,6 +102,8 @@ MEMBERS = (
     Member("Bruno Écume", "Fanfare du Môle", "trumpet", "1998"),
     Member("Clément Vase", "Rafiot Sonore", "membranophone", "2005", None, ("drums (drum set)",)),
     Member("Dora Quille", "Rafiot Sonore", "foghorn", "2005"),
+    # Nobody knows when.
+    Member("Élie Silex", "Enclume Noire", "bass guitar"),
 )
 ESCALES = tuple(f"Escale {number}" for number in range(1, 13))
 ALBUMS = (
