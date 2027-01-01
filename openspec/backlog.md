@@ -36,6 +36,15 @@ Ces mises à jour passent par une file d'attente, à une requête par seconde ve
 - ce qui a échoué plusieurs fois et attend une nouvelle tentative : le montrer ou non ;
 - l'affichage quand il n'y a rien à traiter : « À jour », ou rien.
 
+## Familles de genres modifiables
+
+La version 1.2 permet de changer les familles d'un genre, mais pas les familles elles-mêmes : en créer, en renommer, en supprimer ou en découper une demande de modifier le code. Si le besoin revient souvent, ajouter ces actions à l'écran « Ranger les genres », sans perdre les choix déjà faits.
+
+À décider avant de la spécifier :
+
+- Une famille créée par l'utilisateur ne reçoit-elle que les genres qu'il y place, ou aussi les nouveaux genres dont le nom contient un mot choisi ?
+- Que deviennent les genres d'une famille supprimée ?
+
 ## Page des supports physiques et liste de souhaits
 
 Une page réunit les albums possédés sur un support physique : vinyle, CD et autres. Une liste de souhaits garde ceux que l'utilisateur voudrait acquérir.

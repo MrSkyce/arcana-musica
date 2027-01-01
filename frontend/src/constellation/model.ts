@@ -1,3 +1,5 @@
+import type { Sorting } from '../genres/api';
+import { hasStyle } from '../genres/families';
 import type { Band, BandLink, Constellation, Part } from './api';
 
 const { compare } = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
@@ -20,11 +22,15 @@ export const linkId = ({ source, target }: BandLink) => `${source}~${target}`;
  * Only the bands of these styles, and the links between them. The styles of the side
  * projects are unknown: they follow the bands that they are linked to.
  */
-export function filterStyles(graph: Constellation, styles: string[]): Constellation {
+export function filterStyles(
+  graph: Constellation,
+  styles: string[],
+  sorting: Sorting,
+): Constellation {
   if (styles.length === 0) return graph;
   const chosen = new Set(
     graph.nodes
-      .filter((band) => !band.side && band.genres.some((genre) => styles.includes(genre)))
+      .filter((band) => !band.side && styles.some((style) => hasStyle(band.genres, style, sorting)))
       .map(({ id }) => id),
   );
   const side = new Set(graph.nodes.filter((band) => band.side).map(({ id }) => id));
@@ -37,15 +43,6 @@ export function filterStyles(graph: Constellation, styles: string[]): Constellat
     nodes: graph.nodes.filter(({ id, side }) => (side ? linked.has(id) : chosen.has(id))),
     links,
   };
-}
-
-/** With the number of bands of each style. */
-export function countStyles(graph: Constellation): [string, number][] {
-  const counts = new Map<string, number>();
-  for (const genre of graph.nodes.flatMap(({ genres }) => genres)) {
-    counts.set(genre, (counts.get(genre) ?? 0) + 1);
-  }
-  return [...counts].sort(([a], [b]) => compare(a, b));
 }
 
 /** The bands by name, with the ones that each of them is linked to. */

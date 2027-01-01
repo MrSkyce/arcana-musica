@@ -384,3 +384,11 @@ def test_a_long_answer_is_compressed(api: Api) -> None:
     body = gzip.decompress(base64.b64decode(response["body"]))
     assert len(json.loads(body)["items"]) == 103
     assert "content-encoding" not in handle(event | {"headers": {}}, api.services)["headers"]
+
+
+def test_sorts_the_genres_of_the_bands(api: Api) -> None:
+    status, body = api.call("GET /api/genres")
+
+    assert status == 200
+    assert body["genres"] == {"rock": ["rock"]}
+    assert body["families"][0] == {"id": "metal", "name": "Metal", "parent": None}

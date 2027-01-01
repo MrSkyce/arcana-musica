@@ -1,0 +1,78 @@
+import type { Family, Sorting } from './api';
+
+const METAL = 'metal';
+/** Tells a genre from a family that has the same name, such as rock. */
+const GENRE = 'genre:';
+const { compare } = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+
+interface Band {
+  genres: string[];
+}
+/** A style is a family, a subfamily, or a genre. */
+export interface Style {
+  value: string;
+  name: string;
+  bands: number;
+}
+export interface StyleGroup extends Style {
+  /** Its subfamilies, without the empty ones. */
+  parts: Style[];
+}
+
+const mostBands = (a: Style, b: Style) => b.bands - a.bands || compare(a.name, b.name);
+
+const familiesOf = ({ genres }: Band, sorting: Sorting) =>
+  new Set(genres.flatMap((genre) => sorting.genres[genre] ?? []));
+
+/** What the menu of styles offers: metal first, then the families with the most bands. */
+export function styleGroups(bands: Band[], sorting: Sorting): StyleGroup[] {
+  const counts = new Map<string, number>();
+  for (const band of bands) {
+    for (const family of familiesOf(band, sorting)) {
+      counts.set(family, (counts.get(family) ?? 0) + 1);
+    }
+  }
+  const under = (parent: string | null): Style[] =>
+    sorting.families
+      .filter((family) => family.parent === parent && counts.has(family.id))
+      .map(({ id, name }) => ({ value: id, name, bands: counts.get(id) ?? 0 }))
+      .sort(mostBands);
+  return under(null)
+    .map((family) => ({ ...family, parts: under(family.value) }))
+    .sort((a, b) => Number(b.value === METAL) - Number(a.value === METAL));
+}
+
+/** The genres of a family, the most frequent first. */
+export function genresOf(family: string, bands: Band[], sorting: Sorting): Style[] {
+  const counts = new Map<string, number>();
+  for (const genre of bands.flatMap(({ genres }) => genres)) {
+    if (sorting.genres[genre]?.includes(family)) counts.set(genre, (counts.get(genre) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([genre, count]) => ({ value: GENRE + genre, name: genre, bands: count }))
+    .sort(mostBands);
+}
+
+const familyOf = (style: string, { families }: Sorting): Family | undefined =>
+  families.find(({ id }) => id === style);
+const genreOf = (style: string) =>
+  style.startsWith(GENRE) ? style.slice(GENRE.length) : undefined;
+
+export const isFamily = (style: string, sorting: Sorting) => familyOf(style, sorting) !== undefined;
+
+/** False for what an old address may contain. */
+export function isStyle(style: string, sorting: Sorting): boolean {
+  const genre = genreOf(style);
+  return genre === undefined ? isFamily(style, sorting) : genre in sorting.genres;
+}
+
+export const styleName = (style: string, sorting: Sorting) =>
+  genreOf(style) ?? familyOf(style, sorting)?.name ?? style;
+
+/** Whether one of these genres belongs to the style. */
+export function hasStyle(genres: string[], style: string, sorting: Sorting): boolean {
+  const wanted = genreOf(style);
+  return genres.some((genre) =>
+    wanted === undefined ? sorting.genres[genre]?.includes(style) : genre === wanted,
+  );
+}

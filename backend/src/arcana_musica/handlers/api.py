@@ -17,7 +17,7 @@ from arcana_musica.domain.enrichment import FRESH_SECONDS, Attachment, Task, Tra
 from arcana_musica.domain.library import Entry, Key, average
 from arcana_musica.domain.listens import Listen
 from arcana_musica.domain.sync import DAY, SourceError, SyncState
-from arcana_musica.handlers import constellation, discovery, library
+from arcana_musica.handlers import constellation, discovery, genres, library
 from arcana_musica.handlers.http import (
     Event,
     InvalidRequest,
@@ -501,6 +501,7 @@ ROUTES: dict[str, Callable[[Event, Services], Response]] = {
     "POST /api/library/albums/{id}/listens": library.post_listen,
     "POST /api/library/albums/{id}/attachment": library.attach_album,
     "GET /api/tags": library.get_tags,
+    "GET /api/genres": genres.get_genres,
     "GET /api/constellation": constellation.get_constellation,
     "GET /api/discovery": discovery.get_discovery,
     "PUT /api/discovery/artists/{id}": discovery.put_artist,

@@ -2,13 +2,16 @@ import { lazy, Suspense, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
+import { fetchSorting, type Sorting } from '../genres/api';
+import { genresOf, isFamily, isStyle, styleGroups, styleName } from '../genres/families';
+import { Option, StyleOptions } from '../genres/StyleOptions';
 import { count } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
 import { useLoad } from '../ui/useLoad';
 import { type Constellation, fetchConstellation } from './api';
 import { Details } from './Details';
 import { LinkList } from './LinkList';
-import { countStyles, filterStyles, neighbourhoods, select } from './model';
+import { filterStyles, neighbourhoods, select } from './model';
 
 // Heavy, and useless on the other screens.
 const Graph = lazy(() => import('./Graph'));
@@ -17,10 +20,10 @@ export function ConstellationPage() {
   const api = useApi();
   const [query, setQuery] = useSearchParams();
   const side = query.has('projets');
-  const load = useCallback(
-    async () => ({ side, graph: await fetchConstellation(api, side) }),
-    [api, side],
-  );
+  const load = useCallback(async () => {
+    const [graph, sorting] = await Promise.all([fetchConstellation(api, side), fetchSorting(api)]);
+    return { side, graph, sorting };
+  }, [api, side]);
   const { data, error, reload } = useLoad(load);
 
   /** In the address, so that going back finds the same view. */
@@ -51,7 +54,7 @@ export function ConstellationPage() {
             />
             Projets parallèles, hors bibliothèque
           </label>
-          <View graph={data.graph} query={query} onChange={change} />
+          <View graph={data.graph} sorting={data.sorting} query={query} onChange={change} />
         </>
       )}
       {data?.graph.nodes.length === 0 && (
@@ -69,19 +72,30 @@ export function ConstellationPage() {
 
 function View({
   graph,
+  sorting,
   query,
   onChange,
 }: {
   graph: Constellation;
+  sorting: Sorting;
   query: URLSearchParams;
   onChange: (name: string, values: string[]) => void;
 }) {
   const asList = query.get('vue') === 'liste';
   const selected = query.get('choix') ?? '';
   const key = query.getAll('style').join('\n');
-  const styles = useMemo(() => (key ? key.split('\n') : []), [key]);
-  const known = useMemo(() => countStyles(graph), [graph]);
-  const shown = useMemo(() => filterStyles(graph, styles), [graph, styles]);
+  // An old address may name a style that no longer exists.
+  const styles = useMemo(
+    () => key.split('\n').filter((style) => isStyle(style, sorting)),
+    [key, sorting],
+  );
+  const groups = useMemo(() => styleGroups(graph.nodes, sorting), [graph, sorting]);
+  const last = styles.at(-1);
+  const genres =
+    last && isFamily(last, sorting)
+      ? genresOf(last, graph.nodes, sorting).filter(({ value }) => !styles.includes(value))
+      : [];
+  const shown = useMemo(() => filterStyles(graph, styles, sorting), [graph, styles, sorting]);
   const neighbours = useMemo(() => neighbourhoods(shown), [shown]);
   const alone = [...neighbours.values()].filter((links) => links.length === 0).length;
   const selection = selected && !asList ? select(shown, neighbours, selected) : undefined;
@@ -94,19 +108,30 @@ function View({
           <select
             value=""
             onChange={({ target }) => {
-              onChange('style', [...styles, target.value]);
+              onChange('style', [...new Set([...styles, target.value])]);
             }}
           >
             <option value="">{styles.length > 0 ? 'Choisir…' : 'Tous les styles'}</option>
-            {known
-              .filter(([style]) => !styles.includes(style))
-              .map(([style, bands]) => (
-                <option key={style} value={style}>
-                  {style} ({bands})
-                </option>
-              ))}
+            <StyleOptions groups={groups} />
           </select>
         </label>
+        {last && genres.length > 0 && (
+          <label>
+            Genre ({styleName(last, sorting)})
+            <select
+              value=""
+              onChange={({ target }) => {
+                // More precise than the family, which would show more bands.
+                onChange('style', [...styles.slice(0, -1), target.value]);
+              }}
+            >
+              <option value="">Tous</option>
+              {genres.map((style) => (
+                <Option key={style.value} style={style} />
+              ))}
+            </select>
+          </label>
+        )}
         {styles.length > 0 && (
           <ul className="tags" aria-label="Styles affichés">
             {styles.map((style) => (
@@ -114,7 +139,7 @@ function View({
                 <button
                   type="button"
                   className="secondary"
-                  aria-label={`Retirer le style « ${style} »`}
+                  aria-label={`Retirer le style « ${styleName(style, sorting)} »`}
                   onClick={() => {
                     onChange(
                       'style',
@@ -122,7 +147,7 @@ function View({
                     );
                   }}
                 >
-                  {style} <span aria-hidden="true">×</span>
+                  {styleName(style, sorting)} <span aria-hidden="true">×</span>
                 </button>
               </li>
             ))}

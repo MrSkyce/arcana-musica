@@ -32,6 +32,7 @@ ROUTES = [
     (POST, "/api/library/albums/{id}/listens"),
     (POST, "/api/library/albums/{id}/attachment"),
     (GET, "/api/tags"),
+    (GET, "/api/genres"),
     (GET, "/api/constellation"),
     (GET, "/api/discovery"),
     (PUT, "/api/discovery/artists/{id}"),

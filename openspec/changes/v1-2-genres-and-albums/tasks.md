@@ -2,12 +2,12 @@
 
 ## 1. Familles de genres et filtres
 
-- [ ] 1.1 Écrire les règles de rangement des genres en familles et sous-familles ; vérifier par tests les scénarios de `genre-families` et, sur la liste publique des genres de MusicBrainz, que tout genre dont le nom contient « metal » relève de la famille Metal
-- [ ] 1.2 Ajouter la route qui rend les familles et le rangement des genres de la bibliothèque ; vérifier par tests
-- [ ] 1.3 Filtrer la bibliothèque par famille, sous-famille puis genre précis ; vérifier par tests l'ordre, les nombres et le retour depuis une fiche
-- [ ] 1.4 Filtrer la constellation de la même façon, avec plusieurs styles ; vérifier par tests, projets parallèles compris
-- [ ] 1.5 Mesurer en lecture seule le rangement sur la bibliothèque réelle, et faire relire à l'utilisateur les genres de chaque famille et ceux restés dans Autres ; corriger les règles
-- [ ] 1.6 Écrire les tests e2e du groupe 1 ; vérifier que les scénarios de filtre de `music-library` et de `constellation` sont couverts
+- [x] 1.1 Écrire les règles de rangement des genres en familles et sous-familles ; vérifier par tests les scénarios de `genre-families` et, sur la liste publique des genres de MusicBrainz, que tout genre dont le nom contient « metal » relève de la famille Metal
+- [x] 1.2 Ajouter la route qui rend les familles et le rangement des genres de la bibliothèque ; vérifier par tests
+- [x] 1.3 Filtrer la bibliothèque par famille, sous-famille puis genre précis ; vérifier par tests l'ordre, les nombres et le retour depuis une fiche
+- [x] 1.4 Filtrer la constellation de la même façon, avec plusieurs styles ; vérifier par tests, projets parallèles compris
+- [x] 1.5 Mesurer en lecture seule le rangement sur la bibliothèque réelle, et faire relire à l'utilisateur les genres de chaque famille et ceux restés dans Autres ; corriger les règles
+- [x] 1.6 Écrire les tests e2e du groupe 1 ; vérifier que les scénarios de filtre de `music-library` et de `constellation` sont couverts
 - [ ] 1.7 Déployer après lecture de `cdk diff` et accord ; vérifier en production les nombres de groupes par famille
 
 ## 2. Rangement modifiable

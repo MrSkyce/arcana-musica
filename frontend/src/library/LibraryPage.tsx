@@ -1,7 +1,10 @@
-import { useCallback, useMemo } from 'react';
+import { type ReactNode, useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
+import { fetchSorting, type Sorting } from '../genres/api';
+import { genresOf, isFamily, isStyle, styleGroups } from '../genres/families';
+import { Option, StyleOptions } from '../genres/StyleOptions';
 import { count } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
 import { useKept } from '../ui/trail';
@@ -14,7 +17,11 @@ const PAGE_SIZE = 50;
 
 export function LibraryPage() {
   const api = useApi();
-  const { data: items, error, reload } = useLoad(useCallback(() => fetchLibrary(api), [api]));
+  const load = useCallback(async () => {
+    const [items, sorting] = await Promise.all([fetchLibrary(api), fetchSorting(api)]);
+    return { items, sorting };
+  }, [api]);
+  const { data, error, reload } = useLoad(load);
   return (
     <section>
       <h1>Bibliothèque</h1>
@@ -22,27 +29,32 @@ export function LibraryPage() {
         <Link to="/bibliotheque/ajout">Ajouter un groupe ou un album</Link>
       </p>
       {error && <LoadError message={error} onRetry={reload} />}
-      {items ? <Shelf items={items} /> : !error && <p className="muted">Chargement…</p>}
+      {data ? <Shelf {...data} /> : !error && <p className="muted">Chargement…</p>}
     </section>
   );
 }
 
-function Shelf({ items }: { items: Item[] }) {
+function Shelf({ items, sorting }: { items: Item[]; sorting: Sorting }) {
   // In the address, so that going back finds the same list.
   const [query, setQuery] = useSearchParams();
   const [limit, setLimit] = useKept('limit', PAGE_SIZE);
   const read = (name: string) => query.get(name) ?? '';
+  // An old address may name a style that no longer exists.
+  const family = isFamily(read('style'), sorting) ? read('style') : '';
+  const genre = family && isStyle(read('genre'), sorting) ? read('genre') : '';
   const filters = {
     words: read('q'),
     kind: read('type'),
     status: read('statut'),
     tag: read('tag'),
-    genre: read('style'),
+    style: genre || family,
     owned: read('support'),
   } as Filters;
   const tags = useMemo(() => distinct(items.flatMap((item) => item.tags)), [items]);
-  const genres = useMemo(() => distinct(items.flatMap((item) => item.genres)), [items]);
-  const found = filterItems(items, filters);
+  const bands = useMemo(() => items.filter(({ kind }) => kind === 'artist'), [items]);
+  const groups = useMemo(() => styleGroups(bands, sorting), [bands, sorting]);
+  const genres = family ? genresOf(family, bands, sorting) : [];
+  const found = filterItems(items, filters, sorting);
   const filtered = Object.values(filters).some(Boolean);
 
   function set(name: string, value: string) {
@@ -52,31 +64,40 @@ function Shelf({ items }: { items: Item[] }) {
         const next = new URLSearchParams(current);
         if (value) next.set(name, value);
         else next.delete(name);
+        // The genre belongs to the former family.
+        if (name === 'style') next.delete('genre');
         return next;
       },
       { replace: true },
     );
   }
 
-  const select = (label: string, name: string, all: string, options: [string, string][]) => (
+  const select = (
+    label: string,
+    name: string,
+    all: string,
+    options: ReactNode,
+    value = read(name),
+  ) => (
     <label>
       {label}
       <select
-        value={read(name)}
+        value={value}
         onChange={({ target }) => {
           set(name, target.value);
         }}
       >
         <option value="">{all}</option>
-        {options.map(([value, text]) => (
-          <option key={value} value={value}>
-            {text}
-          </option>
-        ))}
+        {options}
       </select>
     </label>
   );
-  const same = (values: string[]) => values.map((value): [string, string] => [value, value]);
+  const named = (options: [string, string][]) =>
+    options.map(([value, text]) => (
+      <option key={value} value={value}>
+        {text}
+      </option>
+    ));
 
   if (items.length === 0) {
     return <p className="muted">Votre bibliothèque se remplit avec les écoutes reconnues.</p>;
@@ -95,12 +116,20 @@ function Shelf({ items }: { items: Item[] }) {
           />
         </label>
         <div className="fields">
-          {select('Type', 'type', 'Tous', KINDS)}
-          {select('Statut', 'statut', 'Tous', STATUSES)}
-          {select('Tag', 'tag', 'Tous', same(tags))}
-          {select('Style', 'style', 'Tous', same(genres))}
-          {select('Possession', 'support', 'Toutes', [['any', 'Possédé'], ...MEDIA])}
+          {select('Type', 'type', 'Tous', named(KINDS))}
+          {select('Statut', 'statut', 'Tous', named(STATUSES))}
+          {select('Tag', 'tag', 'Tous', named(tags.map((tag) => [tag, tag])))}
+          {select('Possession', 'support', 'Toutes', named([['any', 'Possédé'], ...MEDIA]))}
         </div>
+        {select('Style', 'style', 'Tous', <StyleOptions groups={groups} />, family)}
+        {family &&
+          select(
+            'Genre',
+            'genre',
+            'Tous',
+            genres.map((style) => <Option key={style.value} style={style} />),
+            genre,
+          )}
       </div>
       <p role="status" className="muted">
         {found.length > 0 ? count(found.length, 'résultat') : 'Aucun élément ne correspond.'}
