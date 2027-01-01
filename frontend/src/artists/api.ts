@@ -11,7 +11,12 @@ export interface Relation {
   kind: 'member' | 'alias' | 'subgroup';
   id: string;
   name: string;
-  /** For a member: true when the artist of the page belongs to the other one. */
+  /** The other one is a person. */
+  solo: boolean;
+  /**
+   * For a member: true when the artist of the page belongs to the other one.
+   * For an alias: true when the artist of the page performs under the other name.
+   */
   outgoing: boolean;
   roles: string[];
   periods: Period[];
@@ -20,6 +25,10 @@ export interface Relation {
   /** On stage: they tell who the member is, and lead nowhere. */
   otherNames: { id: string; name: string }[];
 }
+
+/** The person behind the name of the page. A band may also have another name, which is a project. */
+export const isRealName = ({ kind, outgoing, solo }: Relation) =>
+  kind === 'alias' && !outgoing && solo;
 
 export type AlbumKind = 'album' | 'ep' | 'single' | 'live' | 'compilation' | 'other';
 

@@ -40,6 +40,7 @@
 - [x] 4.9 Ajouter la recherche à la liste des écoutes non reconnues ; vérifier par tests qu'elle est conservée au retour d'une correction
 - [x] 4.10 Afficher les noms de scène d'un musicien en texte simple, sans lien ; vérifier par tests
 - [x] 4.11 Laisser hors de la bibliothèque, de la constellation et de la découverte les musiciens seulement invités ; vérifier par tests, puis sur les données réelles en lecture seule
+- [x] 4.12 Afficher le vrai nom d'un artiste en texte simple, et à part ses projets liés ; vérifier par tests
 
 ## 5. Contrôle d'ensemble
 

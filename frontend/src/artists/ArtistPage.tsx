@@ -11,7 +11,7 @@ import { count } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
 import { useScreenName } from '../ui/trail';
 import { useLoad } from '../ui/useLoad';
-import { type Artist, fetchArtist, refreshArtist } from './api';
+import { type Artist, fetchArtist, isRealName, refreshArtist } from './api';
 import { Discography } from './Discography';
 import { HeardTracks } from './HeardTracks';
 import { countryName } from './labels';
@@ -46,6 +46,7 @@ function Details({ artist, onSaved }: { artist: Artist; onSaved: () => void }) {
     artists: [],
   });
   const { name, summary } = artist;
+  const realNames = artist.relations.filter(isRealName).map((relation) => relation.name);
   const country = artist.country && countryName(artist.country);
   const facts = [country, ...artist.genres].filter(Boolean).join(' · ');
   const search = `https://music.youtube.com/search?${new URLSearchParams({ q: name }).toString()}`;
@@ -53,6 +54,12 @@ function Details({ artist, onSaved }: { artist: Artist; onSaved: () => void }) {
     <>
       <h1>{name}</h1>
       {facts && <p className="muted">{facts}</p>}
+      {realNames.length > 0 && (
+        <p>
+          {realNames.length > 1 ? 'Vrais noms : ' : 'Vrai nom : '}
+          {realNames.join(', ')}
+        </p>
+      )}
       {artist.pending && (
         <p role="status" className="panel">
           Les autres informations sont en cours de récupération. Revenez dans quelques heures.

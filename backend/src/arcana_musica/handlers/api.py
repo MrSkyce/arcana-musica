@@ -244,6 +244,7 @@ def _relation(relation: Relation, other: ArtistRecord | None, mbid: str) -> dict
         "kind": relation.kind,
         "id": relation.mbid,
         "name": relation.name,
+        "solo": relation.solo,
         "outgoing": relation.outgoing,
         "roles": relation.roles,
         "periods": [asdict(period) for period in relation.periods],

@@ -173,6 +173,7 @@ def test_artist_page(api: Api) -> None:
             "kind": "member",
             "id": PERSON,
             "name": "Ada",
+            "solo": True,
             "outgoing": False,
             "roles": ["guitar"],
             "periods": [{"begin": "1990", "end": "1995", "ended": True}],

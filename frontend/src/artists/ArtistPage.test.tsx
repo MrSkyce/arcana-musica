@@ -34,6 +34,7 @@ function relation(name: string, more: Partial<Relation> = {}): Relation {
     kind: 'member',
     id: name,
     name,
+    solo: true,
     outgoing: false,
     roles: [],
     periods: [],
@@ -170,6 +171,28 @@ test('shows the bands of a solo artist instead of members', async () => {
   expect(screen.getByRole('link', { name: 'Les Phares' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Projet solo' })).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Membres' })).not.toBeInTheDocument();
+});
+
+test('tells the real name of an artist, which leads nowhere', async () => {
+  open({ solo: true, relations: [relation('Ada Corail', { kind: 'alias' })] });
+
+  expect(await screen.findByText('Vrai nom : Ada Corail')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Ada Corail' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Projets liés' })).not.toBeInTheDocument();
+});
+
+test('links a band to its projects, whatever the side that tells it', async () => {
+  open({
+    relations: [
+      relation('Les Phares en mer', { kind: 'alias', solo: false }),
+      relation('Les Phares à deux', { kind: 'subgroup', solo: false }),
+    ],
+  });
+
+  expect(await screen.findByRole('heading', { name: 'Projets liés' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Les Phares en mer' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Les Phares à deux' })).toBeInTheDocument();
+  expect(screen.queryByText(/Vrai nom/)).not.toBeInTheDocument();
 });
 
 test('sorts the discography: studio albums first, newest first', async () => {

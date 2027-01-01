@@ -42,3 +42,14 @@ La fiche SHALL afficher les noms de scène connus d'un membre à part de ses aut
 #### Scenario: Nom de scène d'un membre
 - **WHEN** l'utilisateur touche un membre qui a aussi un nom de scène
 - **THEN** ce nom s'affiche en texte simple sous ses autres groupes, et ne figure pas parmi eux
+
+### Requirement: Vrai nom et projets liés
+La fiche SHALL afficher le vrai nom connu d'un artiste comme une simple information, sans lien. Elle SHALL lister à part, avec un accès à leur fiche, les autres noms sous lesquels l'artiste ou le groupe joue et les groupes qui en sont issus.
+
+#### Scenario: Vrai nom d'un artiste
+- **WHEN** l'utilisateur ouvre la fiche d'un artiste connu sous un nom de scène
+- **THEN** son vrai nom s'affiche en haut de la fiche, en texte simple, et ne figure pas parmi les projets liés
+
+#### Scenario: Projet lié
+- **WHEN** l'artiste ou le groupe joue aussi sous un autre nom, ou qu'un autre groupe en est issu
+- **THEN** ce nom figure parmi les projets liés et mène à sa fiche

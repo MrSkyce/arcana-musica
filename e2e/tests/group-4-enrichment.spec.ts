@@ -187,3 +187,25 @@ test(
     await expect(page.getByText('Reprendre')).toBeVisible();
   },
 );
+
+test(
+  'tells the real name of an artist apart from their projects',
+  covers({ 'artist-profile': ["Vrai nom d'un artiste", 'Projet lié'] }),
+  async ({ app, page }) => {
+    await app.heard(listen('Récif', 10, 'Ada Corail'));
+    await app.runJob();
+    await app.signIn();
+    await page.getByRole('link', { name: 'Ada Corail' }).tap();
+    await expect(page.getByRole('heading', { name: 'Projets liés' })).toBeVisible();
+    await expect(page.getByText(/Vrai nom/)).toHaveCount(0);
+    await page.getByRole('link', { name: 'La Vigie' }).tap();
+    await expect(page.getByRole('heading', { name: 'La Vigie', level: 1 })).toBeVisible();
+    await app.runJob();
+    await page.reload();
+
+    await expect(page.getByText('Vrai nom : Ada Corail')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ada Corail', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Projets liés' })).toHaveCount(0);
+    await app.checkScreen();
+  },
+);
