@@ -4,8 +4,11 @@ import { isBusy } from './busy';
 const QUIET_TIME = 2000;
 const RETRY_TIME = 500;
 /** A new version takes over in well under a second, unless the browser holds it back. */
-const PATIENCE = 3000;
+const PATIENCE = 2000;
+/** One is enough, but the browser may still give the old page once more. */
+const MOST_RESCUES = 3;
 const RESCUE_INTERVAL = 60_000;
+const RESCUES = 'update-rescues';
 const TEXT_FIELD = 'textarea, input:not([type=checkbox], [type=radio], [type=file])';
 
 /** The device may already hold a newer version than the one that is running. */
@@ -48,11 +51,15 @@ export function keepUpToDate(reload = () => window.location.reload()) {
   // The new version is installed, but this page still runs the old one.
   worker.addEventListener('controllerchange', reloadWhenFree, { once: true });
 
+  let rescued = false;
+
   /** When the signal above does not come. Never in a loop, should the reload change nothing. */
-  function rescue(from: 'blocked' | 'missed') {
-    const key = `update-${from}`;
-    if (Date.now() - Number(sessionStorage.getItem(key)) < RESCUE_INTERVAL) return;
-    sessionStorage.setItem(key, String(Date.now()));
+  function rescue() {
+    const since = Date.now() - RESCUE_INTERVAL;
+    const recent = (sessionStorage.getItem(RESCUES) ?? '').split(' ').filter((t) => +t > since);
+    if (rescued || recent.length >= MOST_RESCUES) return;
+    rescued = true;
+    sessionStorage.setItem(RESCUES, [...recent, Date.now()].join(' '));
     reloadWhenFree();
   }
 
@@ -60,7 +67,7 @@ export function keepUpToDate(reload = () => window.location.reload()) {
   if (worker.controller) {
     isOutdated().then(
       (outdated) => {
-        if (outdated) rescue('missed');
+        if (outdated) rescue();
       },
       () => undefined,
     );
@@ -69,26 +76,24 @@ export function keepUpToDate(reload = () => window.location.reload()) {
   /**
    * When the application opens while a new version installs, Chrome may hold this version back
    * for 5 to 10 minutes. Loading the page again frees it.
+   *
+   * The page looks by itself: on a slow device, it may miss the events that would tell it.
    */
-  function watch(version: ServiceWorker | null) {
-    if (!version) return;
-    const whenInstalled = () => {
-      if (version.state !== 'installed') return;
-      setTimeout(() => {
-        if (version.state === 'installed') rescue('blocked');
-      }, PATIENCE);
-    };
-    version.onstatechange = whenInstalled;
-    whenInstalled();
-  }
+  let held: ServiceWorker | null = null;
+  setInterval(() => {
+    worker.getRegistration().then(
+      (registration) => {
+        const waiting = registration?.waiting ?? null;
+        if (waiting && waiting === held) rescue();
+        held = waiting;
+      },
+      () => undefined,
+    );
+  }, PATIENCE);
 
   async function check(container: ServiceWorkerContainer) {
     try {
       const registration = await container.register('/sw.js');
-      registration.onupdatefound = () => {
-        watch(registration.installing);
-      };
-      watch(registration.installing ?? registration.waiting);
       await registration.update();
     } catch {
       // Without network, it will be for the next time.

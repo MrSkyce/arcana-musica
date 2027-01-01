@@ -4,20 +4,14 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useUnsaved, whileBusy } from './busy';
 import { keepUpToDate } from './update';
 
-interface Version {
-  state: string;
-  onstatechange?: () => void;
-}
-
 const registration = {
   update: vi.fn(() => Promise.resolve()),
-  installing: null as Version | null,
-  waiting: null as Version | null,
-  onupdatefound: undefined as (() => void) | undefined,
+  waiting: null as object | null,
 };
 const worker = Object.assign(new EventTarget(), {
   controller: null as object | null,
   register: vi.fn(() => Promise.resolve(registration)),
+  getRegistration: vi.fn(() => Promise.resolve(registration)),
 });
 const reload = vi.fn();
 const newVersion = () => worker.dispatchEvent(new Event('controllerchange'));
@@ -40,7 +34,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
   worker.controller = null;
-  registration.installing = registration.waiting = null;
+  registration.waiting = null;
   Object.defineProperty(navigator, 'serviceWorker', { value: worker, configurable: true });
   keepUpToDate(reload);
 });
@@ -138,10 +132,12 @@ test('shows the version that took over before the page could listen', async () =
   await vi.advanceTimersByTimeAsync(0);
   expect(reload).toHaveBeenCalledTimes(1);
 
-  // The reload did not help: no loop.
-  keepUpToDate(reload);
-  await vi.advanceTimersByTimeAsync(10_000);
-  expect(reload).toHaveBeenCalledTimes(1);
+  // The browser gives the old page again and again: no endless loop.
+  for (let page = 0; page < 5; page++) {
+    keepUpToDate(reload);
+    await vi.advanceTimersByTimeAsync(1000);
+  }
+  expect(reload).toHaveBeenCalledTimes(3);
 });
 
 test('stays as it is when it already runs the version of the device', async () => {
@@ -152,28 +148,29 @@ test('stays as it is when it already runs the version of the device', async () =
 });
 
 test('frees a new version that the browser holds back', async () => {
-  const version: Version = { state: 'installing' };
-  await vi.advanceTimersByTimeAsync(0);
-  registration.installing = version;
-  registration.onupdatefound?.();
   await vi.advanceTimersByTimeAsync(20_000);
   expect(reload).not.toHaveBeenCalled();
 
-  version.state = 'installed';
-  version.onstatechange?.();
-  await vi.advanceTimersByTimeAsync(2900);
+  // No event tells it: a slow page may have missed them.
+  registration.waiting = {};
+  await vi.advanceTimersByTimeAsync(2000);
   expect(reload).not.toHaveBeenCalled();
-  await vi.advanceTimersByTimeAsync(200);
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(reload).toHaveBeenCalledTimes(1);
+
+  // Once for each page.
+  await vi.advanceTimersByTimeAsync(120_000);
   expect(reload).toHaveBeenCalledTimes(1);
 });
 
 test('lets a new version take over by itself', async () => {
-  const version: Version = { state: 'installed' };
-  registration.waiting = version;
-  document.dispatchEvent(new Event('visibilitychange'));
-  await vi.advanceTimersByTimeAsync(1000);
-  version.state = 'activated';
-  version.onstatechange?.();
+  registration.waiting = {};
+  await vi.advanceTimersByTimeAsync(2000);
+  registration.waiting = null;
+  await vi.advanceTimersByTimeAsync(2000);
+  registration.waiting = {};
+  await vi.advanceTimersByTimeAsync(2000);
+  registration.waiting = null;
   await vi.advanceTimersByTimeAsync(10_000);
   expect(reload).not.toHaveBeenCalled();
 });
