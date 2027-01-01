@@ -90,10 +90,10 @@
 
 ## 8. Contrôle d'ensemble
 
-- [ ] 8.1 Dérouler sur téléphone le parcours complet, de l'écoute à la constellation ; vérifier chaque écran à 360 px et noter les écarts
+- [x] 8.1 Dérouler sur téléphone le parcours complet, de l'écoute à la constellation ; vérifier chaque écran à 360 px et noter les écarts
 - [x] 8.2 Rechercher dans tout l'historique Git les secrets, identifiants privés et données réelles ; vérifier que Gitleaks et la relecture ne trouvent rien
 - [ ] 8.3 Relever le coût AWS après 7 jours d'usage ; vérifier qu'il reste sous le montant de l'alerte
-- [ ] 8.4 Répéter toute la suite de tests sur GitHub Actions pour trouver ceux qui échouent au hasard ; vérifier que 10 passages réussissent
+- [x] 8.4 Répéter toute la suite de tests sur GitHub Actions pour trouver ceux qui échouent au hasard ; vérifier que 10 passages réussissent
 
 ## Workflow follow-up
 
