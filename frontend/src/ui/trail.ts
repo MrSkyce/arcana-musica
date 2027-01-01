@@ -93,6 +93,7 @@ const SCREENS: Record<string, string> = {
   '/ecoutes/corrections': 'aux corrections',
   '/bibliotheque': 'à la bibliothèque',
   '/bibliotheque/ajout': 'à l’ajout',
+  '/bibliotheque/genres': 'au rangement des genres',
   '/constellation': 'à la constellation',
   '/decouverte': 'à la découverte',
 };

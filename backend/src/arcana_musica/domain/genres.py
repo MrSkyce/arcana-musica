@@ -108,11 +108,22 @@ def families_of(genre: str) -> tuple[str, ...]:
     return kept or (OTHERS,)
 
 
-def describe(genres: Iterable[str]) -> Mapping[str, object]:
-    """What the filters need: the families, and those of each genre."""
+def complete(families: Iterable[str]) -> tuple[str, ...]:
+    """In the order of `FAMILIES`. A subfamily brings its family."""
+    wanted = set(families)
+    if unknown := wanted - _PATTERNS.keys():
+        raise ValueError(f"unknown families: {unknown}")
+    wanted |= {family.parent for family in FAMILIES if family.parent and family.id in wanted}
+    return tuple(family.id for family in FAMILIES if family.id in wanted)
+
+
+def describe(genres: Iterable[str], chosen: Mapping[str, tuple[str, ...]]) -> Mapping[str, object]:
+    """What the filters need. What the user chose for a genre replaces its own families."""
+    names = sorted(set(genres))
     return {
         "families": [
             {"id": family.id, "name": family.name, "parent": family.parent} for family in FAMILIES
         ],
-        "genres": {genre: families_of(genre) for genre in sorted(set(genres))},
+        "genres": {genre: chosen.get(genre) or families_of(genre) for genre in names},
+        "changed": [genre for genre in names if genre in chosen],
     }

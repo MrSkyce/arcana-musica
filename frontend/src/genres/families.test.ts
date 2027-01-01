@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { genresOf, hasStyle, isStyle, styleGroups, styleName } from './families';
+import { genreShelves, genresOf, hasStyle, isStyle, styleGroups, styleName } from './families';
 import { SORTING } from './fixtures';
 
 const bands = [
@@ -56,4 +56,22 @@ test('does not know what old addresses contain', () => {
   expect(isStyle('genre:unheard', SORTING)).toBe(false);
   expect(isStyle('genre:black metal', SORTING)).toBe(true);
   expect(isStyle('metal-black', SORTING)).toBe(true);
+});
+
+test('puts each genre in its families, and metal alone in its own place', () => {
+  const shelves = genreShelves(bands, SORTING).map(({ name, bands, genres }) => [
+    name,
+    bands,
+    genres.map((genre) => genre.name),
+  ]);
+
+  expect(shelves).toEqual([
+    ['Metal, sans précision', 1, ['metal']],
+    ['Black metal', 1, ['atmospheric black metal', 'black metal']],
+    ['Folk, viking et pagan', 1, ['folk metal']],
+    ['Rock', 3, ['rock', 'pop rock']],
+    ['Jazz et blues', 2, ['jazz']],
+    ['Pop', 2, ['pop rock']],
+    ['Folk et country', 1, ['folk metal']],
+  ]);
 });

@@ -14,6 +14,7 @@ from arcana_musica.domain.catalog import Credit
 from arcana_musica.domain.enrichment import TaskQueue
 from arcana_musica.repositories.catalog import CatalogRepository
 from arcana_musica.repositories.discovery import DiscoveryRepository, DismissalRepository
+from arcana_musica.repositories.genres import GenreRepository
 from arcana_musica.repositories.library import LibraryRepository
 from arcana_musica.repositories.listens import ListenRepository
 from arcana_musica.repositories.matches import AttachmentReader, CorrectionRepository
@@ -39,6 +40,7 @@ class Services:
     library: LibraryRepository
     discovery: DiscoveryRepository
     dismissals: DismissalRepository
+    genres: GenreRepository
     musicbrainz: MusicBrainz
     queue: TaskQueue
     clock: Callable[[], int]

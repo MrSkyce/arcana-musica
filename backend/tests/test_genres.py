@@ -2,7 +2,7 @@
 
 import pytest
 
-from arcana_musica.domain.genres import FAMILIES, describe, families_of
+from arcana_musica.domain.genres import FAMILIES, complete, describe, families_of
 
 
 @pytest.mark.parametrize(
@@ -64,7 +64,7 @@ def test_every_subfamily_comes_with_its_family() -> None:
 
 
 def test_describes_the_families_and_each_genre_once() -> None:
-    found = describe(["rock", "black metal", "rock"])
+    found = describe(["rock", "black metal", "rock"], {})
 
     assert found["genres"] == {"black metal": ("metal", "metal-black"), "rock": ("rock",)}
     families = found["families"]
@@ -72,3 +72,16 @@ def test_describes_the_families_and_each_genre_once() -> None:
     assert families[0] == {"id": "metal", "name": "Metal", "parent": None}
     assert families[1] == {"id": "metal-black", "name": "Black metal", "parent": "metal"}
     assert sum(family["parent"] == "metal" for family in families) == 12
+
+
+def test_the_choice_of_the_user_replaces_every_family() -> None:
+    found = describe(["rock", "folk metal"], {"folk metal": ("folk",), "unheard": ("pop",)})
+
+    assert found["genres"] == {"folk metal": ("folk",), "rock": ("rock",)}
+    assert found["changed"] == ["folk metal"]
+
+
+def test_a_chosen_subfamily_brings_its_family() -> None:
+    assert complete(["rock", "metal-doom", "rock"]) == ("metal", "metal-doom", "rock")
+    with pytest.raises(ValueError, match="unknown"):
+        complete(["rock", "zouk"])
