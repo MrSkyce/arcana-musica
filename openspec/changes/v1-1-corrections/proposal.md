@@ -28,7 +28,7 @@ Aucune.
 ### Modified Capabilities
 
 - `app-shell` : retour à l'écran précédent ; accès à l'écran des corrections depuis le menu.
-- `artist-profile` : rôles en français ; écoutes présentées par morceau.
+- `artist-profile` : rôles en français ; écoutes présentées par morceau ; noms de scène, vrai nom et projets liés.
 - `constellation` : nom des musiciens communs.
 - `listening-history` : effacement d'un morceau non reconnu ; recherche dans les écoutes non reconnues.
 - `music-library` : musiciens invités hors de la bibliothèque, de la constellation et de la découverte.

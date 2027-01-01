@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 
 import { KeptDetails } from '../ui/KeptDetails';
-import type { Relation } from './api';
+import { isRealName, type Relation } from './api';
 import { partName } from './labels';
 
 function Member({ member }: { member: Relation }) {
@@ -70,7 +70,9 @@ function Links({ title, relations }: { title: string; relations: Relation[] }) {
 export function Relations({ relations }: { relations: Relation[] }) {
   const members = relations.filter(({ kind, outgoing }) => kind === 'member' && !outgoing);
   const bands = relations.filter(({ kind, outgoing }) => kind === 'member' && outgoing);
-  const others = relations.filter(({ kind }) => kind !== 'member');
+  const projects = relations.filter(
+    (relation) => relation.kind !== 'member' && !isRealName(relation),
+  );
   return (
     <>
       {members.length > 0 && (
@@ -81,7 +83,7 @@ export function Relations({ relations }: { relations: Relation[] }) {
         </>
       )}
       <Links title="Groupes" relations={bands} />
-      <Links title="Autres noms et projets liés" relations={others} />
+      <Links title="Projets liés" relations={projects} />
     </>
   );
 }
