@@ -2,20 +2,13 @@
 
 Idées retenues, à spécifier dans un prochain changement OpenSpec. Les versions 1.0 et 1.1 sont archivées, rien ici n'en fait partie.
 
+Les familles de genres et les pistes d'un album écouté sont sorties de cette liste : elles sont spécifiées dans le changement `v1-2-genres-and-albums`.
+
 La version 1.1 a apporté les corrections issues des premiers jours d'usage. En restent exclus : saisir un nom libre pour un groupe ou un album absent de MusicBrainz, et effacer une écoute reconnue.
 
 ## Vérification restante de la V1
 
 - [ ] À partir du 7 janvier 2027 : relever le coût AWS après 7 jours d'usage et vérifier qu'il reste sous le montant de l'alerte (tâche 8.3 de la V1, archivée avant ce relevé).
-
-## Marquer les morceaux d'un album écouté
-
-Quand l'utilisateur passe un album manuellement au statut « écouté », toutes ses pistes passent aussi en « écouté ».
-
-À préciser au moment de la spécification :
-
-- le sort des pistes qui ont déjà un statut choisi, en particulier « adoré » ;
-- ce qui se passe si l'album change ensuite de statut.
 
 ## Compléter la fiche d'un morceau
 
@@ -79,17 +72,6 @@ La liste des écoutes est accessoire : l'essentiel est la bibliothèque et la co
 - l'écran d'accueil, qui est aujourd'hui la liste des écoutes : la bibliothèque, par exemple ;
 - la correction d'un morceau reconnu à tort, qui part aujourd'hui de cette liste : elle devrait partir aussi de la fiche du morceau ;
 - la place des actions de cette liste : synchroniser, supprimer l'écoute d'un album saisie à la main.
-
-## Regrouper les genres
-
-Les filtres par style proposent des familles, plutôt que la liste complète des genres. La bibliothèque en compte 307 au 1er janvier 2027, dont 109 ne servent qu'à un seul groupe.
-
-À préciser au moment de la spécification :
-
-- les familles, et la façon d'y ranger les genres : règles fixes, choix de l'utilisateur, ou les deux ;
-- un genre qui relève de deux familles, comme « folk metal » ;
-- la possibilité de filtrer encore par genre précis, dans une famille ;
-- l'application à la bibliothèque et à la constellation.
 
 ## Interface en anglais
 
