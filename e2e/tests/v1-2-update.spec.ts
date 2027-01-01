@@ -51,6 +51,45 @@ test(
   },
 );
 
+for (const [device, slowdown] of [
+  ['fast', 1],
+  ['slow', 8],
+] as const) {
+  test(
+    `shows the new version when it arrives while the application opens, on a ${device} device`,
+    covers({
+      'app-shell': ["Nouvelle version à l'ouverture"],
+    }),
+    async ({ app, page, context }) => {
+      await install(app, page);
+      const browser = await context.newCDPSession(page);
+      let old = 'first';
+
+      // The browser holds the new version back, or shows it too early, only at some moments.
+      for (const moment of [20, 40, 80]) {
+        const name = `index-after-${String(moment)}`;
+        // Typing keeps the page that closes from being updated first.
+        await app.open('/bibliotheque');
+        await page.getByRole('searchbox').focus();
+        await app.control('publish', { name });
+        await comeBack(page);
+        await browser.send('Emulation.setCPUThrottlingRate', { rate: slowdown });
+        await page.waitForTimeout(moment);
+        await app.open('/constellation');
+        await expect(script(page), `${name}, not ${old}`).toHaveAttribute('src', new RegExp(name), {
+          timeout: 15_000,
+        });
+        await browser.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+        // Each version is freed by a reload, at most once a minute.
+        await page.evaluate(() => {
+          sessionStorage.clear();
+        });
+        old = name;
+      }
+    },
+  );
+}
+
 test(
   'does not interrupt what the user writes or chooses',
   covers({
