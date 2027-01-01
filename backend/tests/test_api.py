@@ -134,7 +134,8 @@ def enriched(api: Api) -> None:
     bands = [
         Relation("member", mbid, name, False, True) for mbid, name in ((BAND, "A"), (OLD, "B"))
     ]
-    catalog.save_member(Artist(PERSON, "Ada", True, relations=tuple(bands)), NOON)
+    stage = Relation("alias", RECORDING, "Vigie", True, True)
+    catalog.save_member(Artist(PERSON, "Ada", True, relations=(stage, *bands)), NOON)
 
 
 def test_history_tells_what_was_recognised(api: Api) -> None:
@@ -177,6 +178,7 @@ def test_artist_page(api: Api) -> None:
             "periods": [{"begin": "1990", "end": "1995", "ended": True}],
             "current": False,
             "otherBands": [{"id": OLD, "name": "B"}],
+            "otherNames": [{"id": RECORDING, "name": "Vigie"}],
         }
     ]
 

@@ -3,8 +3,8 @@ import { Link, useParams } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
 import { Tracks } from '../artists/Tracks';
-import { albumCorrectionPath } from '../listens/api';
 import { ArtistLinks } from '../listens/ArtistLinks';
+import { WrongAlbum } from '../listens/WrongAlbum';
 import { BackLink } from '../ui/BackLink';
 import { count, formatShortDay } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
@@ -68,11 +68,7 @@ function Details({ item, onListened }: { item: Item; onListened: () => void }) {
         <>
           <h2>Morceaux</h2>
           <Tracks albumId={item.id} artists={item.artists} />
-          <p>
-            <Link className="touch" to={albumCorrectionPath(item.id)}>
-              Ce n’est pas le bon album ?
-            </Link>
-          </p>
+          <WrongAlbum id={item.id} />
         </>
       )}
       {isLocal(item.id) && (

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { ArtistLinks } from '../listens/ArtistLinks';
 import { KeptDetails } from '../ui/KeptDetails';
 import type { Relation } from './api';
 import { partName } from './labels';
@@ -26,6 +27,12 @@ function Member({ member }: { member: Relation }) {
         ))}
       </ul>
       {member.otherBands.length === 0 && <p className="muted">Aucun autre groupe connu.</p>}
+      {member.otherNames.length > 0 && (
+        <p>
+          {member.otherNames.length > 1 ? 'Autres noms : ' : 'Autre nom : '}
+          <ArtistLinks artists={member.otherNames} />
+        </p>
+      )}
     </KeptDetails>
   );
 }

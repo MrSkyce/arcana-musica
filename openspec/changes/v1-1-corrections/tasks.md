@@ -14,7 +14,7 @@
 - [x] 2.1 Rechercher sans la mention finale quand le nom complet ne donne rien ; vérifier par tests les trois mentions, et qu'un groupe dont c'est le vrai nom est trouvé en premier
 - [x] 2.2 Enregistrer la version des règles et remettre en file, une seule fois, les morceaux cherchés avec une version plus ancienne ; vérifier par tests
 - [x] 2.3 Écrire les tests e2e du groupe 2 ; vérifier que les scénarios de « Noms de chaînes officielles » sont couverts
-- [ ] 2.4 Déployer après accord ; vérifier sur la bibliothèque réelle que le nombre de morceaux non reconnus baisse, sans perte d'écoute
+- [x] 2.4 Déployer après accord ; vérifier sur la bibliothèque réelle que le nombre de morceaux non reconnus baisse, sans perte d'écoute
 
 ## 3. Effacement et écran des corrections
 
@@ -35,7 +35,7 @@
 - [x] 4.4 Ajouter à l'écran de correction le choix entre le morceau, le groupe et l'album, avec de quoi distinguer les homonymes ; vérifier par tests
 - [x] 4.5 Ajouter groupes et albums à l'écran des corrections ; vérifier par tests l'annulation de chacun
 - [x] 4.6 Écrire les tests e2e du groupe 4 ; vérifier que tous les scénarios de `metadata-enrichment` de ce changement sont couverts
-- [ ] 4.7 Déployer après accord ; vérifier en production la correction d'un groupe, puis son annulation
+- [x] 4.7 Déployer après accord ; vérifier en production la correction d'un groupe, puis son annulation
 
 ## 5. Contrôle d'ensemble
 

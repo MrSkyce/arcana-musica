@@ -12,7 +12,7 @@ import boto3
 
 from arcana_musica.connectors.musicbrainz import MusicBrainz
 from arcana_musica.domain.attachments import artist_key
-from arcana_musica.domain.catalog import Credit, FoundAlbum, Match, Relation
+from arcana_musica.domain.catalog import Credit, FoundAlbum, Match, Relation, RelationKind
 from arcana_musica.domain.enrichment import FRESH_SECONDS, Attachment, Task, TrackName, searches
 from arcana_musica.domain.library import Entry, Key, average
 from arcana_musica.domain.listens import Listen
@@ -231,7 +231,15 @@ def _find_artist(mbid: str, services: Services) -> tuple[str, ArtistRecord | Non
 
 
 def _relation(relation: Relation, other: ArtistRecord | None, mbid: str) -> dict[str, Any]:
-    bands = other.artist.relations if other and other.artist and relation.solo else ()
+    others = other.artist.relations if other and other.artist and relation.solo else ()
+
+    def named(kind: RelationKind) -> list[dict[str, str]]:
+        return [
+            {"id": found.mbid, "name": found.name}
+            for found in others
+            if found.kind == kind and found.outgoing and found.mbid != mbid
+        ]
+
     return {
         "kind": relation.kind,
         "id": relation.mbid,
@@ -240,11 +248,9 @@ def _relation(relation: Relation, other: ArtistRecord | None, mbid: str) -> dict
         "roles": relation.roles,
         "periods": [asdict(period) for period in relation.periods],
         "current": not relation.periods or any(not period.ended for period in relation.periods),
-        "otherBands": [
-            {"id": band.mbid, "name": band.name}
-            for band in bands
-            if band.outgoing and band.mbid != mbid
-        ],
+        "otherBands": named("member"),
+        # A stage name may have its own records, but it is not a band.
+        "otherNames": named("alias"),
     }
 
 
