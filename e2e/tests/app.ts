@@ -58,6 +58,15 @@ export class App {
     await this.page.getByRole('button', { name: 'Menu' }).tap();
   }
 
+  /** Cuts the network. The browser reports what it was loading, such as a new version. */
+  async goOffline() {
+    this.expectedErrors.push(
+      /ERR_INTERNET_DISCONNECTED/,
+      /^An unknown error occurred when fetching the script\.$/,
+    );
+    await this.page.context().setOffline(true);
+  }
+
   async control(
     action: string,
     body: unknown = {},

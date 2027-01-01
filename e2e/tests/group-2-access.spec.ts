@@ -82,7 +82,7 @@ test(
   covers({
     'app-shell': ['Ouverture hors ligne'],
   }),
-  async ({ app, page, context }) => {
+  async ({ app, page }) => {
     await app.signIn();
     // From its second visit, the application is served by the device.
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
@@ -90,8 +90,7 @@ test(
     // Leaving while the configuration is being stored would lose it.
     await page.waitForLoadState('networkidle');
     await page.waitForFunction(async () => (await caches.match('/config.json')) !== undefined);
-    app.expectedErrors.push(/ERR_INTERNET_DISCONNECTED/);
-    await context.setOffline(true);
+    await app.goOffline();
 
     await app.open('/bibliotheque');
 
