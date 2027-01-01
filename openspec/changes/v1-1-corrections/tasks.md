@@ -18,11 +18,11 @@
 
 ## 3. Effacement et écran des corrections
 
-- [ ] 3.1 Enregistrer et retirer un effacement, et masquer les écoutes dans l'historique, les totaux et la recherche de correspondance ; vérifier par tests la pagination avec des écoutes masquées
-- [ ] 3.2 Compter les écoutes masquées parmi les ignorées d'un import ; vérifier par tests
-- [ ] 3.3 Ajouter l'effacement et son annulation immédiate à la liste des écoutes non reconnues ; vérifier par tests
-- [ ] 3.4 Créer l'écran des corrections et son accès dans le menu, avec l'annulation des morceaux effacés et corrigés ; vérifier par tests
-- [ ] 3.5 Écrire les tests e2e du groupe 3 ; vérifier que les scénarios de `listening-history`, « Accès aux corrections » et « Retour après une correction » sont couverts
+- [x] 3.1 Enregistrer et retirer un effacement, et masquer les écoutes dans l'historique, les totaux et la recherche de correspondance ; vérifier par tests la pagination avec des écoutes masquées
+- [x] 3.2 Compter les écoutes masquées parmi les ignorées d'un import ; vérifier par tests
+- [x] 3.3 Ajouter l'effacement et son annulation immédiate à la liste des écoutes non reconnues ; vérifier par tests
+- [x] 3.4 Créer l'écran des corrections et son accès dans le menu, avec l'annulation des morceaux effacés et corrigés ; vérifier par tests
+- [x] 3.5 Écrire les tests e2e du groupe 3 ; vérifier que les scénarios de `listening-history`, « Accès aux corrections » et « Retour après une correction » sont couverts
 - [ ] 3.6 Déployer après accord ; vérifier en production un effacement puis son rétablissement, avec le même total avant et après
 
 ## 4. Correction d'un groupe ou d'un album

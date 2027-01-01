@@ -5,6 +5,7 @@ import { MenuIcon } from './icons';
 
 const LINKS = [
   ['/ecoutes/non-reconnues', 'Voir les écoutes non reconnues'],
+  ['/ecoutes/corrections', 'Voir les corrections'],
   ['/ecoutes/import', 'Importer un historique Google Takeout'],
 ] as const;
 

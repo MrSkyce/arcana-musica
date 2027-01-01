@@ -607,13 +607,20 @@ a.name {
   font-size: 1.25rem;
 }
 
-.proposals > li {
+.proposals > li,
+.unmatched > li {
   flex-direction: column;
   align-items: stretch;
 }
 
-.proposals > li > .actions {
+.proposals > li > .actions,
+.unmatched > li > .actions {
   flex-direction: row;
+}
+
+.unmatched > li > .actions {
+  align-items: center;
+  justify-content: space-between;
 }
 
 .proposals .actions button {

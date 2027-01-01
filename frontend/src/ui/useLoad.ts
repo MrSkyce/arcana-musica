@@ -17,7 +17,7 @@ interface Loaded<T> {
 export function useLoad<T>(
   load: () => Promise<T>,
   name = 'page',
-): Loaded<T> & { reload: () => void } {
+): Loaded<T> & { reload: () => void; show: (data: T) => void } {
   const [data, setData] = useKept<T | undefined>(`data-${name}`, undefined);
   const [error, setError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
@@ -44,5 +44,6 @@ export function useLoad<T>(
     setError(undefined);
     setAttempt((count) => count + 1);
   }, []);
-  return { data, error, reload };
+  // `show` replaces what was loaded, after a change that is already saved.
+  return { data, error, reload, show: setData };
 }

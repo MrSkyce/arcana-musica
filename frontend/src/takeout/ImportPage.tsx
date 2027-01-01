@@ -162,7 +162,8 @@ export function ImportPage() {
         <>
           <p role="status">
             Import terminé : {count(progress.added, 'écoute ajoutée', 'écoutes ajoutées')},{' '}
-            {count(progress.ignored, 'déjà présente', 'déjà présentes')}.
+            {count(progress.ignored, 'ignorée', 'ignorées')}.
+            {progress.ignored > 0 && ' Une écoute déjà présente ou effacée est ignorée.'}
           </p>
           {progress.added > 0 && (
             <p className="muted">

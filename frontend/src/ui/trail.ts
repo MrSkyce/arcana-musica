@@ -90,6 +90,7 @@ const SCREENS: Record<string, string> = {
   '/ecoutes/non-reconnues': 'aux écoutes non reconnues',
   '/ecoutes/import': 'à l’import',
   '/ecoutes/correction': 'à la correction',
+  '/ecoutes/corrections': 'aux corrections',
   '/bibliotheque': 'à la bibliothèque',
   '/bibliotheque/ajout': 'à l’ajout',
   '/constellation': 'à la constellation',

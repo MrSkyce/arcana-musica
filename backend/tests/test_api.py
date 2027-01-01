@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -308,3 +309,76 @@ def test_invalid_correction_is_refused(api: Api) -> None:
     body = {"artist": "A", "title": "B", "recordingId": "x"}
 
     assert api.call("PUT /api/corrections", body)[0] == 400
+
+
+def erase(api: Api, name: TrackName) -> None:
+    body = {"artist": name.artist, "title": name.title}
+    assert api.call("PUT /api/erasures", body) == (200, {})
+
+
+def shown(api: Api) -> list[int]:
+    return [item["listenedAt"] for item in api.call("GET /api/listens")[1]["listens"]]
+
+
+def test_an_erased_track_leaves_every_screen_until_it_is_restored(api: Api) -> None:
+    noise = TrackName("Personne", "Bruit")
+    api.services.listens.save([listen(NOON), listen(NOON - 60, "Bruit", artist="Personne")])
+    api.matches.save(noise, None, NOON)
+
+    erase(api, noise)
+    # Sources go on reporting it, spelled in another way.
+    api.services.listens.save([listen(NOON + 60, "BRUIT", artist="personne")])
+
+    assert shown(api) == [NOON]
+    assert api.call("GET /api/listens/unmatched")[1]["tracks"] == []
+    assert [item.track_key for item in api.services.listens.everything()] == [listen().track_key]
+    assert api.call("GET /api/corrections")[1]["corrections"] == [
+        {"kind": "erased", "artist": "Personne", "title": "Bruit", "chosen": None}
+    ]
+
+    query = {"kind": "erased", "artist": "Personne", "title": "Bruit"}
+    assert api.call("DELETE /api/corrections", **query) == (200, {})
+
+    assert shown(api) == [NOON + 60, NOON, NOON - 60]
+    [track] = api.call("GET /api/listens/unmatched")[1]["tracks"]
+    assert track["listenCount"] == 2
+    assert api.call("GET /api/corrections")[1]["corrections"] == []
+
+
+def test_an_import_does_not_count_erased_tracks_as_added(api: Api) -> None:
+    erase(api, NAME)
+    item = {"listenedAt": NOON, "artist": NAME.artist, "title": NAME.title, "videoId": "a" * 11}
+    other = item | {"title": "Autre", "videoId": "b" * 11}
+
+    answered = api.call("POST /api/imports/takeout", {"listens": [item, other]})[1]
+
+    assert answered == {"added": 1, "ignored": 1}
+
+
+def test_a_cancelled_correction_gives_back_what_the_sources_found(api: Api) -> None:
+    api.services.listens.save([listen(NOON)])
+    api.matches.save(NAME, FOUND, NOON)
+    chosen = replace(FOUND, title="Autre morceau")
+    api.services.corrections.save(NAME, chosen, NOON)
+    [correction] = api.call("GET /api/corrections")[1]["corrections"]
+    assert (correction["kind"], correction["chosen"]["title"]) == ("track", "Autre morceau")
+
+    query = {"kind": "track", "artist": NAME.artist, "title": NAME.title}
+    assert api.call("DELETE /api/corrections", **query) == (200, {})
+
+    [item] = api.call("GET /api/listens")[1]["listens"]
+    assert item["recognition"] == "matched"
+    assert api.call("DELETE /api/corrections", **query | {"kind": "other"})[0] == 400
+    assert api.call("PUT /api/erasures", {"artist": "A"})[0] == 400
+
+
+def test_erasing_keeps_the_correction_of_the_track(api: Api) -> None:
+    api.services.listens.save([listen(NOON)])
+    api.services.corrections.save(NAME, FOUND, NOON)
+
+    erase(api, NAME)
+    assert shown(api) == []
+    assert len(api.call("GET /api/corrections")[1]["corrections"]) == 2
+    api.services.corrections.restore(NAME)
+
+    assert api.call("GET /api/listens")[1]["listens"][0]["recognition"] == "corrected"

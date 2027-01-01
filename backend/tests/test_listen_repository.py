@@ -3,8 +3,10 @@ from typing import Any
 import pytest
 from factories import NOON, listen, takeout
 
+from arcana_musica.domain.enrichment import TrackName
 from arcana_musica.domain.listens import Listen
 from arcana_musica.repositories.listens import ListenRepository
+from arcana_musica.repositories.matches import CorrectionRepository
 
 MONTH = 31 * 24 * 3600
 
@@ -97,3 +99,32 @@ def test_pages_follow_each_other_across_empty_months(repository: ListenRepositor
 
 def test_history_is_empty_at_first(repository: ListenRepository) -> None:
     assert repository.page(None, 10) == ([], None)
+
+
+def test_pages_are_full_whatever_is_erased(table: Any, repository: ListenRepository) -> None:
+    # Three months, where two listens out of three are hidden.
+    listens = [
+        listen(NOON - i * MONTH // 10, "Gardé" if i % 3 == 0 else "Effacé") for i in range(30)
+    ]
+    repository.save(listens)
+    CorrectionRepository(table).erase(TrackName(listens[1].artist, "Effacé"), NOON)
+
+    pages, before = [], None
+    while True:
+        page, before = repository.page(before, 4)
+        pages.append(page)
+        if before is None:
+            break
+
+    assert [len(page) for page in pages] == [4, 4, 2]
+    assert [item for page in pages for item in page] == listens[::3]
+
+
+def test_an_album_named_after_an_erased_track_stays(
+    table: Any, repository: ListenRepository
+) -> None:
+    album = listen(NOON, source="vinyl", source_id="x", release_group_mbid="x")
+    repository.save([album, listen(NOON - 60)])
+    CorrectionRepository(table).erase(TrackName(album.artist, album.title), NOON)
+
+    assert everything(repository) == [album]
