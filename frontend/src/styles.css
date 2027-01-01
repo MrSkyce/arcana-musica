@@ -485,11 +485,11 @@ label input:not([type='checkbox'], [type='radio'], [type='file']) {
   margin: 0;
 }
 
-html:has(.panel[open]) {
+html:has(.sheet[open]) {
   overflow: hidden;
 }
 
-.panel {
+.sheet {
   width: 100%;
   max-width: 48rem;
   max-height: 80dvh;
@@ -502,18 +502,18 @@ html:has(.panel[open]) {
   color: var(--text);
 }
 
-.panel::backdrop {
+.sheet::backdrop {
   background: rgb(0 0 0 / 60%);
 }
 
-.panel > div {
+.sheet > div {
   display: flex;
   max-height: 80dvh;
   flex-direction: column;
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-.panel header {
+.sheet header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -521,23 +521,24 @@ html:has(.panel[open]) {
   padding: 0.75rem 1rem;
 }
 
-.panel h2 {
+.sheet h2 {
   margin: 0;
+  color: var(--text);
   font-size: 1.125rem;
 }
 
-.panel h3 {
+.sheet h3 {
   margin: 0;
   padding: 0.5rem 1rem 0;
   color: var(--muted);
   font-size: 0.875rem;
 }
 
-.panel label {
+.sheet label {
   padding: 0 1rem 0.75rem;
 }
 
-.panel label input {
+.sheet label input {
   background: var(--background);
 }
 
