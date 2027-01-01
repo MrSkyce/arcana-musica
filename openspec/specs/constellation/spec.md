@@ -49,7 +49,7 @@ Le système SHALL indiquer les musiciens à l'origine d'un lien et donner accès
 - **AND** si ces deux groupes lui donnent des noms différents, les deux noms s'affichent
 
 ### Requirement: Filtre par style
-Le système SHALL permettre de limiter le graphe à un ou plusieurs styles. Le style d'un projet parallèle n'étant pas connu, le filtre porte sur les groupes de la bibliothèque.
+Le système SHALL permettre de limiter le graphe à un ou plusieurs styles, chacun étant une famille, une sous-famille ou un genre précis. Le style d'un projet parallèle n'étant pas connu, le filtre porte sur les groupes de la bibliothèque.
 
 #### Scenario: Filtre actif
 - **WHEN** l'utilisateur choisit un style
@@ -62,6 +62,14 @@ Le système SHALL permettre de limiter le graphe à un ou plusieurs styles. Le s
 #### Scenario: Filtre et groupes sans lien
 - **WHEN** des groupes du style choisi n'ont aucun lien entre eux
 - **THEN** ils sont visibles à côté des autres, et leur nombre est indiqué
+
+#### Scenario: Plusieurs familles
+- **WHEN** l'utilisateur ajoute une seconde famille
+- **THEN** les groupes de l'une ou de l'autre s'affichent, avec les liens entre eux
+
+#### Scenario: Genre précis d'une famille
+- **WHEN** l'utilisateur choisit un genre dans une famille déjà ajoutée
+- **THEN** ce genre remplace la famille parmi les styles affichés, et le graphe se limite à ses groupes
 
 ### Requirement: Fluidité sur mobile
 Le graphe SHALL être affiché en moins de 3 secondes et rester manipulable au doigt (déplacement, zoom) pour 300 groupes et 1 000 liens, sur un téléphone de milieu de gamme.

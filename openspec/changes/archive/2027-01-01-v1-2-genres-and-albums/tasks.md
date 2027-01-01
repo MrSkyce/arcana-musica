@@ -34,7 +34,7 @@
 
 - [x] 5.1 Chercher, installer et afficher la nouvelle version à l'ouverture et au retour dans l'application, sans interrompre une saisie, un envoi ou un choix ; vérifier par tests
 - [x] 5.2 Rejouer une vraie mise à jour dans les tests e2e ; vérifier que les scénarios de « Mise à jour automatique » sont couverts, et le passage depuis la version déployée
-- [ ] 5.3 Déployer après accord ; vérifier en production que la version servie est la nouvelle
+- [x] 5.3 Déployer après accord ; vérifier en production que la version servie est la nouvelle
 
 ## Workflow follow-up
 
