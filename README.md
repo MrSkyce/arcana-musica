@@ -1,11 +1,14 @@
-# arcana-musica
-Arcana Musica: a self-hosted music companion. Track what you listen to (streaming, CDs, vinyl), rate bands, albums and tracks, explore the links between bands through shared musicians, and discover new releases.
+# Arcana Musica
 
-> The V1 is complete: sign-in, the listening history (ListenBrainz and Google Takeout), band pages, the library (ratings, tags, owned albums), the constellation of linked bands and discovery (close bands and new releases). [`openspec/specs/`](openspec/specs/) tells how it behaves, and [the backlog](openspec/backlog.md) holds the ideas for what comes next.
+Arcana Musica is a self-hosted music companion for one person. It gathers everything you listen to in one place, from streaming to CDs and vinyl, and keeps what you think of it. It also shows how your bands are linked by the musicians they share, and suggests what to listen to next.
+
+It is a web application made for the phone first, which installs on the home screen. It runs on your own AWS account, without any server to maintain. Its interface is in French.
+
+The V1 is complete. The [specifications](openspec/specs/) tell precisely how it behaves, and the [backlog](openspec/backlog.md) holds the ideas for what comes next (both in French).
 
 ## Screenshots
 
-The interface is in French. The bands, albums and covers below are invented.
+The bands, albums and covers below are invented.
 
 | Listening history | Band page | Discography |
 |---|---|---|
@@ -14,6 +17,86 @@ The interface is in French. The bands, albums and covers below are invented.
 | Library | Constellation | Discovery |
 |---|---|---|
 | ![Owned albums with their ratings and media](docs/screenshots/bibliotheque.png) | ![Map of linked bands, with the musicians that two of them share](docs/screenshots/constellation.png) | ![Bands close to those of the library, to add or dismiss](docs/screenshots/decouverte.png) |
+
+## Features
+
+**Listening history**
+
+- Imports your listens from [ListenBrainz](https://listenbrainz.org/) every hour, past ones included, without duplicates.
+- Imports older YouTube Music listens from a Google Takeout export. The file is read in the browser and never leaves the device: only the listens that you keep are sent.
+- Records the albums that you play on CD, on vinyl or from files.
+- Lists the listens that no source recognises. Correcting one corrects every listen of the same track, past and future.
+
+**Library**
+
+- Fills itself with the bands, albums and tracks that you listen to. You can also add some by hand, to discover later.
+- Keeps your ratings out of 5 by halves, a heart for the tracks you love, a status (to discover, listened, loved), your own tags, and the media you own.
+- Searches by name, and filters by type, status, tag, style and medium.
+
+**Band pages**
+
+- Country, styles, short summary from Wikipedia, and a link that searches YouTube Music.
+- Current and former members, with their roles and periods.
+- Albums with their covers, apart from EPs, singles, live albums and compilations.
+
+**Constellation**
+
+- A map of your bands, where two bands are linked as soon as they share a musician. Touch a link to see who, and when.
+- Filters by style, and can add the side projects that are not in your library.
+- The same links are available as a list, for screen readers.
+
+**Discovery**
+
+- Suggests bands close to those you love, rate well or play most, and tells which ones led to each suggestion.
+- Lists the albums and EPs of your bands released in the last 90 days, or announced.
+
+## How it works
+
+```mermaid
+flowchart LR
+  player["Music player"] --> lb["ListenBrainz"]
+  takeout["Google Takeout file"] --> app
+  lb -->|every hour| sync["Synchronisation"]
+  sync --> db[("Database")]
+  sync -->|what is missing| queue["Queue"]
+  queue --> enrich["Enrichment"]
+  sources["MusicBrainz<br/>Wikidata<br/>Wikipedia"] --> enrich
+  enrich --> db
+  db <--> api["API"]
+  api <--> app["Web application"]
+```
+
+1. **Collect.** Your music player reports what you play to ListenBrainz. Every hour, a job reads the new listens, going a few days back to catch those that arrived late.
+2. **Identify.** Each listen only holds an artist and a title. ListenBrainz, then MusicBrainz, turn them into a known band, album and track.
+3. **Enrich.** What is missing about a band goes through a queue: members, other bands of its musicians, albums, summary. MusicBrainz allows one request per second, so a large library takes a while the first time. The application stays usable meanwhile.
+4. **Suggest.** Once a day, the same job looks for close bands and new releases on ListenBrainz.
+5. **Show.** The API puts the library, the constellation and the suggestions together when you open them, from what is stored.
+
+Two rules shape the whole design:
+
+- **What you type is never overwritten.** Ratings, tags, statuses, owned media and corrections are stored apart from the data of the sources. The jobs never write there, and tests check it.
+- **The sources are spared.** They are free and shared by everyone, so their answers are reused for 30 days before being asked again, at the pace they allow.
+
+## Technical environment
+
+| Part | Technologies |
+|---|---|
+| Web application | React 19, TypeScript, Vite, installable (PWA). Cytoscape.js and d3-force draw the constellation |
+| API and jobs | Python 3.14 on AWS Lambda (Arm), behind an API Gateway HTTP API |
+| Data | DynamoDB, a single table, restorable to any moment of the last 35 days |
+| Background work | EventBridge Scheduler for the hourly job, SQS for the enrichment queue |
+| Sign-in | Amazon Cognito: a single account, password and one-time code, no sign-up |
+| Delivery | CloudFront in front of a private S3 bucket and of the API, Route 53 for the address |
+| Infrastructure | AWS CDK in Python, with a budget alert by e-mail |
+| Tests | pytest and moto, Vitest and Testing Library, Playwright |
+| Quality | Ruff, mypy, ESLint, Gitleaks, GitHub Actions |
+| Specifications | [OpenSpec](https://github.com/Fission-AI/OpenSpec) |
+
+External services: [ListenBrainz](https://listenbrainz.org/), [MusicBrainz](https://musicbrainz.org/), [Wikidata](https://www.wikidata.org/), [Wikipedia](https://www.wikipedia.org/) and the [Cover Art Archive](https://coverartarchive.org/).
+
+To host it, you need an AWS account, a domain name whose DNS zone is in Route 53, and a ListenBrainz account that your music player reports to. The [deployment guide](docs/deploiement.md) (in French) gives every step. Deployments are run from your computer: GitHub has no access to AWS.
+
+The reasons behind these choices are in the [design of the V1](openspec/changes/archive/2027-01-01-v1-arcana-musica/design.md) (in French).
 
 ## Repository layout
 
@@ -88,10 +171,6 @@ Each test names the OpenSpec scenarios it covers (`covers({ ratings: ['Cœur act
 To look for tests that fail at random, run the "Repeat tests" workflow from the Actions tab of GitHub: it runs all of them ten times.
 
 They do not cover what only exists once deployed: the real sign-in page and its second factor, CloudFront, the AWS permissions, and the answers of the real services.
-
-## This repository is public
-
-Never commit a secret, an AWS account ID, a private domain name, a user name or real listening data. Private values go in `.env`, which Git ignores. Gitleaks blocks known secret formats before each commit, but it cannot recognise a domain name or a listening history: review what you commit.
 
 ## License
 
