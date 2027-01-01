@@ -2,10 +2,10 @@
 
 ## 1. Version et mises à jour en attente dans le menu
 
-- [ ] 1.1 Afficher dans le menu le numéro de version et la date de la livraison ; vérifier par tests, et que deux constructions du même code donnent le même fichier
-- [ ] 1.2 Tenir à jour le temps moyen des tâches de fond et ajouter la route qui rend le nombre de mises à jour en attente et la durée estimée ; vérifier par tests
-- [ ] 1.3 Afficher cette indication à l'ouverture du menu ; vérifier par tests les trois scénarios de « Mises à jour en attente »
-- [ ] 1.4 Écrire les tests e2e du groupe 1 ; vérifier que les scénarios de « Version affichée » et de « Mises à jour en attente » sont couverts
+- [x] 1.1 Afficher dans le menu le numéro de version et la date de la livraison ; vérifier par tests, et que deux constructions du même code donnent le même fichier
+- [x] 1.2 Tenir à jour le temps moyen des tâches de fond et ajouter la route qui rend le nombre de mises à jour en attente et la durée estimée ; vérifier par tests
+- [x] 1.3 Afficher cette indication à l'ouverture du menu ; vérifier par tests les trois scénarios de « Mises à jour en attente »
+- [x] 1.4 Écrire les tests e2e du groupe 1 ; vérifier que les scénarios de « Version affichée » et de « Mises à jour en attente » sont couverts
 - [ ] 1.5 Déployer après lecture de `cdk diff` et accord ; vérifier en production la version affichée, et faire constater à l'utilisateur que la mise à jour arrive seule sur son téléphone
 
 ## 2. Panneaux de choix

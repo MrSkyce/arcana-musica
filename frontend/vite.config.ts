@@ -1,8 +1,19 @@
+import { execFileSync } from 'node:child_process';
+
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
+import { version } from './package.json';
+
+// Not the time of the build: the same code must always give the same files.
+const released = execFileSync('git', ['log', '-1', '--format=%cI', '--', '.'], {
+  cwd: import.meta.dirname,
+  encoding: 'utf8',
+}).trim();
+
 export default defineConfig({
+  define: { __VERSION__: JSON.stringify(version), __RELEASED__: JSON.stringify(released) },
   plugins: [
     react(),
     VitePWA({

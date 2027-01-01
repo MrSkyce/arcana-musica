@@ -567,7 +567,7 @@ button.icon-link {
   position: relative;
 }
 
-.menu ul {
+.menu > div {
   position: absolute;
   /* Above a notice. */
   z-index: 2;
@@ -580,7 +580,27 @@ button.icon-link {
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   background: var(--surface);
+}
+
+.menu ul {
+  margin: 0;
+  padding: 0;
   list-style: none;
+}
+
+.about {
+  /* The longest line of the menu stays one of the actions. */
+  width: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem 1rem 0.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.about p {
+  margin: 0;
 }
 
 .menu li > * {

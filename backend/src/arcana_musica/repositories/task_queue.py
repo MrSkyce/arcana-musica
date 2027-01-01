@@ -36,9 +36,13 @@ class SqsTaskQueue:
                 raise RuntimeError("Some tasks were not queued")
 
     def is_empty(self) -> bool:
+        return self.size() == 0
+
+    def size(self) -> int:
+        """Approximate, with the task that is running."""
         names = ["ApproximateNumberOfMessages", "ApproximateNumberOfMessagesNotVisible"]
         response = self._client.get_queue_attributes(QueueUrl=self._url, AttributeNames=names)
-        return all(int(response["Attributes"][name]) == 0 for name in names)
+        return sum(int(response["Attributes"][name]) for name in names)
 
 
 def encode(task: Task) -> str:

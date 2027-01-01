@@ -22,6 +22,8 @@ from cloud import Cloud
 
 DIST = Path(__file__).parents[2] / "frontend" / "dist"
 CLIENT_ID = "e2e"
+# The only date of this form in the site.
+RELEASED = re.compile(rb"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -131,7 +133,7 @@ class SignIn(Handler):
             case "previous-rules":
                 self.cloud.forget_matches()
             case "publish":
-                Site.publish(body["name"])
+                Site.publish(body["name"], body.get("released"))
             case "end-sessions":
                 self.access.clear()
                 self.refresh.clear()
@@ -161,13 +163,12 @@ class Site(Handler):
     ]
 
     @classmethod
-    def publish(cls, name: str) -> None:
+    def publish(cls, name: str, released: str | None) -> None:
         """A new version: its main script has another name, as after any change."""
         page = cls.built["/index.html"]
         script = re.findall(rb"/assets/(index-[^\"]+)\.js", page)[0]
         revision = md5(page, usedforsecurity=False).hexdigest().encode()
-        # The old scripts stay, for the pages that still run the old version.
-        cls.files = cls.files | {
+        new = {
             path.replace(script.decode(), name): content.replace(script, name.encode()).replace(
                 revision, name.encode()
             )
@@ -175,6 +176,11 @@ class Site(Handler):
             else content
             for path, content in cls.built.items()
         }
+        if released:
+            main = f"/assets/{name}.js"
+            new[main] = RELEASED.sub(released.encode(), new[main])
+        # The old scripts stay, for the pages that still run the old version.
+        cls.files = cls.files | new
 
     def handle_request(self) -> None:
         path = urlsplit(self.path).path

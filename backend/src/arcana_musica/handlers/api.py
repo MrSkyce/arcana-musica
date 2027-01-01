@@ -41,6 +41,7 @@ from arcana_musica.repositories.listens import ListenRepository
 from arcana_musica.repositories.matches import AttachmentReader, CorrectionRepository
 from arcana_musica.repositories.request_slots import RequestSlots
 from arcana_musica.repositories.sync_state import SyncStateRepository
+from arcana_musica.repositories.task_pace import TaskPace
 from arcana_musica.repositories.task_queue import SqsTaskQueue
 
 PAGE_SIZE = 50
@@ -282,6 +283,13 @@ def get_tracks(event: Event, services: Services) -> Response:
     return answer(200, {"tracks": library.show_tracks(mbid, tracks, shelf, elsewhere)})
 
 
+def get_updates(_event: Event, services: Services) -> Response:
+    """What the background job still has to read, and about how long it will take."""
+    waiting = services.queue.size()
+    seconds = waiting * services.pace.milliseconds() // 1000
+    return answer(200, {"waiting": waiting, "seconds": seconds})
+
+
 def get_unmatched(_event: Event, services: Services) -> Response:
     attachments = services.attachments.all()
     groups: dict[str, list[Listen]] = {}
@@ -510,6 +518,7 @@ ROUTES: dict[str, Callable[[Event, Services], Response]] = {
     "GET /api/discovery": discovery.get_discovery,
     "PUT /api/discovery/artists/{id}": discovery.put_artist,
     "GET /api/search": library.search,
+    "GET /api/updates": get_updates,
     "GET /api/sync": get_sync,
     "POST /api/sync": post_sync,
     "POST /api/imports/takeout": post_takeout,
@@ -557,6 +566,7 @@ def _services() -> Services:
             attempts=INTERACTIVE_ATTEMPTS,
         ),
         SqsTaskQueue(boto3.client("sqs"), os.environ["QUEUE_URL"]),
+        TaskPace(table),
         lambda: int(time.time()),
     )
 

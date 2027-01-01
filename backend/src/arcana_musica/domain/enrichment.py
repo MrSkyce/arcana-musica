@@ -122,6 +122,8 @@ class ArtistStore(Protocol):
 class TaskQueue(Protocol):
     def send(self, tasks: Iterable[Task]) -> None: ...
 
+    def size(self) -> int: ...
+
 
 def plan(
     names: Iterable[TrackName],

@@ -19,6 +19,7 @@ from arcana_musica.repositories.library import LibraryRepository
 from arcana_musica.repositories.listens import ListenRepository
 from arcana_musica.repositories.matches import AttachmentReader, CorrectionRepository
 from arcana_musica.repositories.sync_state import SyncStateRepository
+from arcana_musica.repositories.task_pace import TaskPace
 
 type Event = dict[str, Any]
 type Response = dict[str, Any]
@@ -43,6 +44,7 @@ class Services:
     genres: GenreRepository
     musicbrainz: MusicBrainz
     queue: TaskQueue
+    pace: TaskPace
     clock: Callable[[], int]
 
 
