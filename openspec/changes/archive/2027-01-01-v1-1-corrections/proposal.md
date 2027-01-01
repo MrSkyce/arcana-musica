@@ -37,7 +37,7 @@ Aucune.
 ## Impact
 
 - **Frontend** : navigation de toutes les fiches, fiche d'un groupe, écoutes non reconnues, écran de correction, nouvel écran des corrections, menu.
-- **API** : nouvelles routes pour l'effacement, la correction d'un groupe ou d'un album, la liste des corrections et leur annulation ; la fiche d'un groupe rend des morceaux au lieu d'écoutes.
+- **API** : nouvelles routes pour l'effacement, la liste des corrections et leur annulation ; la route de correction existante accepte aussi un groupe ou un album ; la fiche d'un groupe rend des morceaux au lieu d'écoutes.
 - **Tâches de fond** : nouvelle recherche des morceaux non reconnus dont l'artiste porte un nom de chaîne, et des morceaux d'un groupe corrigé.
 - **Données** : nouveaux éléments dans la table existante, sans migration. Aucune écoute n'est supprimée de la table.
 - **Infrastructure** : les nouvelles routes seulement ; aucun nouveau service AWS, aucune nouvelle dépendance.

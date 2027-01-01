@@ -44,9 +44,9 @@
 
 ## 5. Contrôle d'ensemble
 
-- [ ] 5.1 Faire dérouler par l'utilisateur, sur son téléphone, les six corrections ; noter et traiter les écarts
-- [ ] 5.2 Lancer la répétition des tests sur GitHub Actions ; vérifier que les 10 passages réussissent
-- [ ] 5.3 Mettre à jour le README et ses captures si un écran montré a changé ; vérifier qu'aucune donnée réelle n'y figure
+- [x] 5.1 Faire dérouler par l'utilisateur, sur son téléphone, les six corrections ; noter et traiter les écarts
+- [x] 5.2 Lancer la répétition des tests sur GitHub Actions ; vérifier que les 10 passages réussissent
+- [x] 5.3 Mettre à jour le README et ses captures si un écran montré a changé ; vérifier qu'aucune donnée réelle n'y figure
 
 ## Workflow follow-up
 

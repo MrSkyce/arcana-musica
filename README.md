@@ -4,7 +4,7 @@ Arcana Musica is a self-hosted music companion for one person. It gathers everyt
 
 It is a web application made for the phone first, which installs on the home screen. It runs on your own AWS account, without any server to maintain. Its interface is in French.
 
-The V1 is complete. The [specifications](openspec/specs/) tell precisely how it behaves, and the [backlog](openspec/backlog.md) holds the ideas for what comes next (both in French).
+Version 1.1 is complete. The [specifications](openspec/specs/) tell precisely how it behaves, and the [backlog](openspec/backlog.md) holds the ideas for what comes next (both in French).
 
 ## Screenshots
 
@@ -12,7 +12,7 @@ The bands, albums and covers below are invented.
 
 | Listening history | Band page | Discography |
 |---|---|---|
-| ![Listens of the day, with hearts](docs/screenshots/ecoutes.png) | ![Summary, rating and tags of a band](docs/screenshots/groupe.png) | ![Albums of a band with their covers, and its listens](docs/screenshots/albums.png) |
+| ![Listens of the day, with hearts](docs/screenshots/ecoutes.png) | ![Summary, rating and tags of a band](docs/screenshots/groupe.png) | ![Albums of a band with their covers, and its listens by track](docs/screenshots/albums.png) |
 
 | Library | Constellation | Discovery |
 |---|---|---|
@@ -25,19 +25,24 @@ The bands, albums and covers below are invented.
 - Imports your listens from [ListenBrainz](https://listenbrainz.org/) every hour, past ones included, without duplicates.
 - Imports older YouTube Music listens from a Google Takeout export. The file is read in the browser and never leaves the device: only the listens that you keep are sent.
 - Records the albums that you play on CD, on vinyl or from files.
-- Lists the listens that no source recognises. Correcting one corrects every listen of the same track, past and future.
+- Lists the listens that no source recognises, with a search. You can correct a track or erase it, for all its listens, past and future.
+- Corrects the name of a band or the album of a track everywhere at once, by choosing the right one in MusicBrainz.
+- Keeps every correction and erasure in one list, where each can be undone.
 
 **Library**
 
 - Fills itself with the bands, albums and tracks that you listen to. You can also add some by hand, to discover later.
 - Keeps your ratings out of 5 by halves, a heart for the tracks you love, a status (to discover, listened, loved), your own tags, and the media you own.
+- Leaves out the musicians who are only guests on the tracks of others. Searching their name still finds these tracks.
 - Searches by name, and filters by type, status, tag, style and medium.
 
 **Band pages**
 
 - Country, styles, short summary from Wikipedia, and a link that searches YouTube Music.
-- Current and former members, with their roles and periods.
+- Current and former members, with their roles and periods, their stage names and their other bands.
+- The real name of a solo artist, and the projects linked to a band or an artist.
 - Albums with their covers, apart from EPs, singles, live albums and compilations.
+- Your listens of the band, track by track.
 
 **Constellation**
 

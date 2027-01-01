@@ -43,6 +43,11 @@ Le système SHALL indiquer les musiciens à l'origine d'un lien et donner accès
 - **WHEN** l'utilisateur touche un groupe
 - **THEN** ses liens directs sont mis en évidence et un accès à sa fiche est proposé
 
+#### Scenario: Nom de scène
+- **WHEN** un musicien commun à deux groupes porte aussi un nom de scène dans un autre groupe
+- **THEN** il s'affiche sous le nom que lui donnent les deux groupes reliés
+- **AND** si ces deux groupes lui donnent des noms différents, les deux noms s'affichent
+
 ### Requirement: Filtre par style
 Le système SHALL permettre de limiter le graphe à un ou plusieurs styles. Le style d'un projet parallèle n'étant pas connu, le filtre porte sur les groupes de la bibliothèque.
 
