@@ -3,6 +3,18 @@ Arcana Musica: a self-hosted music companion. Track what you listen to (streamin
 
 > The V1 is complete: sign-in, the listening history (ListenBrainz and Google Takeout), band pages, the library (ratings, tags, owned albums), the constellation of linked bands and discovery (close bands and new releases). [`openspec/specs/`](openspec/specs/) tells how it behaves, and [the backlog](openspec/backlog.md) holds the ideas for what comes next.
 
+## Screenshots
+
+The interface is in French. The bands, albums and covers below are invented.
+
+| Listening history | Band page | Discography |
+|---|---|---|
+| ![Listens of the day, with hearts](docs/screenshots/ecoutes.png) | ![Summary, rating and tags of a band](docs/screenshots/groupe.png) | ![Albums of a band with their covers, and its listens](docs/screenshots/albums.png) |
+
+| Library | Constellation | Discovery |
+|---|---|---|
+| ![Owned albums with their ratings and media](docs/screenshots/bibliotheque.png) | ![Map of linked bands, with the musicians that two of them share](docs/screenshots/constellation.png) | ![Bands close to those of the library, to add or dismiss](docs/screenshots/decouverte.png) |
+
 ## Repository layout
 
 | Folder | Content |
