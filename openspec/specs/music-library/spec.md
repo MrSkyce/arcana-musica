@@ -25,7 +25,7 @@ Le système SHALL permettre de rechercher un groupe ou un album et de l'ajouter 
 - **THEN** aucun doublon n'est créé et la fiche existante s'ouvre
 
 ### Requirement: Statut
-Le système SHALL donner à chaque groupe, album et morceau un statut parmi « à découvrir », « écouté » et « adoré ». Sans choix de l'utilisateur, le statut est « écouté » s'il existe au moins une écoute, « à découvrir » sinon.
+Le système SHALL donner à chaque groupe, album et morceau un statut parmi « à découvrir », « écouté » et « adoré ». Sans choix de l'utilisateur, le statut est « écouté » s'il existe au moins une écoute ou, pour un morceau, si son album est marqué écouté par l'utilisateur ; il est « à découvrir » sinon.
 
 #### Scenario: Statut par défaut après écoute
 - **WHEN** un élément sans statut choisi reçoit sa première écoute
@@ -51,7 +51,7 @@ Le système SHALL permettre d'ajouter et de retirer des tags libres sur un group
 - **THEN** le tag existant est réutilisé
 
 ### Requirement: Recherche et filtres
-Le système SHALL permettre de chercher dans la bibliothèque par nom et de la filtrer par type, statut, tag, style et possession.
+Le système SHALL permettre de chercher dans la bibliothèque par nom et de la filtrer par type, statut, tag, style et possession. Le style se choisit par famille ou sous-famille de genres, puis, si l'utilisateur le souhaite, par genre précis.
 
 #### Scenario: Filtres combinés
 - **WHEN** l'utilisateur filtre les albums « adorés » portant un tag donné
@@ -64,6 +64,22 @@ Le système SHALL permettre de chercher dans la bibliothèque par nom et de la f
 #### Scenario: Aucun résultat
 - **WHEN** aucun élément ne correspond
 - **THEN** le système l'indique et propose d'effacer les filtres
+
+#### Scenario: Filtre par famille
+- **WHEN** l'utilisateur choisit une famille ou une sous-famille dans le menu des styles
+- **THEN** seuls les éléments dont un groupe en relève s'affichent
+
+#### Scenario: Ordre des familles
+- **WHEN** l'utilisateur ouvre le menu des styles
+- **THEN** Metal est en tête avec ses sous-familles, puis viennent les autres familles ; sous-familles et familles vont de la plus fournie à la moins fournie, chacune avec son nombre de groupes ; une famille sans groupe n'apparaît pas
+
+#### Scenario: Genre précis
+- **WHEN** l'utilisateur a choisi une famille, puis un genre de cette famille
+- **THEN** seuls les éléments de ce genre s'affichent
+
+#### Scenario: Changement de famille
+- **WHEN** l'utilisateur change de famille après avoir choisi un genre précis
+- **THEN** le genre précis est retiré du filtre
 
 ### Requirement: Musiciens invités
 Le système SHALL laisser hors de la bibliothèque un musicien qui n'est présent que comme invité sur les morceaux d'autres artistes. La constellation et la découverte, qui partent des groupes de la bibliothèque, MUST suivre la même règle. Un groupe invité n'est pas concerné, ni un artiste dont la nature n'est pas encore connue.
@@ -83,3 +99,26 @@ Le système SHALL laisser hors de la bibliothèque un musicien qui n'est présen
 #### Scenario: Invité choisi
 - **WHEN** l'utilisateur ajoute l'invité à la bibliothèque, ou lui donne une note, un statut ou un tag
 - **THEN** l'invité figure dans la bibliothèque et dans la constellation
+
+### Requirement: Pistes d'un album marqué écouté
+Quand l'utilisateur donne à un album le statut « écouté » ou « adoré », le système SHALL afficher « écouté » ses pistes sans statut choisi, aussi longtemps que l'album garde l'un de ces statuts. Ces pistes MUST NOT entrer dans la bibliothèque de ce seul fait.
+
+#### Scenario: Album marqué écouté
+- **WHEN** l'utilisateur donne le statut « écouté » à un album dont certaines pistes n'ont aucune écoute
+- **THEN** toutes ses pistes sans statut choisi s'affichent « écouté »
+
+#### Scenario: Piste au statut choisi
+- **WHEN** une piste de cet album a déjà un statut choisi, comme « adoré »
+- **THEN** elle le garde
+
+#### Scenario: Album qui n'est plus marqué écouté
+- **WHEN** l'utilisateur passe ensuite l'album à « à découvrir » ou retire son statut
+- **THEN** chaque piste retrouve le statut qu'elle avait avant
+
+#### Scenario: Album écouté en partie
+- **WHEN** un album est « écouté » par défaut, du fait d'une seule de ses pistes, sans choix de l'utilisateur
+- **THEN** ses autres pistes restent « à découvrir »
+
+#### Scenario: Pistes jamais écoutées
+- **WHEN** l'utilisateur marque « écouté » un album dont aucune piste n'a été écoutée ni notée
+- **THEN** l'album figure dans la bibliothèque, mais pas ses pistes

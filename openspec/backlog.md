@@ -1,10 +1,10 @@
 # Backlog
 
-Idées retenues, à spécifier dans un prochain changement OpenSpec. Les versions 1.0 et 1.1 sont archivées, rien ici n'en fait partie.
-
-Les familles de genres et les pistes d'un album écouté sont sorties de cette liste : elles sont spécifiées dans le changement `v1-2-genres-and-albums`.
+Idées retenues, à spécifier dans un prochain changement OpenSpec. Les versions 1.0, 1.1 et 1.2 sont archivées, rien ici n'en fait partie.
 
 La version 1.1 a apporté les corrections issues des premiers jours d'usage. En restent exclus : saisir un nom libre pour un groupe ou un album absent de MusicBrainz, et effacer une écoute reconnue.
+
+La version 1.2 a apporté les familles de genres, les pistes qui suivent leur album et la mise à jour automatique de l'application.
 
 ## Vérification restante de la V1
 

@@ -4,7 +4,7 @@ Arcana Musica is a self-hosted music companion for one person. It gathers everyt
 
 It is a web application made for the phone first, which installs on the home screen. It runs on your own AWS account, without any server to maintain. Its interface is in French.
 
-Version 1.1 is complete. The [specifications](openspec/specs/) tell precisely how it behaves, and the [backlog](openspec/backlog.md) holds the ideas for what comes next (both in French).
+Version 1.2 is complete. The [specifications](openspec/specs/) tell precisely how it behaves, and the [backlog](openspec/backlog.md) holds the ideas for what comes next (both in French).
 
 ## Screenshots
 
