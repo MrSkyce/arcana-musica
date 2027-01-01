@@ -311,6 +311,23 @@ def test_releases_of_the_library_only(world: World) -> None:
     }
 
 
+def test_a_guest_is_not_a_band_of_the_library(world: World) -> None:
+    title = "Duo"
+    match = Match("duo", title, (credit(PHARES), credit(BRUME)))
+    world.api.matches.save(TrackName("Duo", title), match, NOON)
+    world.api.services.listens.save([listen(NOON, title, artist="Duo")])
+    world.api.services.catalog.save_member(Artist(BRUME, NAMES[BRUME], True), NOON)
+    world.source.new = [release("guest", artists=(BRUME,))]
+    world.job()
+
+    shown = world.shown()
+
+    assert BRUME not in world.source.asked
+    assert shown["releases"] == []
+    # Not in the library: it may be proposed.
+    assert BRUME in [artist["id"] for artist in shown["artists"]]
+
+
 def test_the_discography_completes_the_releases_without_duplicates(world: World) -> None:
     albums = [
         Album("both", "Horizon", "album", "2025-06-10"),

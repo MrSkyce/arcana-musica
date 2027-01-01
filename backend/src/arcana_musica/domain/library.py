@@ -1,6 +1,6 @@
 """The bands, albums and tracks of the user, with what they think of them."""
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Container, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal, get_args
 
@@ -130,12 +130,17 @@ class Library:
         self._attachments = attachments
         self._entries = self._gather(entries.values())
         self._items: dict[Key, Item] = {}
+        self._signing: set[str] = set()
+        """The artists of an album, or the first ones of a track. The others are guests."""
         for listen in sorted(listens, key=lambda listen: listen.key, reverse=True):
             for item in self._heard(listen):
                 item.listens.append(listen)
+                self._sign(item)
         for entry in self._entries.values():
             if entry.is_kept or entry.key in self._items:
-                self._item(entry.kind, entry.id, entry.name, entry.artists).entry = entry
+                item = self._item(entry.kind, entry.id, entry.name, entry.artists)
+                item.entry = entry
+                self._sign(item)
 
     def get(self, kind: Kind, identifier: str) -> Item | None:
         return self._items.get((kind, identifier))
@@ -147,6 +152,20 @@ class Library:
 
     def items(self) -> Iterable[Item]:
         return self._items.values()
+
+    def shown(self, people: Container[str]) -> list[Item]:
+        """Without the musicians who are only guests on the tracks of others.
+
+        `people` are the artists known to be a person. Anything typed about a guest keeps them.
+        """
+        return [
+            item
+            for item in self._items.values()
+            if item.kind != "artist"
+            or item.id in self._signing
+            or item.id not in people
+            or (item.entry and item.entry.is_kept)
+        ]
 
     def heard_of(self, artist_id: str) -> list[tuple[Item, list[Listen]]]:
         """The tracks heard of an artist, and the albums heard as a whole, each with its listens.
@@ -212,11 +231,16 @@ class Library:
                 yield self._item("album", match.release_group_mbid, match.album, artists[:1])
         elif attachment and attachment.artist:
             artists = self._current([attachment.artist])
+            self._signing.update(artist.mbid for artist in artists)
         else:
             return
         for artist in artists:
             if artist.mbid:
                 yield self._item("artist", artist.mbid, artist.name, ())
+
+    def _sign(self, item: Item) -> None:
+        signed = item.artists[:1] if item.kind == "track" else item.artists
+        self._signing.update(artist.mbid for artist in signed)
 
     def _item(self, kind: Kind, identifier: str, name: str, artists: tuple[Credit, ...]) -> Item:
         return self._items.setdefault((kind, identifier), Item(kind, identifier, name, artists))

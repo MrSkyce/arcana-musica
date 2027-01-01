@@ -1,6 +1,7 @@
 """Bands to discover and new releases."""
 
 import logging
+from collections.abc import Iterable
 from typing import Any
 
 from arcana_musica.connectors.listenbrainz import ListenBrainzDiscovery
@@ -13,7 +14,7 @@ from arcana_musica.domain.discovery import (
     propose,
     rank_seeds,
 )
-from arcana_musica.domain.library import Library
+from arcana_musica.domain.library import Item, Library
 from arcana_musica.handlers import library
 from arcana_musica.handlers.http import (
     Event,
@@ -46,13 +47,14 @@ def update(table: Any, source: ListenBrainzDiscovery, now: int) -> None:
     catalog = CatalogRepository(table)
     records = catalog.everything()
     attachments = AttachmentReader(table).all()
+    outline = outline_of(records)
     shelf = Library(
         LibraryRepository(table).all(),
         ListenRepository(table).everything(),
         attachments,
-        outline_of(records).merged,
+        outline.merged,
         attachments.albums,
-    )
+    ).shown(outline.people)
     bands = _bands(shelf)
     if not bands:
         # The first bands will not have to wait until tomorrow.
@@ -67,18 +69,19 @@ def update(table: Any, source: ListenBrainzDiscovery, now: int) -> None:
         for album in albums
         if album.released and album.kind in KINDS and is_current(album.released, day_of(now))
     ]
-    if explore(source, store, rank_seeds(shelf.items()), bands, discographies, now):
+    if explore(source, store, rank_seeds(shelf), bands, discographies, now):
         store.save_update(now)
         logger.info("Discovery updated")
 
 
 def get_discovery(_event: Event, services: Services) -> Response:
-    shelf, outline = library.load(services)
+    everything, outline = library.load(services)
+    shelf = everything.shown(outline.people)
     bands = _bands(shelf)
     today = day_of(services.clock())
     proposals = propose(
         {mbid: similar.artists for mbid, similar in services.discovery.similar().items()},
-        rank_seeds(shelf.items()),
+        rank_seeds(shelf),
         bands,
         services.dismissals.all(),
         outline.merged,
@@ -119,8 +122,8 @@ def put_artist(event: Event, services: Services) -> Response:
     return answer(200, {})
 
 
-def _bands(shelf: Library) -> dict[str, str]:
-    return {item.id: item.name for item in shelf.items() if item.kind == "artist"}
+def _bands(shelf: Iterable[Item]) -> dict[str, str]:
+    return {item.id: item.name for item in shelf if item.kind == "artist"}
 
 
 def _release(release: Release, bands: dict[str, str], merged: Any) -> dict[str, Any]:

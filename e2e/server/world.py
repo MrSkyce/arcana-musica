@@ -110,6 +110,7 @@ ALBUMS = (
     Album("Les Phares Imaginaires", "Tempête en public", "1993", ("Marée basse",), ("Live",)),
     Album("Nocturne Plastique", "Néons", "2004", ("Néon un", "Néon deux")),
     Album("Ada Corail", "Seule en mer", "2010", ("Récif",)),
+    Album("Dora Quille", "Phare à vue", "2012", ("Lanterne",)),
     Album("Les Inconnus du Quai", "Sans attache", "2015", ("Amarre",)),
     Album("Rafiot Sonore", "Douze escales", "2006", ESCALES),
     Album("Bureau des Brumes", "Guichet", "2011", ("Tampon", "Formulaire")),
@@ -117,6 +118,8 @@ ALBUMS = (
     # Too old for the announcements, which cover a few days.
     Album("Cargo Fantôme", "Soute", TWO_MONTHS_AGO, ("Cale",)),
 )
+# By track: a musician who only plays on it.
+GUESTS = {"Reprendre": "Dora Quille"}
 CLOSE = {
     "Les Phares Imaginaires": ("Brume Électrique", "Cargo Fantôme", "Nocturne Plastique"),
     "Nocturne Plastique": ("Cargo Fantôme",),
@@ -188,7 +191,12 @@ class World:
             }
             return {
                 recording: {
-                    "artist": {"artists": [{"artist_mbid": mbid(album.band), "name": album.band}]},
+                    "artist": {
+                        "artists": [
+                            {"artist_mbid": mbid(name), "name": name}
+                            for name in _artists(album, track)
+                        ]
+                    },
                     "recording": {"name": track},
                     "release": {"release_group_mbid": album.id, "name": album.title},
                 }
@@ -357,8 +365,15 @@ def _release(band: str, title: str, kind: str, days: int) -> dict[str, Any]:
     }
 
 
-def _credit(album: Album) -> list[dict[str, Any]]:
-    return [{"name": album.band, "artist": {"id": mbid(album.band), "name": album.band}}]
+def _artists(album: Album, track: str = "") -> list[str]:
+    return [album.band, *([GUESTS[track]] if track in GUESTS else [])]
+
+
+def _credit(album: Album, track: str = "") -> list[dict[str, Any]]:
+    return [
+        {"name": name, "artist": {"id": mbid(name), "name": name}}
+        for name in _artists(album, track)
+    ]
 
 
 def _group(album: Album) -> dict[str, Any]:
@@ -396,7 +411,7 @@ def _recordings() -> list[dict[str, Any]]:
                     "id": album.recording(track),
                     "title": track,
                     "score": 100,
-                    "artist-credit": _credit(album),
+                    "artist-credit": _credit(album, track),
                     "releases": [],
                 },
             )
