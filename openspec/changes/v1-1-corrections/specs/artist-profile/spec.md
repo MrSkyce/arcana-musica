@@ -1,0 +1,37 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Rôles en français
+Le système SHALL afficher en français les rôles des musiciens, sur la fiche d'un groupe comme dans la constellation. Un rôle sans traduction connue SHALL être affiché tel que la source le donne.
+
+#### Scenario: Instrument à membrane
+- **WHEN** la source indique « membranophone » pour un musicien
+- **THEN** son rôle affiché est « batterie »
+
+#### Scenario: Rôles de même traduction
+- **WHEN** deux rôles d'un musicien ont la même traduction
+- **THEN** elle n'est affichée qu'une fois
+
+#### Scenario: Rôle inconnu
+- **WHEN** la source donne un rôle que le système ne sait pas traduire
+- **THEN** il est affiché tel quel
+
+### Requirement: Écoutes du groupe par morceau
+La fiche SHALL indiquer le nombre total d'écoutes du groupe et lister les morceaux écoutés, du plus récemment écouté au plus ancien, avec pour chacun son nombre d'écoutes et la date de la dernière. Tous les morceaux écoutés SHALL être accessibles depuis la fiche.
+
+#### Scenario: Morceau écouté plusieurs fois
+- **WHEN** un morceau a été écouté cinq fois
+- **THEN** il occupe une seule ligne, qui indique 5 écoutes et la date de la dernière
+
+#### Scenario: Nombreux morceaux
+- **WHEN** plus de 10 morceaux du groupe ont été écoutés
+- **THEN** les 10 premiers s'affichent, avec un bouton qui indique le nombre de morceaux restants et les affiche
+
+#### Scenario: Total cohérent
+- **WHEN** tous les morceaux sont affichés
+- **THEN** la somme de leurs écoutes est égale au total annoncé, albums écoutés en entier compris
+
+#### Scenario: Accès au morceau
+- **WHEN** l'utilisateur touche un morceau reconnu de cette liste
+- **THEN** la fiche du morceau s'ouvre
