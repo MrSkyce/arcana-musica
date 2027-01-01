@@ -1,5 +1,6 @@
 """Links listens to known tracks, then completes their artists, one task at a time."""
 
+import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import batched
@@ -13,6 +14,10 @@ FRESH_SECONDS = 30 * DAY
 BATCH_SIZE = 50
 # Waiting helps for these failures only.
 TEMPORARY = frozenset({"unavailable", "rate_limited"})
+# To increase when more tracks can be found: those that were not are then searched again.
+MATCH_RULES = 2
+# What YouTube adds to the name of an artist.
+CHANNEL = re.compile(r"(?:[\s(\[|-]+official(?:\s+channel)?[)\]]?|\s*vevo)\s*$", re.IGNORECASE)
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,10 +60,14 @@ class Attachment:
     match: Match | None
     checked_at: int
     corrected: bool = False
+    rules: int = MATCH_RULES
+    """Those that were used to search it."""
 
     def is_settled(self, now: int) -> bool:
         """A track that was not found may be added to the source later."""
-        return self.match is not None or now - self.checked_at < FRESH_SECONDS
+        if self.match is not None:
+            return True
+        return self.rules >= MATCH_RULES and now - self.checked_at < FRESH_SECONDS
 
 
 class BatchMatcher(Protocol):
@@ -201,6 +210,9 @@ class Enricher:
 
     def _find_track(self, name: TrackName) -> None:
         match = self._encyclopedia.match(name.artist, name.title)
+        # Only then: it may be the real name of a band.
+        if match is None and (artist := without_channel(name.artist)):
+            match = self._encyclopedia.match(artist, name.title)
         self._matches.save(name, match, self._clock())
         if match:
             self._queue_artists([match])
@@ -240,6 +252,12 @@ class Enricher:
         if artist.mbid != mbid:
             self._artists.save_merge(mbid, artist.mbid, self._clock())
         return artist
+
+
+def without_channel(artist: str) -> str | None:
+    """The name of the artist of an official channel. None for any other name."""
+    name = CHANNEL.sub("", artist).strip()
+    return name if name and name != artist.strip() else None
 
 
 def members_of(artist: Artist) -> tuple[str, ...]:

@@ -7,13 +7,13 @@
 - [x] 1.3 Compléter la traduction des rôles, sans doublon à l'affichage ; vérifier par tests, puis par un total sur la bibliothèque réelle, qu'aucun rôle connu ne reste en anglais
 - [x] 1.4 Rendre par l'API les morceaux écoutés d'un groupe et les afficher sur sa fiche ; vérifier par tests que leur somme égale le total
 - [x] 1.5 Écrire les tests e2e du groupe 1 ; vérifier que chaque nouveau scénario de `artist-profile` et de « Retour à l'écran précédent » est couvert, sauf « Retour après une correction » s'il dépend du groupe 3
-- [ ] 1.6 Déployer après lecture de `cdk diff` et accord ; vérifier sur la bibliothèque réelle le total et la liste d'un groupe très écouté
+- [x] 1.6 Déployer après lecture de `cdk diff` et accord ; vérifier sur la bibliothèque réelle le total et la liste d'un groupe très écouté
 
 ## 2. Chaînes officielles
 
-- [ ] 2.1 Rechercher sans la mention finale quand le nom complet ne donne rien ; vérifier par tests les trois mentions, et qu'un groupe dont c'est le vrai nom est trouvé en premier
-- [ ] 2.2 Enregistrer la version des règles et remettre en file, une seule fois, les morceaux cherchés avec une version plus ancienne ; vérifier par tests
-- [ ] 2.3 Écrire les tests e2e du groupe 2 ; vérifier que les scénarios de « Noms de chaînes officielles » sont couverts
+- [x] 2.1 Rechercher sans la mention finale quand le nom complet ne donne rien ; vérifier par tests les trois mentions, et qu'un groupe dont c'est le vrai nom est trouvé en premier
+- [x] 2.2 Enregistrer la version des règles et remettre en file, une seule fois, les morceaux cherchés avec une version plus ancienne ; vérifier par tests
+- [x] 2.3 Écrire les tests e2e du groupe 2 ; vérifier que les scénarios de « Noms de chaînes officielles » sont couverts
 - [ ] 2.4 Déployer après accord ; vérifier sur la bibliothèque réelle que le nombre de morceaux non reconnus baisse, sans perte d'écoute
 
 ## 3. Effacement et écran des corrections

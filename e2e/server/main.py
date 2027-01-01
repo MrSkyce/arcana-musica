@@ -127,6 +127,8 @@ class SignIn(Handler):
                 self.cloud.run_job(body.get("tasks"))
             case "next-day":
                 self.cloud.forget_discovery_date()
+            case "previous-rules":
+                self.cloud.forget_matches()
             case "end-sessions":
                 self.access.clear()
                 self.refresh.clear()
