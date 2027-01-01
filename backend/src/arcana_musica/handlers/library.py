@@ -1,7 +1,7 @@
 """What the user keeps, rates, tags and owns."""
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Container
 from dataclasses import asdict, replace
 from typing import Any
 from uuid import uuid4
@@ -62,14 +62,25 @@ def load(services: Services, outline: Outline | None = None) -> tuple[Library, O
     return library, outline
 
 
-def personal(kind: Kind, identifier: str, item: Item | None) -> dict[str, Any]:
-    """`status` is null until the user chooses one: the number of listens then decides."""
+def listened_tracks(services: Services, library: Library, but: str = "") -> frozenset[str]:
+    """The tracks of the albums marked as listened, maybe except one."""
+    albums = [album for album in library.albums_listened() if album != but]
+    lists = services.catalog.tracks_of(albums).values()
+    return frozenset(track.mbid for tracks in lists for track in tracks)
+
+
+def personal(
+    kind: Kind, identifier: str, item: Item | None, listened: Container[str] = ()
+) -> dict[str, Any]:
+    """`status` is null until the user chooses one: the default one depends on the rest."""
     entry = item.entry if item else None
+    with_album = kind == "track" and identifier in listened
     return {
         "kind": kind,
         "id": identifier,
         **_typed(entry),
         "listenCount": len(item.listens) if item else 0,
+        **({"albumListened": True} if with_album else {}),
     }
 
 
@@ -84,7 +95,9 @@ def _typed(entry: Entry | None) -> dict[str, Any]:
 
 def get_library(_event: Event, services: Services) -> Response:
     library, outline = load(services)
-    return answer(200, {"items": [_item(item, outline) for item in library.shown(outline.people)]})
+    listened = listened_tracks(services, library)
+    items = [_item(item, outline, listened) for item in library.shown(outline.people)]
+    return answer(200, {"items": items})
 
 
 def get_element(event: Event, services: Services) -> Response:
@@ -93,14 +106,15 @@ def get_element(event: Event, services: Services) -> Response:
     item = library.find(kind, identifier)
     if item is None:
         raise NotFound
-    return answer(200, _item(item, outline))
+    listened = listened_tracks(services, library) if kind == "track" else ()
+    return answer(200, _item(item, outline, listened))
 
 
-def _item(item: Item, outline: Outline) -> dict[str, Any]:
+def _item(item: Item, outline: Outline, listened: Container[str]) -> dict[str, Any]:
     sources = [artist.mbid for artist in item.artists] if item.kind != "artist" else [item.id]
     genres = dict.fromkeys(genre for mbid in sources for genre in outline.genres.get(mbid, ()))
     return {
-        **personal(item.kind, item.id, item),
+        **personal(item.kind, item.id, item, listened),
         "name": item.name,
         "artists": show_credits(item.artists),
         "genres": list(genres),
@@ -344,7 +358,9 @@ def delete_listen(event: Event, services: Services) -> Response:
     return answer(200, {})
 
 
-def show_tracks(album_id: str, tracks: list[Track], library: Library) -> list[dict[str, Any]]:
+def show_tracks(
+    album_id: str, tracks: list[Track], library: Library, listened: Container[str]
+) -> list[dict[str, Any]]:
     """A listen may refer to another recording of the same track: both share their rating."""
     album = library.get("album", album_id)
     keys = {listen.key for listen in album.listens} if album else set()
@@ -357,5 +373,5 @@ def show_tracks(album_id: str, tracks: list[Track], library: Library) -> list[di
     for track in tracks:
         item = library.get("track", track.mbid) or heard.get(track_key("", track.title))
         identifier = item.id if item else track.mbid
-        shown.append(asdict(track) | {"personal": personal("track", identifier, item)})
+        shown.append(asdict(track) | {"personal": personal("track", identifier, item, listened)})
     return shown

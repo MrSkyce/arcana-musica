@@ -30,9 +30,9 @@ export function usePersonal(initial: Personal, named: Named, onSaved?: () => voi
     }
   }
 
-  // The listens may have been counted again since.
-  const { listenCount } = initial;
-  return { personal: { ...personal, listenCount }, error, busy, change };
+  // They may have changed since, and do not depend on what is typed here.
+  const { listenCount, albumListened } = initial;
+  return { personal: { ...personal, listenCount, albumListened }, error, busy, change };
 }
 
 export type Editing = ReturnType<typeof usePersonal>;

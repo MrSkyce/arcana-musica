@@ -20,6 +20,8 @@ export interface Personal extends Typed {
   kind: Kind;
   id: string;
   listenCount: number;
+  /** The user marked the album of this track as listened. */
+  albumListened?: boolean;
 }
 
 export interface Item extends Personal {
@@ -45,9 +47,9 @@ export interface Result extends Named {
 
 export type Changes = Partial<Typed> & { added?: true };
 
-/** Without a choice, the listens decide. */
-export function statusOf({ status, listenCount }: Personal): Status {
-  return status ?? (listenCount > 0 ? 'listened' : 'to_discover');
+/** Without a choice, the listens decide, or the album of a track. */
+export function statusOf({ status, listenCount, albumListened }: Personal): Status {
+  return status ?? (listenCount > 0 || albumListened ? 'listened' : 'to_discover');
 }
 
 export const isLocal = (id: string) => id.startsWith('local:');

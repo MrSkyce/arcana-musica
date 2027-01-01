@@ -5,20 +5,21 @@ import { expect, test } from 'vitest';
 
 import { ApiError } from '../api/client';
 import { fakeApi, renderWithApi } from '../test-api';
+import type { Track } from '../artists/api';
 import type { Item } from './api';
 import { ElementPage } from './ElementPage';
-import { item } from './fixtures';
+import { item, nothing } from './fixtures';
 
 const NAMED = {
   name: 'Marées',
   artists: [{ id: 'band-1', name: 'Les Phares' }],
 };
 
-function open(shown: Item) {
+function open(shown: Item, tracks: Track[] = []) {
   const api = fakeApi();
   api.get.mockImplementation((path) => {
     if (path === '/api/tags') return Promise.resolve({ tags: ['mer', 'nuit'] });
-    if (path.endsWith('/tracks')) return Promise.resolve({ tracks: [] });
+    if (path.endsWith('/tracks')) return Promise.resolve({ tracks });
     return Promise.resolve(shown);
   });
   // As the server does: the changed fields, with the others.
@@ -162,4 +163,48 @@ test('an album typed by hand can be attached, and has no list of tracks', async 
   expect(screen.getByText('Anonyme')).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Anonyme' })).not.toBeInTheDocument();
   expect(api.get).toHaveBeenCalledTimes(1);
+});
+
+test('the tracks follow the status chosen for their album', async () => {
+  const track = (title: string, more: Partial<Item> = {}): Track => ({
+    mbid: title,
+    title,
+    disc: 1,
+    position: title.length,
+    milliseconds: null,
+    personal: { ...nothing('track', title), ...more },
+  });
+  const api = open(item('album', 'Marées', { listenCount: 1 }), [
+    track('Sel'),
+    track('Écume', { status: 'loved' }),
+    track('Lanterne', { status: 'to_discover' }),
+    track('Ailleurs', { albumListened: true }),
+  ]);
+  const titles = ['Sel', 'Écume', 'Lanterne', 'Ailleurs'];
+  for (const title of titles) {
+    await userEvent.click(await screen.findByRole('button', { name: title }));
+  }
+  const shown = () =>
+    screen
+      .getAllByLabelText('Statut')
+      .map((select) => (select as HTMLSelectElement).selectedOptions[0]?.textContent);
+  const choose = (status: string) =>
+    userEvent.selectOptions(screen.getAllByLabelText('Statut')[0] as HTMLElement, status);
+
+  // One listen does not mean that every track was heard.
+  const before = ['À découvrir (auto)', 'Adoré', 'À découvrir', 'Écouté (auto)'];
+  expect(shown()).toEqual(['Écouté (auto)', ...before]);
+
+  for (const status of ['Écouté', 'Adoré']) {
+    await choose(status);
+    expect(shown()).toEqual([status, 'Écouté (auto)', ...before.slice(1)]);
+  }
+  await choose('À découvrir');
+  expect(shown()).toEqual(['À découvrir', ...before]);
+
+  // A change that was refused is taken back on the tracks too.
+  api.patch.mockRejectedValue(new ApiError('offline'));
+  await choose('Écouté');
+  await screen.findByRole('alert');
+  expect(shown()).toEqual(['À découvrir', ...before]);
 });

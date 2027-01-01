@@ -415,3 +415,40 @@ def test_refuses_a_genre_without_any_known_family(api: Api, families: Any) -> No
 
     assert status == 400
     assert api.call("GET /api/genres")[1]["changed"] == []
+
+
+def test_tracks_follow_the_album_that_the_user_listened_to(api: Api) -> None:
+    other, shared, alone = mbid(5), mbid(7), mbid(9)
+    titles = {ALBUM: (TRACK, shared), other: (shared, alone)}
+    for album, tracks in titles.items():
+        listed = [Track(track, track, 1, place) for place, track in enumerate(tracks, 1)]
+        api.services.catalog.save_tracks(album, listed, NOON)
+    change(api, "track", shared, rating=4)
+    change(api, "track", alone, rating=4)
+
+    def followed() -> dict[str, list[str]]:
+        shown = {"library": api.call("GET /api/library")[1]["items"]}
+        for album in titles:
+            tracks = api.call("GET /api/albums/{id}/tracks", mbid=album)[1]["tracks"]
+            shown[album] = [track["personal"] for track in tracks]
+        return {
+            where: sorted(item["id"] for item in items if item.get("albumListened"))
+            for where, items in shown.items()
+        }
+
+    before = len(api.call("GET /api/library")[1]["items"])
+    # One of its tracks was heard: that does not mean the others were.
+    nothing: dict[str, list[str]] = {"library": [], ALBUM: [], other: []}
+    assert followed() == nothing
+
+    for status in ("listened", "loved"):
+        change(api, "album", ALBUM, status=status)
+        # The screen of the album knows its status already.
+        assert followed() == {"library": sorted([TRACK, shared]), ALBUM: [], other: [shared]}
+        assert element(api, "track", shared)["albumListened"] is True
+        assert element(api, "track", shared)["status"] is None
+    assert len(api.call("GET /api/library")[1]["items"]) == before
+
+    for erased in ("to_discover", None):
+        change(api, "album", ALBUM, status=erased)
+        assert followed() == nothing
