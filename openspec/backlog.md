@@ -17,6 +17,19 @@ Quand l'utilisateur passe un album manuellement au statut « écouté », toutes
 - le sort des pistes qui ont déjà un statut choisi, en particulier « adoré » ;
 - ce qui se passe si l'album change ensuite de statut.
 
+## Compléter la fiche d'un morceau
+
+La fiche d'un morceau ne montre aujourd'hui que son titre, ses artistes, ses écoutes et les saisies de l'utilisateur. Y ajouter :
+
+- **l'album**, avec un lien vers sa fiche : il est déjà connu, il suffit de l'afficher ;
+- **la durée** : MusicBrainz la donne pour la plupart des morceaux ;
+- **les musiciens** qui jouent sur le morceau, avec leur instrument en français et un lien vers leurs autres groupes.
+
+À trancher au moment de la spécifier :
+
+- les musiciens d'un morceau sont souvent absents de MusicBrainz : ne rien afficher, ou montrer les membres du groupe à la date de l'album, en le précisant ;
+- quand lire ces informations : à l'ouverture de la fiche, avec une courte attente, ou en arrière-plan pour tous les morceaux, à une requête par seconde.
+
 ## Page des supports physiques et liste de souhaits
 
 Une page réunit les albums possédés sur un support physique : vinyle, CD et autres. Une liste de souhaits garde ceux que l'utilisateur voudrait acquérir.

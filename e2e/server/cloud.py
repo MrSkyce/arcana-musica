@@ -133,6 +133,15 @@ class Cloud:
         with self._lock:
             boto3.resource("dynamodb").Table(TABLE).delete_item(Key=STATE)
 
+    def forget_matches(self) -> None:
+        """As if the first version of the application had searched every track in vain."""
+        with self._lock:
+            table = boto3.resource("dynamodb").Table(TABLE)
+            for item in table.scan()["Items"]:
+                if item.get("type") == "MATCH":
+                    old = {name: item[name] for name in item if name not in ("match", "rules")}
+                    table.put_item(Item=old | {"type": "UNMATCHED"})
+
     def _run_task(self) -> bool:
         with self._lock:
             url = os.environ["QUEUE_URL"]

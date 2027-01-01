@@ -11,7 +11,7 @@ from typing import Any
 from boto3.dynamodb.conditions import Key
 
 from arcana_musica.domain.catalog import Credit, Match
-from arcana_musica.domain.enrichment import Attachment, TrackName
+from arcana_musica.domain.enrichment import MATCH_RULES, Attachment, TrackName
 from arcana_musica.repositories.items import get_many, of_type, query, stored
 
 FOUND, NOT_FOUND = "MATCH", "UNMATCHED"
@@ -43,7 +43,12 @@ class MatchRepository:
 
     def save(self, name: TrackName, match: Match | None, now: int) -> None:
         pk, sk = _match_key(name.key)
-        item = {"pk": pk, "sk": sk, "type": FOUND if match else NOT_FOUND}
+        item = {
+            "pk": pk,
+            "sk": sk,
+            "type": FOUND if match else NOT_FOUND,
+            "rules": MATCH_RULES,
+        }
         self._table.put_item(Item=stored(item | _content(name, match, now)))
 
 
@@ -86,7 +91,13 @@ class AttachmentReader:
 def _read(item: dict[str, Any]) -> tuple[str, Attachment]:
     key = TrackName(item["artist"], item["title"]).key
     match = _read_match(item["match"]) if "match" in item else None
-    return key, Attachment(match, item["checked_at"], corrected=item["pk"] == CORRECTIONS)
+    return key, Attachment(
+        match,
+        item["checked_at"],
+        corrected=item["pk"] == CORRECTIONS,
+        # The first version did not write it.
+        rules=item.get("rules", 1),
+    )
 
 
 def _read_match(data: dict[str, Any]) -> Match:

@@ -3,6 +3,7 @@ from typing import Any
 
 import boto3
 import pytest
+from boto3.dynamodb.conditions import Attr
 from factories import NOON, FakeQueue
 
 from arcana_musica.domain.catalog import Album, Artist, Credit, Match, Relation, Summary
@@ -12,6 +13,7 @@ from arcana_musica.domain.enrichment import (
     Task,
     TrackName,
     plan,
+    without_channel,
 )
 from arcana_musica.domain.sync import SourceError
 from arcana_musica.repositories.catalog import CatalogRepository
@@ -51,8 +53,14 @@ class FakeEncyclopedia:
         self.known = {item.title: item for item in tracks}
         self.errors: dict[str, str] = {}
         self.read: list[str] = []
+        self.searched: list[str] = []
+        self.names: set[str] | None = None
+        """The only names under which a track is found, if given."""
 
-    def match(self, _artist: str, title: str) -> Match | None:
+    def match(self, artist: str, title: str) -> Match | None:
+        self.searched.append(artist)
+        if self.names is not None and artist not in self.names:
+            return None
         return self.known.get(title)
 
     def artist(self, mbid: str) -> Artist:
@@ -108,6 +116,7 @@ def member(mbid: str) -> Relation:
 PHARES = Artist("phares", "Les Phares", False, "FR", ("rock",), (member("ada"),), "Q1")
 ADA = Artist("ada", "Ada", True, relations=(Relation("member", "phares", "P", False, True),))
 MAREE = TrackName("Les Phares", "Marée basse")
+RARE = match("Rare", "phares")
 
 
 @pytest.fixture
@@ -316,3 +325,59 @@ def test_plans_the_artists_added_without_any_listen() -> None:
     tasks = plan([], {}, {}, NOON, ["added", "added"])
 
     assert tasks == [Task("artist", mbid="added")]
+
+
+@pytest.mark.parametrize(
+    ("channel", "artist"),
+    [
+        ("Les Phares Official", "Les Phares"),
+        ("LES PHARES OFFICIAL", "LES PHARES"),
+        ("Les Phares Official Channel", "Les Phares"),
+        ("Les Phares (Official)", "Les Phares"),
+        ("Les Phares - Official", "Les Phares"),
+        ("PharesVEVO", "Phares"),
+        ("Les Phares", None),
+        ("Official", None),
+        ("Unofficial", None),
+        ("Les Phares Unofficial", None),
+        ("Official Phares", None),
+    ],
+)
+def test_the_name_of_a_channel_hides_the_one_of_an_artist(channel: str, artist: str | None) -> None:
+    assert without_channel(channel) == artist
+
+
+def test_a_track_of_an_official_channel_is_found_under_the_name_of_the_band(table: Any) -> None:
+    workshop = Workshop(table, FakeMatcher(), FakeEncyclopedia(PHARES, ADA, tracks=[RARE]))
+    workshop.encyclopedia.names = {"Les Phares"}
+    name = TrackName("Les Phares Official", "Rare")
+
+    workshop.work(*workshop.plan(name))
+
+    assert workshop.encyclopedia.searched == ["Les Phares Official", "Les Phares"]
+    # Still under the original name.
+    assert workshop.attachments.all()[name.key].match == RARE
+
+
+def test_a_band_really_named_so_is_not_searched_twice(table: Any) -> None:
+    workshop = Workshop(table, FakeMatcher(), FakeEncyclopedia(PHARES, ADA, tracks=[RARE]))
+
+    workshop.work(*workshop.plan(TrackName("Les Phares Official", "Rare")))
+
+    assert workshop.encyclopedia.searched == ["Les Phares Official"]
+
+
+def test_a_track_not_found_with_older_rules_is_searched_again_once(
+    table: Any, workshop: Workshop
+) -> None:
+    unknown = TrackName("Personne", "Bruit")
+    workshop.work(*workshop.plan(unknown))
+    assert workshop.plan(unknown) == []
+    # As the first version stored it.
+    [item] = table.scan(FilterExpression=Attr("type").eq("UNMATCHED"))["Items"]
+    del item["rules"]
+    table.put_item(Item=item)
+
+    assert workshop.plan(unknown) == [Task("tracks", names=(unknown,))]
+    workshop.work(*workshop.plan(unknown))
+    assert workshop.plan(unknown) == []

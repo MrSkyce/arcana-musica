@@ -79,6 +79,9 @@ BANDS = (
     Band("Cargo Fantôme", country="FR", genres=("rock",)),
     Band("Brume Électrique"),
     Band("Rafiot Sonore"),
+    # The second one really has this name.
+    Band("Bureau des Brumes"),
+    Band("Bureau des Brumes Official"),
     Band("Clément Vase", kind="Person"),
     Band("Dora Quille", kind="Person"),
 )
@@ -104,6 +107,8 @@ ALBUMS = (
     Album("Ada Corail", "Seule en mer", "2010", ("Récif",)),
     Album("Les Inconnus du Quai", "Sans attache", "2015", ("Amarre",)),
     Album("Rafiot Sonore", "Douze escales", "2006", ESCALES),
+    Album("Bureau des Brumes", "Guichet", "2011", ("Tampon", "Formulaire")),
+    Album("Bureau des Brumes Official", "Cachet", "2012", ("Tampon",)),
     # Too old for the announcements, which cover a few days.
     Album("Cargo Fantôme", "Soute", TWO_MONTHS_AGO, ("Cale",)),
 )
@@ -119,7 +124,7 @@ RELEASES = (
     ("Brume Électrique", "Sans rapport", "Album", -3),
 )
 # ListenBrainz does not know every track.
-ONLY_IN_MUSICBRAINZ = frozenset({"Sel"})
+ONLY_IN_MUSICBRAINZ = frozenset({"Sel", "Tampon"})
 
 SERVICES = {
     "api.listenbrainz.org": "listenbrainz",
