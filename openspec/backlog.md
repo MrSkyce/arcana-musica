@@ -1,6 +1,10 @@
 # Backlog
 
-Idées retenues, à spécifier dans un prochain changement OpenSpec. Rien ici n'est encore prévu dans la V1.
+Idées retenues, à spécifier dans un prochain changement OpenSpec. La V1 est archivée, rien ici n'en fait partie.
+
+## Vérification restante de la V1
+
+- [ ] À partir du 7 janvier 2027 : relever le coût AWS après 7 jours d'usage et vérifier qu'il reste sous le montant de l'alerte (tâche 8.3 de la V1, archivée avant ce relevé).
 
 ## Marquer les morceaux d'un album écouté
 

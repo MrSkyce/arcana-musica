@@ -1,7 +1,7 @@
 # arcana-musica
 Arcana Musica: a self-hosted music companion. Track what you listen to (streaming, CDs, vinyl), rate bands, albums and tracks, explore the links between bands through shared musicians, and discover new releases.
 
-> Work in progress: the V1 is specified in [`openspec/`](openspec/changes/v1-arcana-musica/), and sign-in, the listening history (ListenBrainz and Google Takeout), band pages, the library (ratings, tags, owned albums), the constellation of linked bands, discovery (close bands and new releases) and the infrastructure exist. The final overall check remains.
+> The V1 is complete: sign-in, the listening history (ListenBrainz and Google Takeout), band pages, the library (ratings, tags, owned albums), the constellation of linked bands and discovery (close bands and new releases). [`openspec/specs/`](openspec/specs/) tells how it behaves, and [the backlog](openspec/backlog.md) holds the ideas for what comes next.
 
 ## Repository layout
 
@@ -11,7 +11,7 @@ Arcana Musica: a self-hosted music companion. Track what you listen to (streamin
 | `frontend/` | Web application (React, TypeScript, Vite) |
 | `infra/` | AWS infrastructure (CDK, Python) |
 | `e2e/` | End-to-end tests in a browser (Playwright), with their simulated services |
-| `openspec/` | Specifications, design and tasks |
+| `openspec/` | Specifications (`specs/`), backlog, and the design and tasks of each change |
 
 ## Local setup
 
