@@ -4,7 +4,7 @@ import type { Core, CytoscapeOptions } from 'cytoscape';
 import { beforeEach, expect, test, vi } from 'vitest';
 
 import { SORTING } from '../genres/fixtures';
-import { fakeApi, renderWithApi } from '../test-api';
+import { choose, fakeApi, filter, renderWithApi } from '../test-api';
 import type { Constellation } from './api';
 import { ConstellationPage } from './ConstellationPage';
 import { GRAPH, WITH_SIDE } from './fixtures';
@@ -122,11 +122,10 @@ test('side projects come on demand, with another look', async () => {
 
 test('keeps the chosen styles only', async () => {
   await open();
-  const style = screen.getByLabelText('Ajouter un style');
-  await drawing(() => userEvent.selectOptions(style, 'Jazz et blues (1)'));
+  await drawing(() => choose('Ajouter un style', 'Jazz et blues (1)'));
   expect(shown()).toEqual(['corail']);
 
-  await drawing(() => userEvent.selectOptions(style, 'Pop (1)'));
+  await drawing(() => choose('Ajouter un style', 'Pop (1)'));
   expect(shown()).toEqual(['phares', 'corail']);
 
   for (const name of ['Retirer le style « Jazz et blues »', 'Retirer le style « Pop »']) {
@@ -135,20 +134,27 @@ test('keeps the chosen styles only', async () => {
   expect(shown()).toHaveLength(4);
 });
 
+test('all the styles come back at once', async () => {
+  await open('/?style=rock&style=pop');
+  await userEvent.click(filter('Ajouter un style'));
+  expect(screen.getByRole('button', { name: /^Rock/ })).toHaveAttribute('aria-current', 'true');
+  await drawing(() => userEvent.click(screen.getByRole('button', { name: 'Tous les styles' })));
+
+  expect(shown()).toHaveLength(4);
+});
+
 test('a genre takes the place of its family', async () => {
   await open();
-  await drawing(() =>
-    userEvent.selectOptions(screen.getByLabelText('Ajouter un style'), 'Rock (2)'),
-  );
+  await drawing(() => choose('Ajouter un style', 'Rock (2)'));
   expect(shown()).toEqual(['phares', 'néons']);
   await drawing(() => userEvent.click(screen.getByLabelText(/Projets parallèles/)));
   expect(shown()).toEqual(['phares', 'néons', 'fanfare']);
 
-  await userEvent.selectOptions(screen.getByLabelText('Genre (Rock)'), 'rock (2)');
+  await choose('Genre (Rock)', 'rock (2)');
 
   const chosen = within(screen.getByRole('list', { name: 'Styles affichés' }));
   expect(chosen.getAllByRole('button').map((button) => button.textContent)).toEqual(['rock ×']);
-  expect(screen.queryByLabelText(/^Genre/)).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Genre/ })).not.toBeInTheDocument();
 });
 
 test('ignores the styles of an old address', async () => {

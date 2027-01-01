@@ -38,15 +38,16 @@ test(
     await expect(page.getByRole('heading', { name: 'Constellation' })).toBeVisible();
 
     await app.goTo('Bibliothèque');
-    await page.getByLabel('Style').selectOption('Rock (1)');
-    await page.getByLabel('Genre', { exact: false }).last().selectOption({ index: 1 });
+    await app.choose('Style', 'Rock (1)');
+    await app.filter('Genre').tap();
+    await page.getByRole('dialog').getByRole('listitem').nth(1).tap();
     const address = page.url();
     expect(address).toContain('genre=');
     await app.control('publish', { name: 'index-third' });
     await comeBack(page);
     await expect(script(page)).toHaveAttribute('src', /index-third/);
     expect(page.url()).toBe(address);
-    await expect(page.getByLabel('Style')).toHaveValue('rock');
+    await expect(app.filter('Style')).toContainText('Style : Rock');
     await expect(page.getByRole('link', { name: PHARES })).toBeVisible();
   },
 );

@@ -1,12 +1,12 @@
-import { type ReactNode, useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
 import { fetchSorting, type Sorting } from '../genres/api';
-import { genresOf, isFamily, isStyle, styleGroups } from '../genres/families';
-import { Option, StyleOptions } from '../genres/StyleOptions';
+import { genresOf, isFamily, isStyle, styleChoices, styleGroups } from '../genres/families';
 import { count } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
+import { type ChoiceGroup, Picker } from '../ui/Picker';
 import { useKept } from '../ui/trail';
 import { useLoad } from '../ui/useLoad';
 import { fetchLibrary, type Item, pagePath, statusOf } from './api';
@@ -72,32 +72,28 @@ function Shelf({ items, sorting }: { items: Item[]; sorting: Sorting }) {
     );
   }
 
-  const select = (
+  const pick = (
     label: string,
     name: string,
     all: string,
-    options: ReactNode,
+    groups: ChoiceGroup[],
     value = read(name),
+    search?: string,
   ) => (
-    <label>
-      {label}
-      <select
-        value={value}
-        onChange={({ target }) => {
-          set(name, target.value);
-        }}
-      >
-        <option value="">{all}</option>
-        {options}
-      </select>
-    </label>
+    <Picker
+      label={label}
+      all={all}
+      groups={groups}
+      chosen={value ? [value] : []}
+      search={search}
+      onChoose={(choice) => {
+        set(name, choice);
+      }}
+    />
   );
-  const named = (options: [string, string][]) =>
-    options.map(([value, text]) => (
-      <option key={value} value={value}>
-        {text}
-      </option>
-    ));
+  const named = (options: [string, string][]) => [
+    { choices: options.map(([value, name]) => ({ value, name })) },
+  ];
 
   if (items.length === 0) {
     return <p className="muted">Votre bibliothèque se remplit avec les écoutes reconnues.</p>;
@@ -115,36 +111,39 @@ function Shelf({ items, sorting }: { items: Item[]; sorting: Sorting }) {
             }}
           />
         </label>
-        <div className="fields">
-          {select('Type', 'type', 'Tous', named(KINDS))}
-          {select('Statut', 'statut', 'Tous', named(STATUSES))}
-          {select('Tag', 'tag', 'Tous', named(tags.map((tag) => [tag, tag])))}
-          {select('Possession', 'support', 'Toutes', named([['any', 'Possédé'], ...MEDIA]))}
-        </div>
-        {select('Style', 'style', 'Tous', <StyleOptions groups={groups} />, family)}
-        {family &&
-          select(
-            'Genre',
-            'genre',
+        <div className="pickers">
+          {pick('Type', 'type', 'Tous', named(KINDS))}
+          {pick('Statut', 'statut', 'Tous', named(STATUSES))}
+          {pick(
+            'Tag',
+            'tag',
             'Tous',
-            genres.map((style) => <Option key={style.value} style={style} />),
-            genre,
+            named(tags.map((tag) => [tag, tag])),
+            read('tag'),
+            'Rechercher un tag',
           )}
+          {pick('Possession', 'support', 'Toutes', named([['any', 'Possédé'], ...MEDIA]))}
+          {pick('Style', 'style', 'Tous', styleChoices(groups), family)}
+          {family &&
+            pick('Genre', 'genre', 'Tous', [{ choices: genres }], genre, 'Rechercher un genre')}
+        </div>
       </div>
-      <p role="status" className="muted">
-        {found.length > 0 ? count(found.length, 'résultat') : 'Aucun élément ne correspond.'}
-      </p>
-      {filtered && (
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            setQuery({}, { replace: true });
-          }}
-        >
-          Effacer les filtres
-        </button>
-      )}
+      <div className="found">
+        <p role="status" className="muted">
+          {found.length > 0 ? count(found.length, 'résultat') : 'Aucun élément ne correspond.'}
+        </p>
+        {filtered && (
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              setQuery({}, { replace: true });
+            }}
+          >
+            Effacer les filtres
+          </button>
+        )}
+      </div>
       <ul className="rows">
         {found.slice(0, limit).map((item) => (
           <Row key={`${item.kind}-${item.id}`} item={item} />

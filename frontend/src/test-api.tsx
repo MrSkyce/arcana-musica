@@ -1,4 +1,5 @@
-import { render } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
@@ -24,4 +25,15 @@ export function renderWithApi(page: ReactElement, api: ReturnType<typeof fakeApi
       </MemoryRouter>
     </ApiContext>,
   );
+}
+
+/** The button of a filter: it also tells the current choice. */
+export const filter = (label: string) =>
+  screen.getByRole('button', {
+    name: (name) => name === label || name.startsWith(`${label} : `),
+  });
+
+export async function choose(label: string, choice: string) {
+  await userEvent.click(filter(label));
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: choice }));
 }

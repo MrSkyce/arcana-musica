@@ -1,3 +1,4 @@
+import type { ChoiceGroup } from '../ui/Picker';
 import type { Family, Sorting } from './api';
 
 const METAL = 'metal';
@@ -40,6 +41,23 @@ export function styleGroups(bands: Band[], sorting: Sorting): StyleGroup[] {
   return under(null)
     .map((family) => ({ ...family, parts: under(family.value) }))
     .sort((a, b) => Number(b.value === METAL) - Number(a.value === METAL));
+}
+
+/** The same, for a panel. A divided family has its own title, and also offers all of it. */
+export function styleChoices(groups: StyleGroup[]): ChoiceGroup[] {
+  const shelves: ChoiceGroup[] = [];
+  for (const { parts, ...family } of groups) {
+    const last = shelves.at(-1);
+    if (parts.length > 0) {
+      const all = { ...family, name: `Tout le ${family.name.toLowerCase()}` };
+      shelves.push({ title: family.name, choices: [all, ...parts] });
+    } else if (last && !last.title) {
+      last.choices.push(family);
+    } else {
+      shelves.push({ choices: [family] });
+    }
+  }
+  return shelves;
 }
 
 /** The genres of these bands, the most frequent first. */

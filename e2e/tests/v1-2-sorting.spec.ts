@@ -66,10 +66,10 @@ test(
     await app.runJob();
 
     await app.goTo('Bibliothèque');
-    await page.getByLabel('Style').selectOption('Doom, gothic et sludge (1)');
+    await app.choose('Style', 'Doom, gothic et sludge (1)');
     await expect(page.getByRole('link', { name: PHARES, exact: true })).toBeVisible();
     await app.goTo('Constellation');
-    await page.getByLabel('Ajouter un style').selectOption('Tout le metal (2)');
+    await app.choose('Ajouter un style', 'Tout le metal (2)');
     await expect(page.getByText('2 groupes, 0 lien.')).toBeVisible();
 
     await openGenres(app, page);
@@ -79,6 +79,7 @@ test(
     await expect(row(page, 'trip hop')).toContainText('Électronique');
     await expect(row(page, 'trip hop')).not.toContainText('Modifié');
     await app.goTo('Constellation');
-    await expect(page.getByLabel('Ajouter un style')).toContainText('Tout le metal (1)');
+    await app.filter('Ajouter un style').tap();
+    await expect(page.getByRole('button', { name: 'Tout le metal (1)' })).toBeVisible();
   },
 );

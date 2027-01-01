@@ -454,6 +454,137 @@ label input:not([type='checkbox'], [type='radio'], [type='file']) {
   background: var(--background);
 }
 
+.pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.picker {
+  max-width: 100%;
+  padding: 0 0.875rem;
+  font-weight: 400;
+}
+
+.picker.active {
+  border: 2px solid var(--accent);
+  font-weight: 600;
+}
+
+.found {
+  display: flex;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: 0.5rem 0;
+}
+
+.found p {
+  margin: 0;
+}
+
+html:has(.panel[open]) {
+  overflow: hidden;
+}
+
+.panel {
+  width: 100%;
+  max-width: 48rem;
+  max-height: 80dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 1rem 1rem 0 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.panel::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.panel > div {
+  display: flex;
+  max-height: 80dvh;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.panel h3 {
+  margin: 0;
+  padding: 0.5rem 1rem 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.panel label {
+  padding: 0 1rem 0.75rem;
+}
+
+.panel label input {
+  background: var(--background);
+}
+
+.choices {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 0.5rem;
+}
+
+.choices ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choices section {
+  border-top: 1px solid var(--line);
+}
+
+.choices p {
+  margin: 0;
+  padding: 0.5rem 1rem;
+}
+
+.choices button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1rem;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+}
+
+.choices button:focus-visible {
+  outline-offset: -2px;
+}
+
+.choices [aria-current] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
