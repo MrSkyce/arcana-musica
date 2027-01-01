@@ -332,10 +332,9 @@ test(
   covers({
     'app-shell': ['Saisie hors ligne', "Message d'erreur"],
   }),
-  async ({ app, page, context }) => {
+  async ({ app, page }) => {
     await openBand(app, page);
-    app.expectedErrors.push(/ERR_INTERNET_DISCONNECTED/);
-    await context.setOffline(true);
+    await app.goOffline();
 
     await editor(page).getByLabel('Note').selectOption('5 sur 5');
 
