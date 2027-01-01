@@ -156,7 +156,7 @@ test(
     // A later listen, and the next job, follow the choice of the user.
     await app.heard(listen('Phare (rip cassette)', 1, 'Phares'));
     await app.runJob();
-    await page.getByRole('link', { name: 'Retour aux écoutes' }).tap();
+    await app.goTo('Écoutes');
     await expect(page.getByRole('link', { name: PHARES })).toHaveCount(3);
     await expect(page.getByText(/Non reconnue/)).toHaveCount(1);
   },

@@ -44,7 +44,17 @@ export interface Artist {
   /** Of the ratings of its albums and tracks. */
   average: { rating: number; count: number } | null;
   listenCount: number;
-  latestListens: { id: string; listenedAt: number; title: string }[];
+  /** The latest first. The sum of their listens is `listenCount`. */
+  heard: Heard[];
+}
+
+/** A track, or an album heard as a whole. */
+export interface Heard {
+  kind: 'track' | 'album';
+  id: string;
+  name: string;
+  listenCount: number;
+  latest: number;
 }
 
 export interface Track {

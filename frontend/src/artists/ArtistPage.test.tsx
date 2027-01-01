@@ -26,7 +26,7 @@ const BAND: Artist = {
   personal: nothing('artist', 'band-1'),
   average: null,
   listenCount: 1,
-  latestListens: [{ id: 'l1', listenedAt: 1_750_000_000, title: 'Marée basse' }],
+  heard: [{ kind: 'track', id: 't1', name: 'Marée basse', listenCount: 1, latest: 1_750_000_000 }],
 };
 
 function relation(name: string, more: Partial<Relation> = {}): Relation {
@@ -273,4 +273,27 @@ test('explains an unknown artist', async () => {
 
   expect(await screen.findByRole('alert')).toHaveTextContent('introuvable');
   expect(screen.queryByText('Chargement…')).not.toBeInTheDocument();
+});
+
+test('lists each track once, then shows the others', async () => {
+  const heard = Array.from({ length: 12 }, (_, index) => ({
+    kind: index === 1 ? ('album' as const) : ('track' as const),
+    id: `t${String(index)}`,
+    name: `Titre ${String(index)}`,
+    listenCount: index === 0 ? 5 : 1,
+    latest: 1_750_000_000 - index * 86_400,
+  }));
+  open({ listenCount: 16, heard });
+
+  const first = await screen.findByRole('link', { name: 'Titre 0' });
+  expect(first).toHaveAttribute('href', '/morceaux/t0');
+  expect(screen.getByText('5 écoutes, la dernière le 15 juin 2025')).toBeInTheDocument();
+  expect(screen.getByText('Album entier · 1 écoute le 14 juin 2025')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Titre 1' })).toHaveAttribute('href', '/albums/t1');
+  expect(screen.queryByText('Titre 10')).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Afficher 2 morceaux restants' }));
+
+  expect(screen.getByText('Titre 11')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /restant/ })).not.toBeInTheDocument();
 });

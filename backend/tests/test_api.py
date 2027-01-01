@@ -161,7 +161,9 @@ def test_artist_page(api: Api) -> None:
     assert not page["pending"]
     assert page["summary"] == {"text": "Un groupe.", "url": "https://fr.example", "language": "fr"}
     assert page["listenCount"] == 2
-    assert page["latestListens"][0]["listenedAt"] == NOON
+    assert [(line["kind"], line["listenCount"], line["latest"]) for line in page["heard"]] == [
+        ("track", 2, NOON)
+    ]
     assert page["albums"][0]["title"] == "Grandes marées"
     assert page["relations"] == [
         {

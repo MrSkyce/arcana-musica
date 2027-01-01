@@ -16,6 +16,7 @@ import { UnmatchedPage } from './listens/UnmatchedPage';
 import { SignInPage } from './pages/SignInPage';
 import { ImportPage } from './takeout/ImportPage';
 import { Layout } from './ui/Layout';
+import { TrailProvider } from './ui/TrailProvider';
 
 type Session = 'loading' | 'signed-in' | 'signed-out';
 
@@ -77,22 +78,24 @@ export function App({ auth }: { auth: Auth }) {
             {error}
           </p>
         )}
-        <Routes>
-          <Route element={<Layout onSignOut={signOut} />}>
-            <Route path="/ecoutes" element={<HistoryPage />} />
-            <Route path="/ecoutes/import" element={<ImportPage />} />
-            <Route path="/ecoutes/non-reconnues" element={<UnmatchedPage />} />
-            <Route path="/ecoutes/correction" element={<CorrectionPage />} />
-            <Route path="/groupes/:id" element={<ArtistPage />} />
-            <Route path="/albums/:id" element={<ElementPage kind="album" />} />
-            <Route path="/morceaux/:id" element={<ElementPage kind="track" />} />
-            <Route path="/bibliotheque" element={<LibraryPage />} />
-            <Route path="/bibliotheque/ajout" element={<AddPage />} />
-            <Route path="/constellation" element={<ConstellationPage />} />
-            <Route path="/decouverte" element={<DiscoveryPage />} />
-            <Route path="*" element={<Navigate to="/ecoutes" replace />} />
-          </Route>
-        </Routes>
+        <TrailProvider>
+          <Routes>
+            <Route element={<Layout onSignOut={signOut} />}>
+              <Route path="/ecoutes" element={<HistoryPage />} />
+              <Route path="/ecoutes/import" element={<ImportPage />} />
+              <Route path="/ecoutes/non-reconnues" element={<UnmatchedPage />} />
+              <Route path="/ecoutes/correction" element={<CorrectionPage />} />
+              <Route path="/groupes/:id" element={<ArtistPage />} />
+              <Route path="/albums/:id" element={<ElementPage kind="album" />} />
+              <Route path="/morceaux/:id" element={<ElementPage kind="track" />} />
+              <Route path="/bibliotheque" element={<LibraryPage />} />
+              <Route path="/bibliotheque/ajout" element={<AddPage />} />
+              <Route path="/constellation" element={<ConstellationPage />} />
+              <Route path="/decouverte" element={<DiscoveryPage />} />
+              <Route path="*" element={<Navigate to="/ecoutes" replace />} />
+            </Route>
+          </Routes>
+        </TrailProvider>
       </BrowserRouter>
     </ApiContext>
   );

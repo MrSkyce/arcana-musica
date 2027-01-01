@@ -1,8 +1,8 @@
 import { type ChangeEvent, useMemo, useState } from 'react';
-import { Link } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
+import { BackLink } from '../ui/BackLink';
 import { count, formatShortDay } from '../ui/format';
 import { parseTakeout, TakeoutError, type TakeoutErrorKind, type TakeoutHistory } from './parse';
 
@@ -11,7 +11,8 @@ const BATCH_SIZE = 200;
 const FILE_ERRORS: Record<TakeoutErrorKind, string> = {
   html: 'Ce fichier est au format HTML. Dans Google Takeout, ouvrez « Plusieurs formats » pour YouTube et choisissez JSON pour l’historique, puis demandez un nouvel export.',
   unreadable: 'Ce fichier est incomplet ou abîmé. Téléchargez de nouveau l’export, puis réessayez.',
-  'not-a-history': 'Ce fichier n’est pas un historique de lecture. Choisissez « watch-history.json ».',
+  'not-a-history':
+    'Ce fichier n’est pas un historique de lecture. Choisissez « watch-history.json ».',
   'no-music': 'Ce fichier ne contient aucune écoute YouTube Music.',
 };
 
@@ -83,9 +84,7 @@ export function ImportPage() {
 
   return (
     <section>
-      <p>
-        <Link to="/ecoutes">Retour aux écoutes</Link>
-      </p>
+      <BackLink section="/ecoutes" />
       <h1>Importer un historique</h1>
 
       {!history && (

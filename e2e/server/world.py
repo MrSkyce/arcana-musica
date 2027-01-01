@@ -43,6 +43,7 @@ class Member:
     role: str
     begin: str
     end: str | None = None
+    other_roles: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -77,13 +78,19 @@ BANDS = (
     Band("Fanfare du Môle"),
     Band("Cargo Fantôme", country="FR", genres=("rock",)),
     Band("Brume Électrique"),
+    Band("Rafiot Sonore"),
+    Band("Clément Vase", kind="Person"),
+    Band("Dora Quille", kind="Person"),
 )
 MEMBERS = (
     Member("Ada Corail", "Les Phares Imaginaires", "lead vocals", "1990"),
     Member("Bruno Écume", "Les Phares Imaginaires", "guitar", "1990", "1995"),
     Member("Ada Corail", "Nocturne Plastique", "keyboard", "2001"),
     Member("Bruno Écume", "Fanfare du Môle", "trumpet", "1998"),
+    Member("Clément Vase", "Rafiot Sonore", "membranophone", "2005", None, ("drums (drum set)",)),
+    Member("Dora Quille", "Rafiot Sonore", "foghorn", "2005"),
 )
+ESCALES = tuple(f"Escale {number}" for number in range(1, 13))
 ALBUMS = (
     Album(
         "Les Phares Imaginaires",
@@ -96,6 +103,7 @@ ALBUMS = (
     Album("Nocturne Plastique", "Néons", "2004", ("Néon un", "Néon deux")),
     Album("Ada Corail", "Seule en mer", "2010", ("Récif",)),
     Album("Les Inconnus du Quai", "Sans attache", "2015", ("Amarre",)),
+    Album("Rafiot Sonore", "Douze escales", "2006", ESCALES),
     # Too old for the announcements, which cover a few days.
     Album("Cargo Fantôme", "Soute", TWO_MONTHS_AGO, ("Cale",)),
 )
@@ -280,7 +288,7 @@ def _band(band: Band) -> dict[str, Any]:
                     "target-type": "artist",
                     "direction": "forward" if forward else "backward",
                     "artist": {"id": other.id, "name": other.name, "type": other.kind},
-                    "attributes": [member.role],
+                    "attributes": [member.role, *member.other_roles],
                     "begin": member.begin,
                     "end": member.end,
                     "ended": member.end is not None,

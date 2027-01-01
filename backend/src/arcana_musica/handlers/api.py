@@ -45,7 +45,6 @@ PAGE_SIZE = 50
 MAX_IMPORT_SIZE = 200
 CURSOR = re.compile(r"\d{10}#[a-z]+#.{1,200}")
 YOUTUBE_ID = re.compile(r"[\w-]{1,20}")
-LATEST_LISTENS = 10
 # The user is waiting: better to give up soon.
 INTERACTIVE_ATTEMPTS = 4
 
@@ -152,7 +151,6 @@ def get_artist(event: Event, services: Services) -> Response:
     related = {relation.mbid for relation in artist.relations} if artist else set()
     others = services.catalog.artists(related)
     ratings = average(shelf.ratings_of(mbid))
-    listens = item.listens if item else []
     return answer(
         200,
         {
@@ -178,10 +176,16 @@ def get_artist(event: Event, services: Services) -> Response:
             ],
             "personal": library.personal("artist", mbid, item),
             "average": {"rating": ratings[0], "count": ratings[1]} if ratings else None,
-            "listenCount": len(listens),
-            "latestListens": [
-                {"id": listen.key, "listenedAt": listen.listened_at, "title": listen.title}
-                for listen in listens[:LATEST_LISTENS]
+            "listenCount": len(item.listens) if item else 0,
+            "heard": [
+                {
+                    "kind": element.kind,
+                    "id": element.id,
+                    "name": element.name,
+                    "listenCount": len(times),
+                    "latest": times[0].listened_at,
+                }
+                for element, times in shelf.heard_of(mbid)
             ],
         },
     )

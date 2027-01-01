@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 import { useApi } from '../api/ApiContext';
 import { Editor } from '../library/Editor';
@@ -6,6 +6,7 @@ import { Heart } from '../library/Heart';
 import { usePersonal } from '../library/usePersonal';
 import type { Credit } from '../listens/api';
 import { LoadError } from '../ui/LoadError';
+import { useKept } from '../ui/trail';
 import { useLoad } from '../ui/useLoad';
 import { fetchTracks, type Track } from './api';
 import { duration } from './labels';
@@ -19,7 +20,7 @@ interface Props {
 export function Tracks({ albumId, artists, onSaved }: Props) {
   const api = useApi();
   const load = useCallback(() => fetchTracks(api, albumId), [api, albumId]);
-  const { data: tracks, error, reload } = useLoad(load);
+  const { data: tracks, error, reload } = useLoad(load, `tracks-${albumId}`);
 
   if (error) return <LoadError message={error} onRetry={reload} />;
   if (!tracks) return <p className="muted">Chargement des morceaux…</p>;
@@ -45,7 +46,7 @@ interface RowProps {
 }
 
 function TrackRow({ track, artists, onSaved }: RowProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useKept(`track-${track.mbid}`, false);
   const editing = usePersonal(track.personal, { name: track.title, artists }, onSaved);
   const { personal, busy, error, change } = editing;
   const loved = personal.status === 'loved';

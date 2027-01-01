@@ -1,9 +1,11 @@
 import { type SyntheticEvent, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
 import { ALBUM_KINDS, countryName } from '../artists/labels';
+import { BackLink } from '../ui/BackLink';
+import { useKept } from '../ui/trail';
 import { attachAlbum, createAlbum, pagePath, type Result, saveChanges, search } from './api';
 
 /** Adds a band or an album, or links an album typed by hand to a known one. */
@@ -16,9 +18,9 @@ export function AddPage() {
 function Add({ attached, words: initial }: { attached: string | null; words: string }) {
   const api = useApi();
   const navigate = useNavigate();
-  const [kind, setKind] = useState<Result['kind']>(attached ? 'album' : 'artist');
-  const [words, setWords] = useState(initial);
-  const [results, setResults] = useState<Result[]>();
+  const [kind, setKind] = useKept<Result['kind']>('kind', attached ? 'album' : 'artist');
+  const [words, setWords] = useKept('words', initial);
+  const [results, setResults] = useKept<Result[] | undefined>('results', undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -62,9 +64,7 @@ function Add({ attached, words: initial }: { attached: string | null; words: str
   ];
   return (
     <section>
-      <p>
-        <Link to="/bibliotheque">Retour à la bibliothèque</Link>
-      </p>
+      <BackLink section="/bibliotheque" />
       <h1>{attached ? 'Rattacher un album' : 'Ajouter à la bibliothèque'}</h1>
       {attached && <p>La note, les tags, les supports et les écoutes seront conservés.</p>}
       <form onSubmit={find}>

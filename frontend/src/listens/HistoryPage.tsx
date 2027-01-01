@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
 import { formatDay } from '../ui/format';
+import { useKept } from '../ui/trail';
 import { fetchListens, type Listen } from './api';
 import { ListenRow } from './ListenRow';
 import { SyncPanel } from './SyncPanel';
@@ -20,12 +21,16 @@ function groupByDay(listens: Listen[]): [string, Listen[]][] {
 
 export function HistoryPage() {
   const api = useApi();
-  const [listens, setListens] = useState<Listen[]>([]);
+  const [listens, setListens] = useKept<Listen[]>('listens', []);
   // Undefined until the first page is loaded, null after the last one.
-  const [next, setNext] = useState<string | null>();
+  const [next, setNext] = useKept<string | null | undefined>('next', undefined);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>();
   const busy = useRef(false);
+  const length = useRef(0);
+  useEffect(() => {
+    length.current = listens.length;
+  }, [listens]);
 
   const load = useCallback(
     async (before: string | null) => {
@@ -34,9 +39,16 @@ export function HistoryPage() {
       setLoading(true);
       setError(undefined);
       try {
-        const page = await fetchListens(api, before);
-        setListens((shown) => (before === null ? page.listens : [...shown, ...page.listens]));
-        setNext(page.next);
+        const loaded: Listen[] = [];
+        let following = before;
+        // From the start, as far as what is shown: the place of the user does not move.
+        do {
+          const page = await fetchListens(api, following);
+          loaded.push(...page.listens);
+          following = page.next;
+        } while (before === null && following !== null && loaded.length < length.current);
+        setListens((shown) => (before === null ? loaded : [...shown, ...loaded]));
+        setNext(following);
       } catch (cause) {
         setError(errorMessage(cause));
       } finally {
@@ -44,7 +56,7 @@ export function HistoryPage() {
         setLoading(false);
       }
     },
-    [api],
+    [api, setListens, setNext],
   );
 
   const reload = useCallback(() => void load(null), [load]);
@@ -59,10 +71,11 @@ export function HistoryPage() {
   // Loads the next page when the end of the list comes into view.
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!next || error || !end.current || !('IntersectionObserver' in window)) return;
+    if (!next || error || loading || !end.current || !('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) void load(next);
+      (entries) => {
+        // A slow phone reports several positions at once: out of sight, then in sight.
+        if (entries.some(({ isIntersecting }) => isIntersecting)) void load(next);
       },
       { rootMargin: '400px' },
     );
@@ -70,7 +83,7 @@ export function HistoryPage() {
     return () => {
       observer.disconnect();
     };
-  }, [next, error, load]);
+  }, [next, error, loading, load]);
 
   // The same track may appear several times.
   function showLoved(trackId: string, loved: boolean) {

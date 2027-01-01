@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
 import { formatMoment } from '../ui/format';
+import { useKept } from '../ui/trail';
 import { fetchSyncStatus, startSync, type SyncStatus } from './api';
 
 const POLL_MILLISECONDS = 3000;
@@ -24,7 +25,7 @@ function describe({ running, succeededAt, historyComplete }: SyncStatus): string
 
 export function SyncPanel({ onFinished }: { onFinished: () => void }) {
   const api = useApi();
-  const [status, setStatus] = useState<SyncStatus>();
+  const [status, setStatus] = useKept<SyncStatus | undefined>('sync', undefined);
   const [requested, setRequested] = useState(false);
   const [failure, setFailure] = useState<string>();
   const wasRunning = useRef(false);
@@ -39,7 +40,7 @@ export function SyncPanel({ onFinished }: { onFinished: () => void }) {
     } catch (error) {
       setFailure(errorMessage(error));
     }
-  }, [api, onFinished]);
+  }, [api, onFinished, setStatus]);
 
   useEffect(() => {
     const first = setTimeout(() => void refresh(), 0);
