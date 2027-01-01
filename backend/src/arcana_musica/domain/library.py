@@ -167,6 +167,14 @@ class Library:
             or (item.entry and item.entry.is_kept)
         ]
 
+    def albums_listened(self) -> list[str]:
+        """The albums that the user says they have listened to. Their listens do not matter."""
+        return [
+            entry.id
+            for entry in self._entries.values()
+            if entry.kind == "album" and entry.status in ("listened", "loved")
+        ]
+
     def heard_of(self, artist_id: str) -> list[tuple[Item, list[Listen]]]:
         """The tracks heard of an artist, and the albums heard as a whole, each with its listens.
 

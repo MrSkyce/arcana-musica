@@ -69,7 +69,12 @@ function AlbumRow({ album, artist, onSaved }: RowProps) {
       {open && (
         <>
           <Editor editing={editing} onListened={onSaved} />
-          <Tracks albumId={album.mbid} artists={[artist]} onSaved={onSaved} />
+          <Tracks
+            albumId={album.mbid}
+            albumStatus={editing.personal.status}
+            artists={[artist]}
+            onSaved={onSaved}
+          />
           {album.personal.listenCount > 0 && <WrongAlbum id={album.mbid} />}
         </>
       )}

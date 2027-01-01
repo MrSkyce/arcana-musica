@@ -15,13 +15,13 @@
 - [x] 2.1 Enregistrer et retirer le choix de familles d'un genre ; vérifier par tests qu'aucune tâche de fond ne peut l'écrire
 - [x] 2.2 Créer l'écran « Ranger les genres » et son accès dans le menu, avec la recherche, la modification et le rétablissement ; vérifier par tests
 - [x] 2.3 Écrire les tests e2e du groupe 2 ; vérifier que les scénarios de « Rangement modifiable », « Consultation du rangement » et « Accès au rangement des genres » sont couverts
-- [ ] 2.4 Déployer après accord ; vérifier en production un déplacement puis son rétablissement, avec les mêmes nombres avant et après
+- [x] 2.4 Déployer après accord ; vérifier en production un déplacement puis son rétablissement, avec les mêmes nombres avant et après
 
 ## 3. Pistes d'un album marqué écouté
 
-- [ ] 3.1 Déduire le statut par défaut d'une piste du statut choisi pour son album, sur la fiche de l'album, celle du groupe et dans la bibliothèque ; vérifier par tests, et que le nombre d'éléments de la bibliothèque ne change pas
-- [ ] 3.2 Mettre à jour les pistes affichées dès que le statut de l'album change ; vérifier par tests
-- [ ] 3.3 Écrire les tests e2e du groupe 3 ; vérifier que les scénarios de « Pistes d'un album marqué écouté » sont couverts
+- [x] 3.1 Déduire le statut par défaut d'une piste du statut choisi pour son album, sur la fiche de l'album, celle du groupe et dans la bibliothèque ; vérifier par tests, et que le nombre d'éléments de la bibliothèque ne change pas
+- [x] 3.2 Mettre à jour les pistes affichées dès que le statut de l'album change ; vérifier par tests
+- [x] 3.3 Écrire les tests e2e du groupe 3 ; vérifier que les scénarios de « Pistes d'un album marqué écouté » sont couverts
 - [ ] 3.4 Déployer après accord ; vérifier en production le statut des pistes d'un album marqué, sans modifier les saisies de l'utilisateur
 
 ## 4. Contrôle d'ensemble

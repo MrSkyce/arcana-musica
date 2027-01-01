@@ -93,6 +93,13 @@ class CatalogRepository:
         item = self._get(f"ALBUM#{album_mbid}", TRACKS)
         return ([Track(**track) for track in item["tracks"]], item["updated_at"]) if item else None
 
+    def tracks_of(self, album_mbids: Iterable[str]) -> dict[str, list[Track]]:
+        """Without the albums whose tracks were never read."""
+        return {
+            item["pk"].removeprefix("ALBUM#"): [Track(**track) for track in item["tracks"]]
+            for item in get_many(self._table, ((f"ALBUM#{mbid}", TRACKS) for mbid in album_mbids))
+        }
+
     def save_artist(
         self, artist: Artist, albums: Sequence[Album], summary: Summary | None, now: int
     ) -> None:

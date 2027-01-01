@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import { useApi } from '../api/ApiContext';
+import type { Status } from '../library/api';
 import { Editor } from '../library/Editor';
 import { Heart } from '../library/Heart';
 import { usePersonal } from '../library/usePersonal';
@@ -13,14 +14,17 @@ import { duration } from './labels';
 
 interface Props {
   albumId: string;
+  /** Chosen by the user: the tracks follow it at once. */
+  albumStatus: Status | null;
   artists: Credit[];
   onSaved?: () => void;
 }
 
-export function Tracks({ albumId, artists, onSaved }: Props) {
+export function Tracks({ albumId, albumStatus, artists, onSaved }: Props) {
   const api = useApi();
   const load = useCallback(() => fetchTracks(api, albumId), [api, albumId]);
   const { data: tracks, error, reload } = useLoad(load, `tracks-${albumId}`);
+  const albumListened = albumStatus === 'listened' || albumStatus === 'loved';
 
   if (error) return <LoadError message={error} onRetry={reload} />;
   if (!tracks) return <p className="muted">Chargement des morceaux…</p>;
@@ -31,6 +35,7 @@ export function Tracks({ albumId, artists, onSaved }: Props) {
         <TrackRow
           key={`${String(track.disc)}-${String(track.position)}`}
           track={track}
+          albumListened={albumListened}
           artists={artists}
           onSaved={onSaved}
         />
@@ -41,13 +46,19 @@ export function Tracks({ albumId, artists, onSaved }: Props) {
 
 interface RowProps {
   track: Track;
+  albumListened: boolean;
   artists: Credit[];
   onSaved?: () => void;
 }
 
-function TrackRow({ track, artists, onSaved }: RowProps) {
+function TrackRow({ track, albumListened, artists, onSaved }: RowProps) {
   const [open, setOpen] = useKept(`track-${track.mbid}`, false);
-  const editing = usePersonal(track.personal, { name: track.title, artists }, onSaved);
+  // Another album may hold the same track.
+  const initial = {
+    ...track.personal,
+    albumListened: albumListened || track.personal.albumListened,
+  };
+  const editing = usePersonal(initial, { name: track.title, artists }, onSaved);
   const { personal, busy, error, change } = editing;
   const loved = personal.status === 'loved';
   return (

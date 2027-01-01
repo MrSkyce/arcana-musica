@@ -67,7 +67,7 @@ function Details({ item, onListened }: { item: Item; onListened: () => void }) {
       {item.kind === 'album' && !isLocal(item.id) && (
         <>
           <h2>Morceaux</h2>
-          <Tracks albumId={item.id} artists={item.artists} />
+          <Tracks albumId={item.id} albumStatus={personal.status} artists={item.artists} />
           <WrongAlbum id={item.id} />
         </>
       )}

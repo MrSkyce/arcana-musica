@@ -277,7 +277,9 @@ def get_tracks(event: Event, services: Services) -> Response:
     else:
         tracks = known[0]
     shelf, _ = library.load(services)
-    return answer(200, {"tracks": library.show_tracks(mbid, tracks, shelf)})
+    # The screen follows the status of this album by itself, as soon as the user changes it.
+    elsewhere = library.listened_tracks(services, shelf, but=mbid)
+    return answer(200, {"tracks": library.show_tracks(mbid, tracks, shelf, elsewhere)})
 
 
 def get_unmatched(_event: Event, services: Services) -> Response:
