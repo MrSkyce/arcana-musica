@@ -17,6 +17,8 @@ export interface Relation {
   periods: Period[];
   current: boolean;
   otherBands: { id: string; name: string }[];
+  /** On stage: each one may have its own records. */
+  otherNames: { id: string; name: string }[];
 }
 
 export type AlbumKind = 'album' | 'ep' | 'single' | 'live' | 'compilation' | 'other';

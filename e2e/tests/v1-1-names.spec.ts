@@ -134,7 +134,18 @@ test(
     const NEW = 'Second souffle';
     await app.heard(listen('Marée basse', 10), listen('Sel', 30));
     await app.runJob();
-    await app.signIn('/bibliotheque');
+    await app.signIn();
+    // From the page of the band too, but only for an album that was heard.
+    await page.getByRole('link', { name: PHARES }).first().tap();
+    await page.getByRole('button', { name: NEW }).tap();
+    await expect(page.locator('.tracks')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ce n’est pas le bon album ?' })).toHaveCount(0);
+    await page.getByRole('button', { name: NEW }).tap();
+    await page.getByRole('button', { name: OLD }).tap();
+    await expect(page.getByRole('link', { name: 'Ce n’est pas le bon album ?' })).toBeVisible();
+    await app.checkScreen();
+
+    await app.goTo('Bibliothèque');
     await page.getByRole('link', { name: OLD }).tap();
     await app.saving(() => page.getByLabel('Vinyle').tap());
 

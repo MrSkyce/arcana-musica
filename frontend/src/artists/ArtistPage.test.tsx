@@ -39,6 +39,7 @@ function relation(name: string, more: Partial<Relation> = {}): Relation {
     periods: [],
     current: true,
     otherBands: [],
+    otherNames: [],
     ...more,
   };
 }
@@ -133,6 +134,7 @@ test('separates current and former members, once each with all their periods', a
           { begin: '2001', end: null, ended: false },
         ],
         otherBands: [{ id: 'other-1', name: 'Autre groupe' }],
+        otherNames: [{ id: 'stage-1', name: 'Nom de scène' }],
       }),
       relation('Bob', {
         current: false,
@@ -143,6 +145,8 @@ test('separates current and former members, once each with all their periods', a
 
   expect(await screen.findByText('chant, theremin · 1990 – 1995, depuis 2001')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Actuels' })).toBeInTheDocument();
+  // Not among the bands.
+  expect(screen.getByText(/^Autre nom :/)).toHaveTextContent('Autre nom : Nom de scène');
   expect(screen.getByRole('heading', { name: 'Anciens' })).toBeInTheDocument();
   expect(screen.getByText('période inconnue')).toBeInTheDocument();
 

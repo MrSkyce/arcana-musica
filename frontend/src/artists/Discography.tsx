@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Editor } from '../library/Editor';
 import { usePersonal } from '../library/usePersonal';
 import type { Credit } from '../listens/api';
+import { WrongAlbum } from '../listens/WrongAlbum';
 import { formatNumber } from '../ui/format';
 import { KeptDetails } from '../ui/KeptDetails';
 import { useKept } from '../ui/trail';
@@ -69,6 +70,7 @@ function AlbumRow({ album, artist, onSaved }: RowProps) {
         <>
           <Editor editing={editing} onListened={onSaved} />
           <Tracks albumId={album.mbid} artists={[artist]} onSaved={onSaved} />
+          {album.personal.listenCount > 0 && <WrongAlbum id={album.mbid} />}
         </>
       )}
     </li>
