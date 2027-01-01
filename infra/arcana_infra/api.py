@@ -38,6 +38,7 @@ ROUTES = [
     (GET, "/api/discovery"),
     (PUT, "/api/discovery/artists/{id}"),
     (GET, "/api/search"),
+    (GET, "/api/updates"),
     (GET, "/api/sync"),
     (POST, "/api/sync"),
     (POST, "/api/imports/takeout"),
@@ -74,6 +75,7 @@ class Api(Construct):
         )
         table.grant_read_write_data(function)
         sync.function.grant_invoke(function)
+        # Also allows to read how many tasks wait.
         enrichment.queue.grant_send_messages(function)
 
         self.http_api = apigw.HttpApi(

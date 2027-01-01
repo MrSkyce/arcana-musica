@@ -19,6 +19,7 @@ from arcana_musica.repositories.matches import (
     MatchRepository,
 )
 from arcana_musica.repositories.sync_state import SyncStateRepository
+from arcana_musica.repositories.task_pace import TaskPace
 
 
 class Api:
@@ -39,6 +40,7 @@ class Api:
             GenreRepository(table),
             MusicBrainz("Test/1", lambda: None, self.http, lambda _: None),  # type: ignore[arg-type]
             self.queue,
+            TaskPace(table),
             lambda: NOON,
         )
         self.matches = MatchRepository(table)

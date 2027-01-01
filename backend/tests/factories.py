@@ -76,3 +76,6 @@ class FakeQueue:
 
     def send(self, tasks: Iterable[Task]) -> None:
         self.tasks += tasks
+
+    def size(self) -> int:
+        return len(self.tasks)

@@ -324,6 +324,7 @@ def test_the_queue_keeps_tasks_as_they_are(queues: tuple[Any, str]) -> None:
     assert queue.is_empty()
     queue.send(Task("artist", mbid=str(i)) for i in range(25))
     assert not queue.is_empty()
+    assert queue.size() == 25
 
 
 def test_plans_the_artists_added_without_any_listen() -> None:

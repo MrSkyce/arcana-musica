@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
+import { formatMoment } from './format';
 import { MenuIcon } from './icons';
+import { Updates } from './Updates';
+
+const RELEASED = Date.parse(__RELEASED__) / 1000;
 
 const LINKS = [
   ['/ecoutes/non-reconnues', 'Voir les écoutes non reconnues'],
@@ -56,25 +60,33 @@ export function Menu({ onSignOut }: { onSignOut: () => void }) {
       >
         <MenuIcon />
       </button>
-      <ul id="general-actions" hidden={!open}>
-        {LINKS.map(([path, label]) => (
-          <li key={path}>
-            <Link
-              to={path}
-              onClick={() => {
-                setOpen(false);
-              }}
-            >
-              {label}
-            </Link>
+      <div id="general-actions" hidden={!open}>
+        <ul>
+          {LINKS.map(([path, label]) => (
+            <li key={path}>
+              <Link
+                to={path}
+                onClick={() => {
+                  setOpen(false);
+                }}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <button type="button" className="plain" onClick={onSignOut}>
+              Se déconnecter
+            </button>
           </li>
-        ))}
-        <li>
-          <button type="button" className="plain" onClick={onSignOut}>
-            Se déconnecter
-          </button>
-        </li>
-      </ul>
+        </ul>
+        <div className="about">
+          <p>
+            Version {__VERSION__} du {formatMoment(RELEASED)}
+          </p>
+          <Updates open={open} />
+        </div>
+      </div>
     </div>
   );
 }
