@@ -36,6 +36,15 @@ Ces mises à jour passent par une file d'attente, à une requête par seconde ve
 - ce qui a échoué plusieurs fois et attend une nouvelle tentative : le montrer ou non ;
 - l'affichage quand il n'y a rien à traiter : « À jour », ou rien.
 
+## Version visible dans l'application
+
+Rien n'indique quelle version de l'application est affichée. C'est gênant pour savoir si une livraison est arrivée sur l'appareil, comme l'ont montré les essais de la version 1.2. L'afficher, par exemple au bas du menu.
+
+À préciser au moment de la spécification :
+
+- ce qui est affiché : le numéro de version, et sans doute la date de la livraison, car plusieurs livraisons précèdent chaque numéro ;
+- un lien vers la liste des nouveautés, ou rien de plus.
+
 ## Menus de style et de genre plus compacts
 
 Les menus « Style » et « Genre » de la bibliothèque et de la constellation sont ceux du navigateur : peu esthétiques, et longs à parcourir sur un téléphone. Les remplacer par des menus propres à l'application, plus compacts.
