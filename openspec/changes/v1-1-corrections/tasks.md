@@ -23,7 +23,9 @@
 - [x] 3.3 Ajouter l'effacement et son annulation immédiate à la liste des écoutes non reconnues ; vérifier par tests
 - [x] 3.4 Créer l'écran des corrections et son accès dans le menu, avec l'annulation des morceaux effacés et corrigés ; vérifier par tests
 - [x] 3.5 Écrire les tests e2e du groupe 3 ; vérifier que les scénarios de `listening-history`, « Accès aux corrections » et « Retour après une correction » sont couverts
-- [ ] 3.6 Déployer après accord ; vérifier en production un effacement puis son rétablissement, avec le même total avant et après
+- [x] 3.6 Déployer après accord ; vérifier en production un effacement puis son rétablissement, avec le même total avant et après
+- [x] 3.7 Afficher dans la constellation le nom que les groupes reliés donnent à un musicien ; vérifier par tests et sur la bibliothèque réelle que chaque nom figure parmi les membres du groupe cité
+- [ ] 3.8 Déployer après accord ; vérifier en production les noms des musiciens communs
 
 ## 4. Correction d'un groupe ou d'un album
 

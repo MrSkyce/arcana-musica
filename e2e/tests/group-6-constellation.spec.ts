@@ -63,6 +63,7 @@ test(
       'État initial',
       "Sélection d'un lien",
       "Sélection d'un groupe",
+      'Nom de scène',
     ],
   }),
   async ({ app, page }) => {
@@ -74,6 +75,8 @@ test(
     await touch(page, PHARES, NOCTURNE);
     const link = page.getByRole('region', { name: / et / });
     await expect(link.getByText('Ada Corail').first()).toBeInViewport();
+    // Her stage name is not used in these bands.
+    await expect(link.getByText('La Vigie')).toHaveCount(0);
     await expect(link.getByText(`${PHARES} : chant · depuis 1990`)).toBeVisible();
     await expect(link.getByText(`${NOCTURNE} : claviers · depuis 2001`)).toBeVisible();
     await app.checkScreen();
