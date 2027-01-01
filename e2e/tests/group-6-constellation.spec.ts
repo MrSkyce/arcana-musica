@@ -115,21 +115,32 @@ test(
 
 test(
   'keeps the bands of a style',
-  covers({ constellation: ['Filtre actif', 'Filtre et projets parallèles'] }),
+  covers({
+    constellation: [
+      'Filtre actif',
+      'Filtre et projets parallèles',
+      'Plusieurs familles',
+      "Genre précis d'une famille",
+    ],
+  }),
   async ({ app, page }) => {
     await open(app, page);
 
-    await page.getByLabel('Ajouter un style').selectOption('rock (1)');
+    await page.getByLabel('Ajouter un style').selectOption('Rock (1)');
     await expect(page.getByText('1 groupe, 0 lien.')).toBeVisible();
-    await page.getByLabel('Ajouter un style').selectOption('electronic (1)');
+    await page.getByLabel('Ajouter un style').selectOption('Électronique (2)');
+    await expect(page.getByText('2 groupes, 1 lien.')).toBeVisible();
+    // "trip hop" makes the first band electronic too.
+    await page.getByLabel('Genre (Électronique)').selectOption('electronic (1)');
     await expect(page.getByText('2 groupes, 1 lien.')).toBeVisible();
     await app.checkScreen();
 
     // The band of Bruno follows the only band that it is linked to.
     await page.getByLabel(/Projets parallèles/).tap();
     await expect(page.getByText('3 groupes, 2 liens.')).toBeVisible();
-    await page.getByRole('button', { name: 'Retirer le style « rock »' }).tap();
+    await page.getByRole('button', { name: 'Retirer le style « Rock »' }).tap();
     await expect(page.getByText('1 groupe, 0 lien.')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Styles affichés' })).toHaveText(/^electronic/);
   },
 );
 
@@ -142,7 +153,7 @@ test(
     const nodes = Array.from({ length: 500 }, (_, index) => ({
       id: `band-${String(index)}`,
       name: `Groupe inventé ${String(index)}`,
-      genres: [0, 1, 300, 499].includes(index) ? ['blackgaze'] : ['rock'],
+      genres: [0, 1, 300, 499].includes(index) ? ['electronic'] : ['rock'],
       side: false,
     }));
     const links = Array.from({ length: 120 }, (_, index) => ({
@@ -157,7 +168,7 @@ test(
     await open(app, page);
     await expect(page.getByText('379 groupes sont sans lien connu.')).toBeVisible();
 
-    await page.getByLabel('Ajouter un style').selectOption('blackgaze (4)');
+    await page.getByLabel('Ajouter un style').selectOption('Électronique (4)');
 
     await expect(
       page.getByText('4 groupes, 1 lien. 2 groupes sont sans lien connu.'),

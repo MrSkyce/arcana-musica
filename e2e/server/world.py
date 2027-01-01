@@ -81,6 +81,10 @@ BANDS = (
     Band("Cargo Fantôme", country="FR", genres=("rock",)),
     Band("Brume Électrique"),
     Band("Rafiot Sonore"),
+    Band("Forge Boréale", country="NO", genres=("symphonic black metal", "folk metal")),
+    Band("Enclume Noire", country="FR", genres=("atmospheric black metal", "metal")),
+    Band("Broyeur d'Algues", country="BE", genres=("grindcore", "deathcore")),
+    Band("Rire Jaune", country="FR", genres=("comedy",)),
     # The second one really has this name.
     Band("Bureau des Brumes", country="FR", details="groupe de Brest"),
     Band("Bureau des Brumes Official"),
@@ -115,6 +119,10 @@ ALBUMS = (
     Album("Rafiot Sonore", "Douze escales", "2006", ESCALES),
     Album("Bureau des Brumes", "Guichet", "2011", ("Tampon", "Formulaire")),
     Album("Bureau des Brumes Official", "Cachet", "2012", ("Tampon",)),
+    Album("Forge Boréale", "Braises", "2008", ("Étincelle",)),
+    Album("Enclume Noire", "Marteau", "2009", ("Frappe",)),
+    Album("Broyeur d'Algues", "Varech", "2013", ("Laminaire",)),
+    Album("Rire Jaune", "Grimaces", "2014", ("Clown",)),
     # Too old for the announcements, which cover a few days.
     Album("Cargo Fantôme", "Soute", TWO_MONTHS_AGO, ("Cale",)),
 )

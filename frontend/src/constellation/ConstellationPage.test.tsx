@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { Core, CytoscapeOptions } from 'cytoscape';
 import { beforeEach, expect, test, vi } from 'vitest';
 
+import { SORTING } from '../genres/fixtures';
 import { fakeApi, renderWithApi } from '../test-api';
 import type { Constellation } from './api';
 import { ConstellationPage } from './ConstellationPage';
@@ -33,7 +34,7 @@ const api = fakeApi();
 beforeEach(() => {
   api.get.mockReset();
   api.get.mockImplementation((path) =>
-    Promise.resolve(path.includes('side=1') ? WITH_SIDE : GRAPH),
+    Promise.resolve(path === '/api/genres' ? SORTING : path.includes('side=1') ? WITH_SIDE : GRAPH),
   );
 });
 
@@ -122,16 +123,39 @@ test('side projects come on demand, with another look', async () => {
 test('keeps the chosen styles only', async () => {
   await open();
   const style = screen.getByLabelText('Ajouter un style');
-  await drawing(() => userEvent.selectOptions(style, 'jazz (1)'));
+  await drawing(() => userEvent.selectOptions(style, 'Jazz et blues (1)'));
   expect(shown()).toEqual(['corail']);
 
-  await drawing(() => userEvent.selectOptions(style, 'pop (1)'));
+  await drawing(() => userEvent.selectOptions(style, 'Pop (1)'));
   expect(shown()).toEqual(['phares', 'corail']);
 
-  for (const name of ['Retirer le style « jazz »', 'Retirer le style « pop »']) {
+  for (const name of ['Retirer le style « Jazz et blues »', 'Retirer le style « Pop »']) {
     await drawing(() => userEvent.click(screen.getByRole('button', { name })));
   }
   expect(shown()).toHaveLength(4);
+});
+
+test('a genre takes the place of its family', async () => {
+  await open();
+  await drawing(() =>
+    userEvent.selectOptions(screen.getByLabelText('Ajouter un style'), 'Rock (2)'),
+  );
+  expect(shown()).toEqual(['phares', 'néons']);
+  await drawing(() => userEvent.click(screen.getByLabelText(/Projets parallèles/)));
+  expect(shown()).toEqual(['phares', 'néons', 'fanfare']);
+
+  await userEvent.selectOptions(screen.getByLabelText('Genre (Rock)'), 'rock (2)');
+
+  const chosen = within(screen.getByRole('list', { name: 'Styles affichés' }));
+  expect(chosen.getAllByRole('button').map((button) => button.textContent)).toEqual(['rock ×']);
+  expect(screen.queryByLabelText(/^Genre/)).not.toBeInTheDocument();
+});
+
+test('ignores the styles of an old address', async () => {
+  await open('/?style=black+metal');
+
+  expect(shown()).toHaveLength(4);
+  expect(screen.queryByRole('list', { name: 'Styles affichés' })).not.toBeInTheDocument();
 });
 
 test('the list holds the same links', async () => {
@@ -159,14 +183,19 @@ test('finds the same view from the address', async () => {
 });
 
 test('tells that links may be missing', async () => {
-  api.get.mockResolvedValue({ ...GRAPH, pending: 3 } satisfies Constellation);
+  api.get.mockResolvedValue({ ...GRAPH, ...SORTING, pending: 3 } satisfies Constellation);
   await open();
 
   expect(screen.getByText(/3 groupes restent à lire/)).toBeVisible();
 });
 
 test('explains an empty library', async () => {
-  api.get.mockResolvedValue({ nodes: [], links: [], pending: 0 } satisfies Constellation);
+  api.get.mockResolvedValue({
+    nodes: [],
+    links: [],
+    pending: 0,
+    ...SORTING,
+  } satisfies Constellation);
   renderWithApi(<ConstellationPage />, api);
 
   expect(await screen.findByText(/se remplit avec les groupes/)).toBeVisible();

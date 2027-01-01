@@ -1,3 +1,5 @@
+import type { Sorting } from '../genres/api';
+import { hasStyle } from '../genres/families';
 import { searchFor } from '../ui/search';
 import { type Item, type Kind, type Medium, type Status, statusOf } from './api';
 
@@ -6,7 +8,8 @@ export interface Filters {
   kind: Kind | '';
   status: Status | '';
   tag: string;
-  genre: string;
+  /** A family of genres, or a genre. */
+  style: string;
   owned: Medium | 'any' | '';
 }
 
@@ -16,7 +19,7 @@ const { compare } = new Intl.Collator('fr', {
   numeric: true,
 });
 
-export function filterItems(items: Item[], filters: Filters): Item[] {
+export function filterItems(items: Item[], filters: Filters, sorting: Sorting): Item[] {
   const isNamed = searchFor(filters.words);
   return items
     .filter((item) => {
@@ -25,7 +28,7 @@ export function filterItems(items: Item[], filters: Filters): Item[] {
         (!filters.kind || item.kind === filters.kind) &&
         (!filters.status || statusOf(item) === filters.status) &&
         (!filters.tag || item.tags.includes(filters.tag)) &&
-        (!filters.genre || item.genres.includes(filters.genre)) &&
+        (!filters.style || hasStyle(item.genres, filters.style, sorting)) &&
         (!filters.owned ||
           (filters.owned === 'any' ? item.media.length > 0 : item.media.includes(filters.owned)))
       );

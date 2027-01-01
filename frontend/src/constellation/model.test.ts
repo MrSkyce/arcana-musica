@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
 
+import { SORTING } from '../genres/fixtures';
 import type { Constellation } from './api';
 import { band, GRAPH, link, WITH_SIDE } from './fixtures';
 import { place } from './layout';
-import { countStyles, filterStyles, neighbourhoods, select } from './model';
+import { filterStyles, neighbourhoods, select } from './model';
 import { chooseNames } from './names';
 
 const ids = ({ nodes }: Constellation) => nodes.map(({ id }) => id);
@@ -11,27 +12,19 @@ const pairs = ({ links }: Constellation) =>
   links.map(({ source, target }) => `${source}-${target}`);
 
 test('keeps the bands of a style, and the links between them', () => {
-  const shown = filterStyles(GRAPH, ['rock']);
+  const shown = filterStyles(GRAPH, ['rock'], SORTING);
 
   expect(ids(shown)).toEqual(['phares', 'néons']);
   expect(pairs(shown)).toEqual(['phares-néons']);
 });
 
 test('adds up several styles', () => {
-  expect(ids(filterStyles(GRAPH, ['jazz', 'pop']))).toEqual(['phares', 'corail']);
-  expect(filterStyles(GRAPH, [])).toBe(GRAPH);
+  expect(ids(filterStyles(GRAPH, ['jazz', 'genre:pop'], SORTING))).toEqual(['phares', 'corail']);
+  expect(filterStyles(GRAPH, [], SORTING)).toBe(GRAPH);
 });
 
 test('side projects follow the bands that remain', () => {
-  expect(ids(filterStyles(WITH_SIDE, ['rock']))).toEqual(['phares', 'néons', 'fanfare']);
-});
-
-test('counts the bands of each style, by name', () => {
-  expect(countStyles(GRAPH)).toEqual([
-    ['jazz', 1],
-    ['pop', 1],
-    ['rock', 2],
-  ]);
+  expect(ids(filterStyles(WITH_SIDE, ['rock'], SORTING))).toEqual(['phares', 'néons', 'fanfare']);
 });
 
 test('a link is seen from both sides', () => {
@@ -50,7 +43,7 @@ test('a link is seen from both sides', () => {
 });
 
 test('nothing is selected when a filter hides it', () => {
-  const shown = filterStyles(GRAPH, ['rock']);
+  const shown = filterStyles(GRAPH, ['rock'], SORTING);
   const around = neighbourhoods(shown);
 
   expect(select(shown, around, 'phares~néons')?.kind).toBe('link');

@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 
+import { SORTING } from '../genres/fixtures';
 import { fakeApi, renderWithApi } from '../test-api';
 import type { Item } from './api';
 import { item } from './fixtures';
@@ -22,7 +23,7 @@ const ITEMS = [
 
 async function open(items: Item[] = ITEMS, at = '/') {
   const api = fakeApi();
-  api.get.mockResolvedValue({ items });
+  api.get.mockResolvedValue({ items, ...SORTING });
   renderWithApi(<LibraryPage />, api, at);
   await screen.findByRole('heading', { name: 'Bibliothèque' });
   if (items.length > 0) await screen.findByRole('search');
@@ -57,7 +58,7 @@ test('combines filters', async () => {
 
 test.each([
   ['Type', 'Groupes', ['Écume', 'Zoé']],
-  ['Style', 'rock', ['Été']],
+  ['Style', 'Pop (1)', ['Zoé']],
   ['Possession', 'Possédé', ['Grandes marées']],
   ['Possession', 'CD', []],
 ])('filters by %s: %s', async (label, option, expected) => {
@@ -96,4 +97,54 @@ test('explains an empty library', async () => {
   await open([]);
 
   expect(await screen.findByText(/se remplit avec les écoutes/)).toBeInTheDocument();
+});
+
+const METAL = [
+  item('artist', 'Enclume', { genres: ['metal', 'black metal'] }),
+  item('artist', 'Forge', { genres: ['folk metal', 'atmospheric black metal'] }),
+  item('album', 'Braises', { genres: ['folk metal', 'atmospheric black metal'] }),
+  item('artist', 'Galet', { genres: ['rock'] }),
+  item('artist', 'Houle', { genres: ['rock'] }),
+  item('artist', 'Ressac', { genres: ['rock'] }),
+];
+const options = (label: string) =>
+  within(screen.getByLabelText(label))
+    .getAllByRole('option')
+    .map((option) => option.textContent);
+
+test('offers metal and its subfamilies first, with their bands', async () => {
+  await open(METAL);
+
+  expect(options('Style')).toEqual([
+    'Tous',
+    'Tout le metal (2)',
+    'Black metal (2)',
+    'Folk, viking et pagan (1)',
+    'Rock (3)',
+    'Folk et country (1)',
+  ]);
+  expect(screen.queryByLabelText('Genre')).not.toBeInTheDocument();
+});
+
+test('filters by family, then by genre', async () => {
+  await open(METAL);
+  await userEvent.selectOptions(screen.getByLabelText('Style'), 'Black metal (2)');
+  expect(names()).toEqual(['Enclume', 'Forge', 'Braises']);
+  expect(options('Genre')).toEqual(['Tous', 'atmospheric black metal (1)', 'black metal (1)']);
+
+  await userEvent.selectOptions(screen.getByLabelText('Genre'), 'atmospheric black metal (1)');
+  expect(names()).toEqual(['Forge', 'Braises']);
+
+  // The genre belonged to the former family.
+  await userEvent.selectOptions(screen.getByLabelText('Style'), 'Tout le metal (2)');
+  expect(screen.getByLabelText('Genre')).toHaveValue('');
+  expect(names()).toEqual(['Enclume', 'Forge', 'Braises']);
+});
+
+test('ignores the style of an old address', async () => {
+  await open(METAL, '/?style=black+metal');
+
+  expect(names()).toHaveLength(6);
+  expect(screen.getByLabelText('Style')).toHaveValue('');
+  expect(screen.queryByRole('button', { name: 'Effacer les filtres' })).not.toBeInTheDocument();
 });
