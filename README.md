@@ -16,7 +16,7 @@ The bands, albums and covers below are invented.
 
 | Library | Constellation | Discovery |
 |---|---|---|
-| ![Owned albums with their ratings and media](docs/screenshots/bibliotheque.png) | ![Map of linked bands, with the musicians that two of them share](docs/screenshots/constellation.png) | ![Bands close to those of the library, to add or dismiss](docs/screenshots/decouverte.png) |
+| ![Owned albums of rock bands, with their ratings and media](docs/screenshots/bibliotheque.png) | ![Map of linked bands, with the musicians that two of them share](docs/screenshots/constellation.png) | ![Bands close to those of the library, to add or dismiss](docs/screenshots/decouverte.png) |
 
 ## Features
 
@@ -35,6 +35,8 @@ The bands, albums and covers below are invented.
 - Keeps your ratings out of 5 by halves, a heart for the tracks you love, a status (to discover, listened, loved), your own tags, and the media you own.
 - Leaves out the musicians who are only guests on the tracks of others. Searching their name still finds these tracks.
 - Searches by name, and filters by type, status, tag, style and medium.
+- Gathers the hundreds of genres of MusicBrainz into a few families, with metal first and divided into subfamilies. You can move a genre to other families.
+- Shows the tracks of an album as listened once you mark the album so.
 
 **Band pages**
 
@@ -47,7 +49,7 @@ The bands, albums and covers below are invented.
 **Constellation**
 
 - A map of your bands, where two bands are linked as soon as they share a musician. Touch a link to see who, and when.
-- Filters by style, and can add the side projects that are not in your library.
+- Filters by the same families of genres, several at once, and can add the side projects that are not in your library.
 - The same links are available as a list, for screen readers.
 
 **Discovery**
