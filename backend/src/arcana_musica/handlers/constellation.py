@@ -13,7 +13,8 @@ def get_constellation(event: Event, services: Services) -> Response:
     """The side projects are only sent on demand: they are far more numerous."""
     records = services.catalog.everything()
     shelf, outline = library.load(services, outline_of(records))
-    bands = {item.id: item.name for item in shelf.items() if item.kind == "artist"}
+    shown = shelf.shown(outline.people)
+    bands = {item.id: item.name for item in shown if item.kind == "artist"}
     waiting = [mbid for mbid in bands if mbid not in records or not records[mbid].complete]
     found = build(
         bands,

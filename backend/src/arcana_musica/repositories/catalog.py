@@ -29,6 +29,8 @@ class Outline:
     genres: Mapping[str, tuple[str, ...]]
     merged: Mapping[str, str]
     """New identifiers, by former one."""
+    people: frozenset[str] = frozenset()
+    """The artists that are a person, not a band."""
 
 
 class CatalogRepository:
@@ -63,13 +65,18 @@ class CatalogRepository:
     def outline(self) -> Outline:
         genres: dict[str, tuple[str, ...]] = {}
         merged: dict[str, str] = {}
-        for item in of_type(self._table, ARTIST, "pk", "merged_into", "artist.genres"):
+        people: set[str] = set()
+        fields = ("pk", "merged_into", "artist.genres", "artist.solo")
+        for item in of_type(self._table, ARTIST, *fields):
             mbid = item["pk"].removeprefix(f"{ARTIST}#")
+            artist = item.get("artist") or {}
             if "merged_into" in item:
                 merged[mbid] = item["merged_into"]
-            elif found := item.get("artist", {}).get("genres"):
+            elif found := artist.get("genres"):
                 genres[mbid] = tuple(found)
-        return Outline(genres, merged)
+            if artist.get("solo"):
+                people.add(mbid)
+        return Outline(genres, merged, frozenset(people))
 
     def albums(self, artist_mbid: str) -> list[Album]:
         return self.discographies([artist_mbid]).get(artist_mbid, [])
@@ -128,6 +135,7 @@ def outline_of(records: Mapping[str, ArtistRecord]) -> Outline:
     return Outline(
         {mbid: record.artist.genres for mbid, record in records.items() if record.artist},
         {mbid: record.merged_into for mbid, record in records.items() if record.merged_into},
+        frozenset(mbid for mbid, record in records.items() if record.artist and record.artist.solo),
     )
 
 

@@ -84,7 +84,7 @@ def _typed(entry: Entry | None) -> dict[str, Any]:
 
 def get_library(_event: Event, services: Services) -> Response:
     library, outline = load(services)
-    return answer(200, {"items": [_item(item, outline) for item in library.items()]})
+    return answer(200, {"items": [_item(item, outline) for item in library.shown(outline.people)]})
 
 
 def get_element(event: Event, services: Services) -> Response:

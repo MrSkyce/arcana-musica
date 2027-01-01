@@ -30,6 +30,52 @@ def test_a_recognised_listen_adds_its_band_album_and_track() -> None:
     assert album.artists == (BAND,)
 
 
+def artists(shelf: Library, *people: str) -> set[str]:
+    return {item.id for item in shelf.shown(set(people)) if item.kind == "artist"}
+
+
+def test_a_musician_who_is_only_a_guest_is_not_shown() -> None:
+    shelf = library()
+
+    assert artists(shelf, "band", "guest") == {"band"}
+    # A band is shown even as a guest. So is an artist that was not read yet.
+    assert artists(shelf) == {"band", "guest"}
+    # Still there for their own page, and with their track.
+    assert shelf.get("artist", "guest")
+    assert {item.kind for item in shelf.shown({"guest"})} == {"artist", "album", "track"}
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        Entry("artist", "guest", "Ada", added=True),
+        Entry("artist", "guest", "Ada", rating=8),
+        Entry("artist", "guest", "Ada", tags=("voix",)),
+        Entry("album", "solo", "Seule", (GUEST,), media=("cd",)),
+        Entry("track", "solo", "Récif", (GUEST,), status="loved"),
+    ],
+)
+def test_a_guest_is_shown_for_what_the_user_keeps_of_them(entry: Entry) -> None:
+    assert artists(library(entry), "guest") == {"band", "guest"}
+
+
+def test_a_guest_stays_hidden_when_the_user_only_keeps_the_track_of_the_band() -> None:
+    entry = Entry("track", "track", "Marée basse", (BAND, GUEST), rating=8)
+
+    assert artists(library(entry), "guest") == {"band"}
+
+
+def test_a_guest_is_shown_once_heard_on_their_own() -> None:
+    own = listen(title="Récif", artist="Ada")
+    for attachment in (
+        Attachment(Match("solo", "Récif", (GUEST,)), NOON),
+        Attachment(None, NOON, artist=GUEST),
+    ):
+        attachments = {listen().track_key: Attachment(MATCH, NOON), own.track_key: attachment}
+        shelf = Library({}, [listen(), own], attachments, {})
+        assert artists(shelf, "guest") == {"band", "guest"}
+
+
 def test_an_unknown_listen_adds_nothing() -> None:
     assert not list(library(listens=[listen(title="Inconnu")]).items())
 
