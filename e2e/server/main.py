@@ -166,7 +166,8 @@ class Site(Handler):
         page = cls.built["/index.html"]
         script = re.findall(rb"/assets/(index-[^\"]+)\.js", page)[0]
         revision = md5(page, usedforsecurity=False).hexdigest().encode()
-        cls.files = {
+        # The old scripts stay, for the pages that still run the old version.
+        cls.files = cls.files | {
             path.replace(script.decode(), name): content.replace(script, name.encode()).replace(
                 revision, name.encode()
             )
