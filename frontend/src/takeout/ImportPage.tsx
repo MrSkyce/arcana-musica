@@ -4,6 +4,7 @@ import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
 import { BackLink } from '../ui/BackLink';
 import { count, formatShortDay } from '../ui/format';
+import { useUnsaved } from '../update/busy';
 import { parseTakeout, TakeoutError, type TakeoutErrorKind, type TakeoutHistory } from './parse';
 
 const BATCH_SIZE = 200;
@@ -29,6 +30,7 @@ export function ImportPage() {
   const [withSkipped, setWithSkipped] = useState(false);
   const [progress, setProgress] = useState<Progress>();
   const [error, setError] = useState<string>();
+  useUnsaved(history !== undefined && progress?.state !== 'done');
 
   const listens = useMemo(() => {
     if (!history) return [];

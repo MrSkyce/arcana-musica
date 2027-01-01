@@ -13,6 +13,7 @@ Par ailleurs, un album marqué « écouté » à la main laisse ses pistes « à
 - **Filtres** : la bibliothèque et la constellation filtrent par famille ou sous-famille. Un second menu permet ensuite de choisir un genre précis.
 - **Rangement modifiable** : un nouvel écran, accessible depuis le menu, permet de changer les familles d'un genre et de revenir au rangement d'origine.
 - **Pistes d'un album écouté** : quand l'utilisateur donne à un album le statut « écouté » ou « adoré », ses pistes sans statut choisi s'affichent « écouté », tant que l'album garde ce statut.
+- **Mise à jour automatique** : l'application affiche d'elle-même sa nouvelle version, sans qu'il faille la fermer. Ajout décidé après les essais, où une version déployée restait invisible.
 
 ## Capabilities
 
@@ -24,7 +25,7 @@ Par ailleurs, un album marqué « écouté » à la main laisse ses pistes « à
 
 - `music-library` : filtre par famille, puis par genre ; statut par défaut des pistes d'un album écouté.
 - `constellation` : filtre par famille, puis par genre.
-- `app-shell` : accès au rangement des genres depuis le menu.
+- `app-shell` : accès au rangement des genres depuis le menu ; mise à jour automatique.
 
 ## Impact
 

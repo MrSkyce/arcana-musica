@@ -1,4 +1,5 @@
 import type { Auth } from '../auth/auth';
+import { whileBusy } from '../update/busy';
 
 export type ApiErrorKind =
   'offline' | 'signed-out' | 'too-many-requests' | 'not-found' | 'invalid' | 'source' | 'server';
@@ -60,18 +61,20 @@ export function createApiClient(auth: Auth, onSignedOut: () => void): ApiClient 
   }
 
   const sendJson = (method: string, path: string, body: unknown) =>
-    send(path, {
-      method,
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    whileBusy(
+      send(path, {
+        method,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    );
 
   return {
     get: (path) => send(path),
     post: (path, body = {}) => sendJson('POST', path, body),
     put: (path, body) => sendJson('PUT', path, body),
     patch: (path, body) => sendJson('PATCH', path, body),
-    delete: (path) => send(path, { method: 'DELETE' }),
+    delete: (path) => whileBusy(send(path, { method: 'DELETE' })),
   };
 }
 

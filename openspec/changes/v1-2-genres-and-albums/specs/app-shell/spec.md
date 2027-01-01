@@ -1,5 +1,26 @@
 # Spec Delta
 
+## ADDED Requirements
+
+### Requirement: Mise à jour automatique
+Le système SHALL chercher une nouvelle version de l'application à l'ouverture et à chaque retour dans l'application, puis l'installer et l'afficher sans que l'utilisateur ait à la fermer. L'écran affiché et ses filtres SHALL être conservés. La mise à jour SHALL attendre que l'utilisateur ait quitté le champ où il écrit, et que ses choix soient enregistrés ou abandonnés.
+
+#### Scenario: Nouvelle version à l'ouverture
+- **WHEN** l'utilisateur ouvre l'application alors qu'une nouvelle version est publiée
+- **THEN** la nouvelle version s'affiche d'elle-même, sur l'écran demandé
+
+#### Scenario: Retour dans l'application
+- **WHEN** l'utilisateur revient dans l'application restée ouverte sur la bibliothèque filtrée, et qu'une nouvelle version a été publiée entre-temps
+- **THEN** la nouvelle version affiche la bibliothèque avec les mêmes filtres
+
+#### Scenario: Saisie en cours
+- **WHEN** une nouvelle version arrive pendant que l'utilisateur écrit dans un champ
+- **THEN** l'écran n'est pas rechargé tant qu'il n'a pas quitté ce champ
+
+#### Scenario: Choix non enregistré
+- **WHEN** une nouvelle version arrive pendant que l'utilisateur choisit les familles d'un genre ou importe un historique
+- **THEN** l'écran n'est pas rechargé avant la fin de cette action
+
 ## MODIFIED Requirements
 
 ### Requirement: Menu des actions générales

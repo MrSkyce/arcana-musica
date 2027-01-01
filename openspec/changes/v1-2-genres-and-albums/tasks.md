@@ -22,13 +22,19 @@
 - [x] 3.1 Déduire le statut par défaut d'une piste du statut choisi pour son album, sur la fiche de l'album, celle du groupe et dans la bibliothèque ; vérifier par tests, et que le nombre d'éléments de la bibliothèque ne change pas
 - [x] 3.2 Mettre à jour les pistes affichées dès que le statut de l'album change ; vérifier par tests
 - [x] 3.3 Écrire les tests e2e du groupe 3 ; vérifier que les scénarios de « Pistes d'un album marqué écouté » sont couverts
-- [ ] 3.4 Déployer après accord ; vérifier en production le statut des pistes d'un album marqué, sans modifier les saisies de l'utilisateur
+- [x] 3.4 Déployer après accord ; vérifier en production le statut des pistes d'un album marqué, sans modifier les saisies de l'utilisateur
 
 ## 4. Contrôle d'ensemble
 
-- [ ] 4.1 Remettre un cahier de tests à l'utilisateur et traiter les écarts qu'il relève
-- [ ] 4.2 Lancer la répétition des tests sur GitHub Actions ; vérifier que les 10 passages réussissent
-- [ ] 4.3 Mettre à jour le README et ses captures si un écran montré a changé ; vérifier qu'aucune donnée réelle n'y figure
+- [x] 4.1 Remettre un cahier de tests à l'utilisateur et traiter les écarts qu'il relève
+- [x] 4.2 Lancer la répétition des tests sur GitHub Actions ; vérifier que les 10 passages réussissent
+- [x] 4.3 Mettre à jour le README et ses captures si un écran montré a changé ; vérifier qu'aucune donnée réelle n'y figure
+
+## 5. Mise à jour automatique
+
+- [x] 5.1 Chercher, installer et afficher la nouvelle version à l'ouverture et au retour dans l'application, sans interrompre une saisie, un envoi ou un choix ; vérifier par tests
+- [x] 5.2 Rejouer une vraie mise à jour dans les tests e2e ; vérifier que les scénarios de « Mise à jour automatique » sont couverts, et le passage depuis la version déployée
+- [ ] 5.3 Déployer après accord ; vérifier en production que la version servie est la nouvelle
 
 ## Workflow follow-up
 
