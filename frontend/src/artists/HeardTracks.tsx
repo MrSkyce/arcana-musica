@@ -16,16 +16,21 @@ export function HeardTracks({ total, heard }: { total: number; heard: Heard[] })
       <h2>{total > 0 ? count(total, 'écoute') : 'Aucune écoute'}</h2>
       <ul className="rows">
         {heard.slice(0, heard.length - hidden).map(({ kind, id, name, listenCount, latest }) => (
-          <li key={`${kind}-${id}`}>
+          <li key={`${kind}-${id ?? name}`}>
             <div>
-              <Link className="touch" to={pagePath(kind, id)}>
-                {name}
-              </Link>
+              {id ? (
+                <Link className="touch" to={pagePath(kind, id)}>
+                  {name}
+                </Link>
+              ) : (
+                <strong>{name}</strong>
+              )}
               <span className="muted small">
                 {kind === 'album' && 'Album entier · '}
                 {count(listenCount, 'écoute')}
                 {listenCount > 1 ? ', la dernière le ' : ' le '}
                 {formatShortDay(latest)}
+                {!id && ' · Non reconnu'}
               </span>
             </div>
           </li>

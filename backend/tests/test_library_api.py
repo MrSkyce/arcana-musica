@@ -246,6 +246,7 @@ def test_typed_listens_take_their_place_in_the_history(api: Api) -> None:
         "artists": ARTISTS,
         "trackId": None,
         "albumId": ALBUM,
+        "foundAlbumId": None,
         "loved": False,
     }
     assert artist(api)["listenCount"] == 3

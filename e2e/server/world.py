@@ -30,6 +30,8 @@ class Band:
     genres: tuple[str, ...] = ()
     summary: tuple[str, str] | None = None
     """Language, then text."""
+    details: str | None = None
+    """Tells namesakes apart."""
 
     @property
     def id(self) -> str:
@@ -80,7 +82,7 @@ BANDS = (
     Band("Brume Électrique"),
     Band("Rafiot Sonore"),
     # The second one really has this name.
-    Band("Bureau des Brumes"),
+    Band("Bureau des Brumes", country="FR", details="groupe de Brest"),
     Band("Bureau des Brumes Official"),
     Band("Clément Vase", kind="Person"),
     Band("Dora Quille", kind="Person"),
@@ -211,6 +213,8 @@ class World:
                 return next((_band(band) for band in BANDS if band.id == identifier), None)
             case "artist":
                 return {"artists": [_band(band) for band in BANDS if _matches(words, band.name)]}
+            case "release-group" if identifier:
+                return next((_group(album) for album in ALBUMS if album.id == identifier), None)
             case "release-group":
                 if words:
                     found = [
@@ -231,11 +235,14 @@ class World:
                     None,
                 )
             case "recording":
+                by = re.search(r" AND arid:([\w-]+)", words)
+                words = words.replace(by[0], "") if by else words
                 return {
                     "recordings": [
                         item
                         for item in _recordings()
                         if _matches(words, f"{item['artist-credit'][0]['name']} {item['title']}")
+                        and (not by or item["artist-credit"][0]["artist"]["id"] == by[1])
                     ]
                 }
         raise LookupError(path)
@@ -326,6 +333,7 @@ def _band(band: Band) -> dict[str, Any]:
         "name": band.name,
         "type": band.kind,
         "country": band.country,
+        "disambiguation": band.details or "",
         "genres": [
             {"name": genre, "count": len(band.genres) - rank}
             for rank, genre in enumerate(band.genres)

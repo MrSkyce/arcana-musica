@@ -14,6 +14,8 @@ export interface Listen {
   trackId: string | null;
   /** For the listen of a whole album, typed by the user. */
   albumId: string | null;
+  /** The album of the track, when the user can replace it. */
+  foundAlbumId: string | null;
   loved: boolean;
 }
 
@@ -85,22 +87,30 @@ export async function fetchSuggestions(
   return answer.tracks;
 }
 
+/** What to correct, as the sources name it. An album already has an identifier. */
+export type Corrected =
+  | { kind: 'track'; artist: string; title: string }
+  | { kind: 'artist'; artist: string }
+  | { kind: 'album'; albumId: string };
+
 export async function saveCorrection(
   api: ApiClient,
-  artist: string,
-  title: string,
-  recordingId: string,
+  corrected: Corrected,
+  chosenId: string,
 ): Promise<void> {
-  await api.put('/api/corrections', { artist, title, recordingId });
+  await api.put('/api/corrections', { ...corrected, chosenId });
 }
 
-/** What the user decided about a track name. */
+/** What the user decided about a track, a band or an album. */
 export interface Correction {
-  kind: 'track' | 'erased';
+  kind: 'track' | 'erased' | 'artist' | 'album';
   artist: string;
-  title: string;
+  /** Null for a band. */
+  title: string | null;
+  /** Only for an album. */
+  albumId: string | null;
   /** Null when the track is erased. */
-  chosen: Suggestion | null;
+  chosen: { id: string; name: string; artists: Credit[] } | null;
 }
 
 export async function fetchCorrections(api: ApiClient): Promise<Correction[]> {
@@ -109,9 +119,11 @@ export async function fetchCorrections(api: ApiClient): Promise<Correction[]> {
 
 export async function cancelCorrection(
   api: ApiClient,
-  { kind, artist, title }: Pick<Correction, 'kind' | 'artist' | 'title'>,
+  { kind, artist, title, albumId }: Omit<Correction, 'chosen'>,
 ): Promise<void> {
-  await api.delete(`/api/corrections?${new URLSearchParams({ kind, artist, title }).toString()}`);
+  const query: Record<string, string> = albumId ? { kind, albumId } : { kind, artist };
+  if (title && !albumId) query.title = title;
+  await api.delete(`/api/corrections?${new URLSearchParams(query).toString()}`);
 }
 
 /** Hides the listens of a track, past and future. */
@@ -122,6 +134,11 @@ export async function eraseTrack(
   await api.put('/api/erasures', { artist, title });
 }
 
-export function correctionPath(artist: string, title: string): string {
-  return `/ecoutes/correction?${new URLSearchParams({ artiste: artist, titre: title }).toString()}`;
+/** From a listen: its track, its band, and its album if it is known. */
+export function correctionPath(artist: string, title: string, albumId?: string | null): string {
+  const query = { artiste: artist, titre: title, ...(albumId && { album: albumId }) };
+  return `/ecoutes/correction?${new URLSearchParams(query).toString()}`;
 }
+
+export const albumCorrectionPath = (albumId: string) =>
+  `/ecoutes/correction?${new URLSearchParams({ album: albumId }).toString()}`;

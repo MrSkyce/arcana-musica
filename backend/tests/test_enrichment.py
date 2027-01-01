@@ -63,6 +63,11 @@ class FakeEncyclopedia:
             return None
         return self.known.get(title)
 
+    def match_by(self, artist_mbid: str, title: str) -> Match | None:
+        found = self.match(artist_mbid, title)
+        is_by = found and any(credit.mbid == artist_mbid for credit in found.artists)
+        return found if is_by else None
+
     def artist(self, mbid: str) -> Artist:
         self.read.append(mbid)
         if reason := self.errors.get(mbid):
@@ -381,3 +386,54 @@ def test_a_track_not_found_with_older_rules_is_searched_again_once(
     assert workshop.plan(unknown) == [Task("tracks", names=(unknown,))]
     workshop.work(*workshop.plan(unknown))
     assert workshop.plan(unknown) == []
+
+
+def test_the_tracks_of_a_chosen_band_are_searched_among_its_own(workshop: Workshop) -> None:
+    wrong, lost = TrackName("Phares FM", "Rare"), TrackName("Phares FM", "Perdu")
+    workshop.encyclopedia.known = {"Rare": RARE}
+    homonym = match("Rare", "homonym")
+    workshop.matches.save(wrong, homonym, NOON)
+    workshop.corrections.save_artist("PHARES  fm", Credit("phares", "Les Phares"), NOON)
+
+    tasks = workshop.plan(wrong, lost)
+    # The band is known at once, even for a track that nobody has searched yet.
+    attachments = workshop.attachments.all()
+    for name in (wrong, lost):
+        assert attachments[name.key].artist == Credit("phares", "Les Phares")
+        assert not attachments[name.key].is_searched
+    assert [(task.kind, task.mbid) for task in tasks] == [
+        ("track", "phares"),
+        ("track", "phares"),
+        ("artist", "phares"),
+    ]
+    workshop.work(*tasks)
+
+    attachments = workshop.attachments.all()
+    assert attachments[wrong.key].match == RARE
+    assert attachments[lost.key].match is None
+    assert attachments[lost.key].is_searched
+    assert workshop.encyclopedia.searched == ["phares", "phares"]
+    assert workshop.attachments.of([wrong.key])[wrong.key].match == RARE
+    # Not again before a month.
+    assert workshop.plan(wrong, lost) == []
+    workshop.now += FRESH_SECONDS
+    assert Task("track", (lost,), "phares") in workshop.plan(wrong, lost)
+
+    workshop.corrections.forget_artist("Phares FM")
+    attachments = workshop.attachments.all()
+    assert attachments[wrong.key].match == homonym
+    assert lost.key not in attachments
+
+
+def test_a_band_correction_keeps_what_was_already_right(workshop: Workshop) -> None:
+    corrected, right = TrackName("Phares FM", "Corrigé"), TrackName("Phares FM", "Rare")
+    chosen = match("Autre", "ada")
+    workshop.corrections.save(corrected, chosen, NOON)
+    workshop.matches.save(right, RARE, NOON)
+    workshop.corrections.save_artist("Phares FM", Credit("phares", "Les Phares"), NOON)
+
+    attachments = workshop.attachments.all()
+
+    assert attachments[corrected.key].match == chosen
+    assert attachments[right.key].match == RARE
+    assert not [task for task in workshop.plan(corrected, right) if task.kind == "track"]

@@ -1,140 +1,292 @@
-import { type SyntheticEvent, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useCallback } from 'react';
+import { Link, useSearchParams } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
-import { errorMessage } from '../api/client';
+import type { ApiClient } from '../api/client';
+import { fetchItem, type Item, pagePath, search } from '../library/api';
+import { describe } from '../library/describe';
 import { BackLink } from '../ui/BackLink';
+import { LoadError } from '../ui/LoadError';
 import { useKept } from '../ui/trail';
-import { fetchSuggestions, saveCorrection, type Suggestion } from './api';
+import { useLoad } from '../ui/useLoad';
+import { type Corrected, fetchSuggestions, saveCorrection } from './api';
 import { ArtistLinks } from './ArtistLinks';
+import { type Candidate, Candidates } from './Candidates';
 
+type Kind = Corrected['kind'];
+
+const KINDS: [Kind, string][] = [
+  ['track', 'Ce morceau'],
+  ['artist', 'Le groupe'],
+  ['album', 'L’album'],
+];
+
+/** Corrects a listen: its track, its band or its album. Or an album alone, from its page. */
 export function CorrectionPage() {
   const [query] = useSearchParams();
-  const [artist, title] = [query.get('artiste') ?? '', query.get('titre') ?? ''];
-  return <Correction key={`${artist}|${title}`} artist={artist} title={title} />;
+  const artist = query.get('artiste') ?? '';
+  const title = query.get('titre') ?? '';
+  const album = query.get('album');
+  return (
+    <Correction
+      key={`${artist}|${title}|${album ?? ''}`}
+      artist={artist}
+      title={title}
+      albumId={album}
+    />
+  );
 }
 
-function Correction({ artist, title }: { artist: string; title: string }) {
-  const api = useApi();
-  const [searched, setSearched] = useKept('searched', { artist, title });
-  const [suggestions, setSuggestions] = useKept<Suggestion[] | undefined>('suggestions', undefined);
-  const [chosen, setChosen] = useKept<Suggestion | undefined>('chosen', undefined);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
+interface Names {
+  artist: string;
+  /** Empty when only an album is corrected. */
+  title: string;
+}
 
-  async function attempt(action: () => Promise<void>) {
-    setBusy(true);
-    setError(undefined);
-    try {
-      await action();
-    } catch (cause) {
-      setError(errorMessage(cause));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function search(event: SyntheticEvent) {
-    event.preventDefault();
-    void attempt(async () => {
-      setSuggestions(await fetchSuggestions(api, searched.artist, searched.title));
-    });
-  }
-
-  function choose(suggestion: Suggestion) {
-    void attempt(async () => {
-      await saveCorrection(api, artist, title, suggestion.id);
-      setChosen(suggestion);
-    });
-  }
-
-  const alert = error && (
-    <p role="alert" className="error">
-      {error}
-    </p>
+function Correction({ artist, title, albumId }: Names & { albumId: string | null }) {
+  const kinds = KINDS.filter(([kind]) => (kind === 'album' ? albumId : title));
+  const [kind, setKind] = useKept<Kind>('kind', title ? 'track' : 'album');
+  const [done, setDone] = useKept<{ kind: Kind; name: string; chosen: Candidate } | undefined>(
+    'done',
+    undefined,
   );
-  const back = <BackLink section="/ecoutes" />;
 
-  if (chosen) {
-    return (
-      <section>
-        {back}
-        <h1>Correction enregistrée</h1>
-        <p role="status">
-          Toutes les écoutes de « {title} » sont rattachées à « {chosen.title} », de{' '}
-          <ArtistLinks artists={chosen.artists} />.
-        </p>
-      </section>
-    );
-  }
+  /** `name` is the one that is replaced. */
+  const choose = (corrected: Corrected, name: string) => async (api: ApiClient, by: Candidate) => {
+    await saveCorrection(api, corrected, by.id);
+    setDone({ kind: corrected.kind, name, chosen: by });
+  };
 
   return (
     <section>
-      {back}
-      <h1>Corriger une écoute</h1>
-      <p>
-        <strong>{title}</strong>
-        <br />
-        {artist}
-      </p>
-      <form onSubmit={search}>
-        <label>
-          Artiste
-          <input
-            required
-            maxLength={500}
-            value={searched.artist}
-            onChange={(event) => {
-              setSearched({ ...searched, artist: event.target.value });
-            }}
-          />
-        </label>
-        <label>
-          Titre
-          <input
-            required
-            maxLength={500}
-            value={searched.title}
-            onChange={(event) => {
-              setSearched({ ...searched, title: event.target.value });
-            }}
-          />
-        </label>
-        <button type="submit" disabled={busy}>
-          {busy ? 'Patientez…' : 'Rechercher'}
-        </button>
-      </form>
-      {alert}
-      {suggestions?.length === 0 && (
-        <p role="status">Aucun morceau trouvé. Essayez une autre orthographe.</p>
-      )}
-      {suggestions && suggestions.length > 0 && (
+      <BackLink section="/ecoutes" />
+      {done ? (
+        <Done {...done} />
+      ) : (
         <>
-          <h2>Morceaux trouvés</h2>
-          <ul className="rows">
-            {suggestions.map((suggestion) => (
-              <li key={suggestion.id}>
-                <div>
-                  <strong>{suggestion.title}</strong>
-                  <span>{suggestion.artists.map(({ name }) => name).join(', ')}</span>
-                  {suggestion.album && <span className="muted small">{suggestion.album}</span>}
-                </div>
-                <button
-                  type="button"
-                  className="secondary"
-                  disabled={busy}
-                  aria-label={`Choisir « ${suggestion.title} », ${suggestion.album ?? 'sans album'}`}
-                  onClick={() => {
-                    choose(suggestion);
-                  }}
-                >
-                  Choisir
-                </button>
-              </li>
-            ))}
-          </ul>
+          <h1>{title ? 'Corriger une écoute' : 'Remplacer un album'}</h1>
+          {title && (
+            <>
+              <p>
+                <strong>{title}</strong>
+                <br />
+                {artist}
+              </p>
+              <fieldset>
+                <legend>Que voulez-vous corriger ?</legend>
+                {kinds.map(([value, label]) => (
+                  <label key={value} className="choice">
+                    <input
+                      type="radio"
+                      name="kind"
+                      checked={kind === value}
+                      onChange={() => {
+                        setKind(value);
+                      }}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </fieldset>
+            </>
+          )}
+          {kind === 'track' && (
+            <TrackChoice
+              artist={artist}
+              title={title}
+              choose={choose({ kind, artist, title }, title)}
+            />
+          )}
+          {kind === 'artist' && (
+            <ArtistChoice artist={artist} choose={choose({ kind, artist }, artist)} />
+          )}
+          {kind === 'album' && albumId && (
+            <AlbumChoice
+              id={albumId}
+              choose={(album) => choose({ kind, albumId: album.id }, album.name)}
+            />
+          )}
         </>
       )}
     </section>
   );
+}
+
+function Done({ kind, name, chosen }: { kind: Kind; name: string; chosen: Candidate }) {
+  return (
+    <>
+      <h1>Correction enregistrée</h1>
+      <p role="status">
+        {kind === 'track' && (
+          <>
+            Toutes les écoutes de « {name} » sont rattachées à « {chosen.name} », de{' '}
+            <ArtistLinks artists={chosen.artists} />.
+          </>
+        )}
+        {kind === 'artist' && (
+          <>
+            Toutes les écoutes de « {name} » sont rattachées à{' '}
+            <ArtistLinks artists={[{ id: chosen.id, name: chosen.name }]} />. Leurs morceaux sont
+            recherchés en arrière-plan : ils apparaîtront peu à peu.
+          </>
+        )}
+        {kind === 'album' && (
+          <>
+            « {name} » est remplacé par{' '}
+            <Link className="touch" to={pagePath('album', chosen.id)}>
+              {chosen.name}
+            </Link>{' '}
+            pour toutes ses écoutes.
+          </>
+        )}
+      </p>
+      <p>
+        <Link className="touch" to="/ecoutes/corrections">
+          Voir ou annuler les corrections
+        </Link>
+      </p>
+    </>
+  );
+}
+
+type Choose = (api: ApiClient, candidate: Candidate) => Promise<void>;
+
+function TrackChoice({ artist, title, choose }: Names & { choose: Choose }) {
+  const [searched, setSearched] = useKept('searched', { artist, title });
+  return (
+    <Candidates
+      kind="track"
+      heading="Morceaux trouvés"
+      nothing="Aucun morceau trouvé. Essayez une autre orthographe."
+      find={async (api) =>
+        (await fetchSuggestions(api, searched.artist, searched.title)).map((found) => ({
+          id: found.id,
+          name: found.title,
+          artists: found.artists,
+          details: found.album ?? '',
+        }))
+      }
+      choose={choose}
+    >
+      <label>
+        Artiste
+        <input
+          required
+          maxLength={500}
+          value={searched.artist}
+          onChange={({ target }) => {
+            setSearched({ ...searched, artist: target.value });
+          }}
+        />
+      </label>
+      <label>
+        Titre
+        <input
+          required
+          maxLength={500}
+          value={searched.title}
+          onChange={({ target }) => {
+            setSearched({ ...searched, title: target.value });
+          }}
+        />
+      </label>
+    </Candidates>
+  );
+}
+
+function ArtistChoice({ artist, choose }: { artist: string; choose: Choose }) {
+  const [words, setWords] = useKept('artist-words', artist);
+  return (
+    <>
+      <p>
+        Le groupe choisi vaudra pour toutes les écoutes de « {artist} », passées et à venir. Les
+        morceaux déjà corrigés ne changent pas.
+      </p>
+      <Candidates
+        kind="artist"
+        heading="Groupes et artistes trouvés"
+        nothing="Aucun groupe trouvé. Essayez une autre orthographe."
+        find={(api) => findIn(api, 'artist', words)}
+        choose={choose}
+      >
+        <label>
+          Nom du groupe
+          <input
+            type="search"
+            required
+            maxLength={200}
+            value={words}
+            onChange={({ target }) => {
+              setWords(target.value);
+            }}
+          />
+        </label>
+      </Candidates>
+    </>
+  );
+}
+
+interface AlbumChoiceProps {
+  id: string;
+  choose: (album: Item) => Choose;
+}
+
+function AlbumChoice({ id, choose }: AlbumChoiceProps) {
+  const api = useApi();
+  const load = useCallback(() => fetchItem(api, 'album', id), [api, id]);
+  const { data: album, error, reload } = useLoad(load, 'album');
+  if (error) return <LoadError message={error} onRetry={reload} />;
+  if (!album) return <p className="muted">Chargement…</p>;
+  return <AlbumSearch album={album} choose={choose(album)} />;
+}
+
+function AlbumSearch({ album, choose }: { album: Item; choose: Choose }) {
+  const [words, setWords] = useKept(
+    'album-words',
+    [...album.artists.map(({ name }) => name), album.name].join(' '),
+  );
+  return (
+    <>
+      <p>
+        L’album choisi remplacera « {album.name} » pour toutes ses écoutes, passées et à venir. Vos
+        notes, tags et supports le suivront. Les morceaux déjà corrigés gardent leur album.
+      </p>
+      <Candidates
+        kind="album"
+        heading="Albums trouvés"
+        nothing="Aucun album trouvé. Essayez avec moins de mots."
+        // The one to replace is of no use here.
+        find={async (api) =>
+          (await findIn(api, 'album', words)).filter((found) => found.id !== album.id)
+        }
+        choose={choose}
+      >
+        <label>
+          Titre de l’album, artiste
+          <input
+            type="search"
+            required
+            maxLength={200}
+            value={words}
+            onChange={({ target }) => {
+              setWords(target.value);
+            }}
+          />
+        </label>
+      </Candidates>
+    </>
+  );
+}
+
+async function findIn(
+  api: ApiClient,
+  kind: 'artist' | 'album',
+  words: string,
+): Promise<Candidate[]> {
+  return (await search(api, kind, words)).map((found) => ({
+    id: found.id,
+    name: found.name,
+    artists: found.artists,
+    details: describe(found),
+  }));
 }

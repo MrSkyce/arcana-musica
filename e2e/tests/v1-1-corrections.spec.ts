@@ -117,7 +117,6 @@ test(
 );
 
 test(
-  // Those of bands and albums come with the next delivery.
   'cancels the correction of a track',
   covers({ 'metadata-enrichment': ['Liste des corrections', "Annulation d'une correction"] }),
   async ({ app, page }) => {
