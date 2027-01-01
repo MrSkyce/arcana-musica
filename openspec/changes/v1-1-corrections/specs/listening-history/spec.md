@@ -24,3 +24,14 @@ Le système SHALL permettre d'effacer un morceau depuis la liste des écoutes no
 #### Scenario: Rétablissement
 - **WHEN** l'utilisateur rétablit un morceau effacé depuis l'écran des corrections
 - **THEN** toutes ses écoutes réapparaissent à leur date, y compris celles reçues depuis l'effacement
+
+### Requirement: Recherche dans les écoutes non reconnues
+Le système SHALL permettre de filtrer la liste des écoutes non reconnues par titre ou par artiste, sans tenir compte des majuscules ni des accents. Un morceau reconnu se retrouve par la recherche de la bibliothèque.
+
+#### Scenario: Recherche par nom
+- **WHEN** l'utilisateur saisit des mots du titre ou de l'artiste
+- **THEN** seuls les morceaux qui contiennent tous ces mots restent affichés, avec leur nombre
+
+#### Scenario: Retour d'une correction
+- **WHEN** l'utilisateur ouvre la correction d'un morceau trouvé, puis revient
+- **THEN** la recherche est conservée

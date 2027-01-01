@@ -140,3 +140,21 @@ test(
     await expect(page.getByText(/Non reconnue/)).toHaveCount(3);
   },
 );
+
+test(
+  'searches the unmatched tracks, and finds the search again on the way back',
+  covers({ 'listening-history': ['Recherche par nom', "Retour d'une correction"] }),
+  async ({ app, page }) => {
+    await openUnmatched(app, page);
+    await page.getByLabel('Rechercher').fill('CASSETTE phares');
+    await expect(page.getByText('1 résultat')).toBeVisible();
+    await expect(page.getByRole('button', { name: `Effacer « ${NOISE} »` })).toHaveCount(0);
+    await app.checkScreen();
+
+    await page.getByRole('link', { name: 'Corriger « Phare (rip cassette) »' }).tap();
+    await expect(page.getByRole('heading', { name: 'Corriger une écoute' })).toBeVisible();
+    await page.getByRole('link', { name: 'Retour aux écoutes non reconnues' }).tap();
+    await expect(page.getByLabel('Rechercher')).toHaveValue('CASSETTE phares');
+    await expect(page.getByText('1 résultat')).toBeVisible();
+  },
+);

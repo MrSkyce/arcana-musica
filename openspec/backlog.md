@@ -61,6 +61,12 @@ Prévu après la V1 dans `SPEC.md` (« statistiques détaillées »). Une nouvel
 - le sort des écoutes non reconnues, qui n'ont ni album ni genre ;
 - l'accès à la page, comme pour celle des supports physiques.
 
+La liste des écoutes est accessoire : l'essentiel est la bibliothèque et la constellation. Elle peut donc se fondre dans cette page, qui prendrait sa place dans la navigation. À décider alors :
+
+- l'écran d'accueil, qui est aujourd'hui la liste des écoutes : la bibliothèque, par exemple ;
+- la correction d'un morceau reconnu à tort, qui part aujourd'hui de cette liste : elle devrait partir aussi de la fiche du morceau ;
+- la place des actions de cette liste : synchroniser, supprimer l'écoute d'un album saisie à la main.
+
 ## Regrouper les genres
 
 Les filtres par style proposent des familles, plutôt que la liste complète des genres. La bibliothèque en compte 307 au 1er janvier 2027, dont 109 ne servent qu'à un seul groupe.
