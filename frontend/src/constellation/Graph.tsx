@@ -6,6 +6,7 @@ import cytoscape, {
 } from 'cytoscape';
 import { useEffect, useMemo, useRef } from 'react';
 
+import { useStep } from '../ui/trail';
 import type { Constellation } from './api';
 import { place } from './layout';
 import { linkId } from './model';
@@ -15,6 +16,14 @@ interface Props {
   graph: Constellation;
   selected: string;
   onSelect: (id: string) => void;
+}
+
+const VIEW = 'map-view';
+
+interface View {
+  bands: string;
+  zoom: number;
+  pan: { x: number; y: number };
 }
 
 const PADDING = 24;
@@ -166,6 +175,7 @@ function writeNames(cy: Core) {
 }
 
 export default function Graph({ graph, selected, onSelect }: Props) {
+  const { kept } = useStep();
   const container = useRef<HTMLDivElement>(null);
   const drawn = useRef<Core>(null);
   const placed = useMemo(() => elements(graph), [graph]);
@@ -200,14 +210,19 @@ export default function Graph({ graph, selected, onSelect }: Props) {
         writeNames(cy);
       }, NAMES_DELAY);
     });
-    fit(cy);
+    // The same map, drawn again: back on the screen, for instance.
+    const bands = placed.nodes.map(({ data }) => data.id).join();
+    const view = kept.get(VIEW) as View | undefined;
+    if (view?.bands === bands) cy.viewport(view);
+    else fit(cy);
     drawn.current = cy;
     return () => {
       clearTimeout(timer);
+      kept.set(VIEW, { bands, zoom: cy.zoom(), pan: { ...cy.pan() } } satisfies View);
       cy.destroy();
       drawn.current = null;
     };
-  }, [placed]);
+  }, [placed, kept]);
 
   useEffect(() => {
     if (!drawn.current) return;

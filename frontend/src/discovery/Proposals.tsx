@@ -5,6 +5,7 @@ import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
 import { pagePath, saveChanges } from '../library/api';
 import { formatNumber } from '../ui/format';
+import { useKept } from '../ui/trail';
 import { dismiss, type Proposal } from './api';
 
 const MAX_REASONS = 3;
@@ -16,8 +17,8 @@ interface Done {
 
 export function Proposals({ proposals }: { proposals: Proposal[] }) {
   const api = useApi();
-  const [gone, setGone] = useState<string[]>([]);
-  const [done, setDone] = useState<Done>();
+  const [gone, setGone] = useKept<string[]>('gone', []);
+  const [done, setDone] = useKept<Done | undefined>('done', undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const shown = proposals.filter(({ id }) => !gone.includes(id));

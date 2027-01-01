@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router';
 
 import { partName } from '../artists/labels';
@@ -41,7 +41,8 @@ export function Neighbours({ neighbours }: { neighbours: Neighbour[] }) {
 /** Comes into view: on a phone, the graph fills the screen. */
 function Title({ text }: { text: string }) {
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
+  // Before the screen goes back to where the user left it.
+  useLayoutEffect(() => {
     title.current?.scrollIntoView({ block: 'nearest' });
   }, [text]);
   return <h2 ref={title}>{text}</h2>;

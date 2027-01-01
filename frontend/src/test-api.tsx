@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
 
 import { ApiContext } from './api/ApiContext';
+import { TrailProvider } from './ui/TrailProvider';
 
 export function fakeApi() {
   return {
@@ -18,7 +19,9 @@ export function fakeApi() {
 export function renderWithApi(page: ReactElement, api: ReturnType<typeof fakeApi>, at = '/') {
   return render(
     <ApiContext value={api}>
-      <MemoryRouter initialEntries={[at]}>{page}</MemoryRouter>
+      <MemoryRouter initialEntries={[at]}>
+        <TrailProvider>{page}</TrailProvider>
+      </MemoryRouter>
     </ApiContext>,
   );
 }

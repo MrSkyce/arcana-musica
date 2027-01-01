@@ -4,7 +4,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Literal, get_args
 
-from arcana_musica.domain.catalog import Credit, Match
+from arcana_musica.domain.catalog import Credit
 from arcana_musica.domain.enrichment import Attachment
 from arcana_musica.domain.listens import Listen
 
@@ -107,11 +107,11 @@ class Library:
     ) -> None:
         """`merged` gives the new identifier of the artists that have changed it."""
         self._merged = merged
+        self._attachments = attachments
         self._entries = self._gather(entries.values())
         self._items: dict[Key, Item] = {}
         for listen in sorted(listens, key=lambda listen: listen.key, reverse=True):
-            attachment = None if listen.is_album else attachments.get(listen.track_key)
-            for item in self._heard(listen, attachment.match if attachment else None):
+            for item in self._heard(listen):
                 item.listens.append(listen)
         for entry in self._entries.values():
             if entry.is_kept or entry.key in self._items:
@@ -122,6 +122,19 @@ class Library:
 
     def items(self) -> Iterable[Item]:
         return self._items.values()
+
+    def heard_of(self, artist_id: str) -> list[tuple[Item, list[Listen]]]:
+        """The tracks heard of an artist, and the albums heard as a whole, each with its listens.
+
+        The latest first. Each listen of the artist is counted once.
+        """
+        artist = self.get("artist", artist_id)
+        heard: dict[Key, tuple[Item, list[Listen]]] = {}
+        for listen in artist.listens if artist else ():
+            # The element itself comes before its album and its artists.
+            item = next(iter(self._heard(listen)))
+            heard.setdefault((item.kind, item.id), (item, []))[1].append(listen)
+        return list(heard.values())
 
     def ratings_of(self, artist_id: str) -> list[int]:
         """Of the albums and tracks of an artist. Not the rating of the artist."""
@@ -141,7 +154,9 @@ class Library:
             gathered[current.key] = merge(known, current) if known else current
         return gathered
 
-    def _heard(self, listen: Listen, match: Match | None) -> Iterable[Item]:
+    def _heard(self, listen: Listen) -> Iterable[Item]:
+        attachment = None if listen.is_album else self._attachments.get(listen.track_key)
+        match = attachment.match if attachment else None
         album_id = listen.release_group_mbid
         if listen.is_album and album_id:
             entry = self._entries.get(("album", album_id))

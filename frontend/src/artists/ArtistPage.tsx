@@ -1,16 +1,19 @@
 import { useCallback, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
 import { Editor } from '../library/Editor';
 import { formatMark } from '../library/labels';
 import { usePersonal } from '../library/usePersonal';
-import { count, formatMoment } from '../ui/format';
+import { BackLink } from '../ui/BackLink';
+import { count } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
+import { useScreenName } from '../ui/trail';
 import { useLoad } from '../ui/useLoad';
 import { type Artist, fetchArtist, refreshArtist } from './api';
 import { Discography } from './Discography';
+import { HeardTracks } from './HeardTracks';
 import { countryName } from './labels';
 import { Relations } from './Members';
 
@@ -23,11 +26,10 @@ export function ArtistPage() {
 function LoadedArtist({ id }: { id: string }) {
   const api = useApi();
   const { data, error, reload } = useLoad(useCallback(() => fetchArtist(api, id), [api, id]));
+  useScreenName(data?.name);
   return (
     <section>
-      <p>
-        <Link to="/ecoutes">Retour aux écoutes</Link>
-      </p>
+      <BackLink section="/bibliotheque" />
       {error && <LoadError message={error} onRetry={reload} />}
       {data ? (
         <Details artist={data} onSaved={reload} />
@@ -84,15 +86,7 @@ function Details({ artist, onSaved }: { artist: Artist; onSaved: () => void }) {
       {artist.albums.length > 0 && <h2>Discographie</h2>}
       <Discography artist={{ id: artist.id, name }} albums={artist.albums} onSaved={onSaved} />
 
-      <h2>{artist.listenCount > 0 ? count(artist.listenCount, 'écoute') : 'Aucune écoute'}</h2>
-      <ul className="links">
-        {artist.latestListens.map(({ id, title, listenedAt }) => (
-          <li key={id}>
-            <span>{title}</span>
-            <span className="muted small">{formatMoment(listenedAt)}</span>
-          </li>
-        ))}
-      </ul>
+      <HeardTracks total={artist.listenCount} heard={artist.heard} />
 
       {!artist.pending && <Refresh id={artist.id} />}
     </>
@@ -126,14 +120,17 @@ function Refresh({ id }: { id: string }) {
           {error}
         </p>
       )}
-      <button
-        type="button"
-        className="secondary"
-        disabled={state === 'sending'}
-        onClick={() => void refresh()}
-      >
-        Actualiser les informations
-      </button>
+      <p>
+        {' '}
+        <button
+          type="button"
+          className="secondary"
+          disabled={state === 'sending'}
+          onClick={() => void refresh()}
+        >
+          Actualiser les informations
+        </button>
+      </p>
     </>
   );
 }

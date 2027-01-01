@@ -1,9 +1,11 @@
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Link, Route, Routes } from 'react-router';
 import { afterEach, expect, test, vi } from 'vitest';
 
 import { ApiError } from '../api/client';
 import { fakeApi, renderWithApi } from '../test-api';
+import { BackLink } from '../ui/BackLink';
 import type { Listen, ListenPage, SyncStatus } from './api';
 import { HistoryPage } from './HistoryPage';
 
@@ -208,4 +210,76 @@ test('synchronising follows the job, then shows the new listens', async () => {
 
   expect(await screen.findByText('Nouveau')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Synchroniser' })).toBeEnabled();
+});
+
+test('comes back to everything that was shown, then brings it up to date', async () => {
+  const older = { listens: [listen('Ancien', NOON - 60)], next: null };
+  const api = fakeApi();
+  let newest = [listen('Récent')];
+  let ready = Promise.resolve();
+  let arrive: () => void = () => undefined;
+  api.get.mockImplementation((path) => {
+    if (path === '/api/sync') return Promise.resolve(DONE);
+    return ready.then(() => (path.includes('before') ? older : { listens: newest, next: 'n1' }));
+  });
+  renderWithApi(
+    <Routes>
+      <Route
+        path="/ecoutes"
+        element={
+          <>
+            <Link to="/fiche">Ouvrir</Link>
+            <HistoryPage />
+          </>
+        }
+      />
+      <Route path="/fiche" element={<BackLink section="/ecoutes" />} />
+      <Route path="/" element={<Link to="/ecoutes">Entrer</Link>} />
+    </Routes>,
+    api,
+  );
+  await userEvent.click(screen.getByRole('link', { name: 'Entrer' }));
+  await userEvent.click(await screen.findByRole('button', { name: /plus anciennes/ }));
+  await screen.findByText('Ancien');
+
+  await userEvent.click(screen.getByRole('link', { name: 'Ouvrir' }));
+  newest = [listen('Tout récent', NOON + 60)];
+  ready = new Promise((resolve) => {
+    arrive = resolve;
+  });
+  await userEvent.click(screen.getByRole('link', { name: 'Retour aux écoutes' }));
+
+  expect(screen.getByText('Ancien')).toBeInTheDocument();
+  expect(screen.getByText('Récent')).toBeInTheDocument();
+  arrive();
+  expect(await screen.findByText('Tout récent')).toBeInTheDocument();
+  expect(screen.queryByText('Récent')).not.toBeInTheDocument();
+  expect(screen.getByText('Ancien')).toBeInTheDocument();
+});
+
+test('goes on loading when the end of the list comes into view', async () => {
+  let report: (entries: { isIntersecting: boolean }[]) => void = () => undefined;
+  class FakeObserver {
+    constructor(callback: typeof report) {
+      report = callback;
+    }
+    observe = () => undefined;
+    disconnect = () => undefined;
+  }
+  vi.stubGlobal('IntersectionObserver', FakeObserver);
+  open({
+    pages: [
+      { listens: [listen('Récent')], next: 'n1' },
+      { listens: [listen('Ancien', NOON - 60)], next: null },
+    ],
+    sync: [DONE],
+  });
+  await screen.findByRole('button', { name: /plus anciennes/ });
+
+  act(() => {
+    report([{ isIntersecting: false }, { isIntersecting: true }]);
+  });
+
+  expect(await screen.findByText('Ancien')).toBeInTheDocument();
+  vi.unstubAllGlobals();
 });

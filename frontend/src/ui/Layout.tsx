@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router';
 
 import { ConstellationIcon, DiscoveryIcon, HistoryIcon, LibraryIcon } from './icons';
 import { Menu } from './Menu';
+import { useStep } from './trail';
 import { useOnline } from './useOnline';
 
 const SECTIONS = [
@@ -13,6 +14,7 @@ const SECTIONS = [
 
 export function Layout({ onSignOut }: { onSignOut: () => void }) {
   const online = useOnline();
+  const step = useStep();
 
   return (
     <div className="layout">
@@ -24,7 +26,8 @@ export function Layout({ onSignOut }: { onSignOut: () => void }) {
         {!online && <p className="banner">Pas de réseau : vos données ne sont pas disponibles.</p>}
       </div>
       <main>
-        <Outlet />
+        {/* Each opening of a screen is a new one, with what it keeps. */}
+        <Outlet key={step.id} />
       </main>
       <nav className="tab-bar" aria-label="Navigation principale">
         {SECTIONS.map(({ to, label, Icon }) => (

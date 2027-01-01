@@ -1,8 +1,10 @@
 import { type SyntheticEvent, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
 import { errorMessage } from '../api/client';
+import { BackLink } from '../ui/BackLink';
+import { useKept } from '../ui/trail';
 import { fetchSuggestions, saveCorrection, type Suggestion } from './api';
 import { ArtistLinks } from './ArtistLinks';
 
@@ -14,9 +16,9 @@ export function CorrectionPage() {
 
 function Correction({ artist, title }: { artist: string; title: string }) {
   const api = useApi();
-  const [searched, setSearched] = useState({ artist, title });
-  const [suggestions, setSuggestions] = useState<Suggestion[]>();
-  const [chosen, setChosen] = useState<Suggestion>();
+  const [searched, setSearched] = useKept('searched', { artist, title });
+  const [suggestions, setSuggestions] = useKept<Suggestion[] | undefined>('suggestions', undefined);
+  const [chosen, setChosen] = useKept<Suggestion | undefined>('chosen', undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -51,11 +53,7 @@ function Correction({ artist, title }: { artist: string; title: string }) {
       {error}
     </p>
   );
-  const back = (
-    <p>
-      <Link to="/ecoutes">Retour aux écoutes</Link>
-    </p>
-  );
+  const back = <BackLink section="/ecoutes" />;
 
   if (chosen) {
     return (

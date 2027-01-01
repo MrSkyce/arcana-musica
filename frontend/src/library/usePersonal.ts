@@ -7,7 +7,9 @@ import { type Changes, type Named, type Personal, saveChanges } from './api';
 /** Shows a change at once, and takes it back when it could not be saved. */
 export function usePersonal(initial: Personal, named: Named, onSaved?: () => void) {
   const api = useApi();
-  const [personal, setPersonal] = useState(initial);
+  // Until the user changes something here, what the server says wins.
+  const [own, setOwn] = useState<Personal>();
+  const personal = own ?? initial;
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -15,13 +17,13 @@ export function usePersonal(initial: Personal, named: Named, onSaved?: () => voi
     const before = personal;
     setBusy(true);
     setError(undefined);
-    setPersonal({ ...before, ...changes });
+    setOwn({ ...before, ...changes });
     try {
       const saved = await saveChanges(api, before, named, changes);
-      setPersonal({ ...before, ...saved });
+      setOwn({ ...before, ...saved });
       onSaved?.();
     } catch (cause) {
-      setPersonal(before);
+      setOwn(before);
       setError(`Modification non enregistrée. ${errorMessage(cause)}`);
     } finally {
       setBusy(false);

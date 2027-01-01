@@ -2,11 +2,11 @@
 
 ## 1. Affichage : retour, rôles et écoutes d'un groupe
 
-- [ ] 1.1 Faire du lien de retour un retour à l'écran précédent, qui nomme sa destination, sur tous les écrans qui en ont un ; vérifier par tests la bibliothèque, les fiches successives et l'ouverture directe
-- [ ] 1.2 Garder en mémoire les données et la position des listes, et les vider à la déconnexion ; vérifier par tests le retour à la bibliothèque et à l'historique défilé
-- [ ] 1.3 Compléter la traduction des rôles, sans doublon à l'affichage ; vérifier par tests, puis par un total sur la bibliothèque réelle, qu'aucun rôle connu ne reste en anglais
-- [ ] 1.4 Rendre par l'API les morceaux écoutés d'un groupe et les afficher sur sa fiche ; vérifier par tests que leur somme égale le total
-- [ ] 1.5 Écrire les tests e2e du groupe 1 ; vérifier que chaque nouveau scénario de `artist-profile` et de « Retour à l'écran précédent » est couvert, sauf « Retour après une correction » s'il dépend du groupe 3
+- [x] 1.1 Faire du lien de retour un retour à l'écran précédent, qui nomme sa destination, sur tous les écrans qui en ont un ; vérifier par tests la bibliothèque, les fiches successives et l'ouverture directe
+- [x] 1.2 Garder en mémoire les données et la position des listes, et les vider à la déconnexion ; vérifier par tests le retour à la bibliothèque et à l'historique défilé
+- [x] 1.3 Compléter la traduction des rôles, sans doublon à l'affichage ; vérifier par tests, puis par un total sur la bibliothèque réelle, qu'aucun rôle connu ne reste en anglais
+- [x] 1.4 Rendre par l'API les morceaux écoutés d'un groupe et les afficher sur sa fiche ; vérifier par tests que leur somme égale le total
+- [x] 1.5 Écrire les tests e2e du groupe 1 ; vérifier que chaque nouveau scénario de `artist-profile` et de « Retour à l'écran précédent » est couvert, sauf « Retour après une correction » s'il dépend du groupe 3
 - [ ] 1.6 Déployer après lecture de `cdk diff` et accord ; vérifier sur la bibliothèque réelle le total et la liste d'un groupe très écouté
 
 ## 2. Chaînes officielles

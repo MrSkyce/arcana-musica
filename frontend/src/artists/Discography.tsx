@@ -4,6 +4,8 @@ import { Editor } from '../library/Editor';
 import { usePersonal } from '../library/usePersonal';
 import type { Credit } from '../listens/api';
 import { formatNumber } from '../ui/format';
+import { KeptDetails } from '../ui/KeptDetails';
+import { useKept } from '../ui/trail';
 import type { Album } from './api';
 import { ALBUM_KINDS } from './labels';
 import { Tracks } from './Tracks';
@@ -21,16 +23,18 @@ export function Discography({ artist, albums, onSaved }: Props) {
     const shown = albums.filter((album) => album.kind === kind).sort(byDate);
     if (shown.length === 0) return null;
     return (
-      <details key={kind} open={kind === 'album'}>
-        <summary>
-          {label} ({formatNumber(shown.length)})
-        </summary>
+      <KeptDetails
+        key={kind}
+        name={kind}
+        open={kind === 'album'}
+        summary={`${label} (${formatNumber(shown.length)})`}
+      >
         <ul className="albums">
           {shown.map((album) => (
             <AlbumRow key={album.mbid} album={album} artist={artist} onSaved={onSaved} />
           ))}
         </ul>
-      </details>
+      </KeptDetails>
     );
   });
 }
@@ -42,7 +46,7 @@ interface RowProps {
 }
 
 function AlbumRow({ album, artist, onSaved }: RowProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useKept(`album-${album.mbid}`, false);
   const named = { name: album.title, artists: [artist] };
   const editing = usePersonal(album.personal, named, onSaved);
   return (

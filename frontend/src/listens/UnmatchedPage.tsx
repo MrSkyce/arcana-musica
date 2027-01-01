@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { Link } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
+import { BackLink } from '../ui/BackLink';
 import { count } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
 import { useLoad } from '../ui/useLoad';
@@ -13,9 +14,7 @@ export function UnmatchedPage() {
 
   return (
     <section>
-      <p>
-        <Link to="/ecoutes">Retour aux écoutes</Link>
-      </p>
+      <BackLink section="/ecoutes" />
       <h1>Écoutes non reconnues</h1>
       {!tracks && !error && <p className="muted">Chargement…</p>}
       {error && <LoadError message={error} onRetry={reload} />}

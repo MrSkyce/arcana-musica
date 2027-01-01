@@ -4,8 +4,10 @@ import { Link, useParams } from 'react-router';
 import { useApi } from '../api/ApiContext';
 import { Tracks } from '../artists/Tracks';
 import { ArtistLinks } from '../listens/ArtistLinks';
+import { BackLink } from '../ui/BackLink';
 import { count, formatShortDay } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
+import { useScreenName } from '../ui/trail';
 import { useLoad } from '../ui/useLoad';
 import { fetchItem, isLocal, type Item } from './api';
 import { Editor } from './Editor';
@@ -22,11 +24,10 @@ function LoadedElement({ kind, id }: { kind: 'album' | 'track'; id: string }) {
   const api = useApi();
   const load = useCallback(() => fetchItem(api, kind, id), [api, kind, id]);
   const { data: item, error, reload } = useLoad(load);
+  useScreenName(item?.name);
   return (
     <section>
-      <p>
-        <Link to="/bibliotheque">Retour à la bibliothèque</Link>
-      </p>
+      <BackLink section="/bibliotheque" />
       {error && <LoadError message={error} onRetry={reload} />}
       {item ? (
         <Details item={item} onListened={reload} />

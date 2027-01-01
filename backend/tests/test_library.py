@@ -58,6 +58,26 @@ def test_a_typed_listen_is_not_taken_for_a_track_of_the_same_name() -> None:
     assert not heard.is_same_as(listen(source="takeout"))
 
 
+def test_what_was_heard_of_a_band_is_listed_once_with_every_listen() -> None:
+    album = Entry("album", "local:1", "Démo", (BAND,), added=True)
+    typed = listen(
+        NOON - 90, "Démo", source="vinyl", source_id="local:1", release_group_mbid="local:1"
+    )
+    shelf = library(album, listens=[listen(NOON - 200), typed, listen(NOON), listen(title="?")])
+
+    heard = shelf.heard_of("band")
+
+    assert [(item.kind, item.name, len(times)) for item, times in heard] == [
+        ("track", "Marée basse", 2),
+        ("album", "Démo", 1),
+    ]
+    assert heard[0][1][0].listened_at == NOON
+    band = shelf.get("artist", "band")
+    assert band
+    assert sum(len(times) for _, times in heard) == len(band.listens)
+    assert shelf.heard_of("unknown") == []
+
+
 def test_entries_of_merged_artists_are_gathered() -> None:
     shelf = library(
         Entry("artist", "old", "Ancien nom", rating=2, tags=("mer",)),

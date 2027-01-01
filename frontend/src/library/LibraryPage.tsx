@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { useApi } from '../api/ApiContext';
 import { count } from '../ui/format';
 import { LoadError } from '../ui/LoadError';
+import { useKept } from '../ui/trail';
 import { useLoad } from '../ui/useLoad';
 import { fetchLibrary, type Item, pagePath, statusOf } from './api';
 import { distinct, filterItems, type Filters } from './filter';
@@ -29,7 +30,7 @@ export function LibraryPage() {
 function Shelf({ items }: { items: Item[] }) {
   // In the address, so that going back finds the same list.
   const [query, setQuery] = useSearchParams();
-  const [limit, setLimit] = useState(PAGE_SIZE);
+  const [limit, setLimit] = useKept('limit', PAGE_SIZE);
   const read = (name: string) => query.get(name) ?? '';
   const filters = {
     words: read('q'),

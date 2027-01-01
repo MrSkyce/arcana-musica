@@ -6,3 +6,4 @@ afterEach(cleanup);
 
 // Missing from the test environment.
 Element.prototype.scrollIntoView = () => undefined;
+window.scrollTo = () => undefined;

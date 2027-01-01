@@ -1,18 +1,21 @@
 import { Link } from 'react-router';
 
+import { KeptDetails } from '../ui/KeptDetails';
 import type { Relation } from './api';
 import { partName } from './labels';
 
 function Member({ member }: { member: Relation }) {
   const details = partName(member);
   return (
-    <details>
-      <summary>
+    <KeptDetails
+      name={member.id}
+      summary={
         <span>
           <strong>{member.name}</strong>
           {details && <span className="muted small">{details}</span>}
         </span>
-      </summary>
+      }
+    >
       <ul className="links">
         {member.otherBands.map(({ id, name }) => (
           <li key={id}>
@@ -23,7 +26,7 @@ function Member({ member }: { member: Relation }) {
         ))}
       </ul>
       {member.otherBands.length === 0 && <p className="muted">Aucun autre groupe connu.</p>}
-    </details>
+    </KeptDetails>
   );
 }
 
