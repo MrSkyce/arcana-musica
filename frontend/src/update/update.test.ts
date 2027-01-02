@@ -4,36 +4,21 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useUnsaved, whileBusy } from './busy';
 import { keepUpToDate } from './update';
 
+/** What the page tells the new version: it may take over. */
+const signal = vi.fn();
 const registration = {
   update: vi.fn(() => Promise.resolve()),
-  waiting: null as object | null,
+  waiting: null as { postMessage: typeof signal } | null,
 };
 const worker = Object.assign(new EventTarget(), {
-  controller: null as object | null,
   register: vi.fn(() => Promise.resolve(registration)),
-  getRegistration: vi.fn(() => Promise.resolve(registration)),
 });
 const reload = vi.fn();
 const newVersion = () => worker.dispatchEvent(new Event('controllerchange'));
 
-/** The page runs one version, and the device holds another one, or the same. */
-function runs(script: string, held: string) {
-  worker.controller = {};
-  const tag = document.body.appendChild(document.createElement('script'));
-  tag.type = 'module';
-  tag.setAttribute('src', script);
-  const page = `<script type="module" src="${held}"></script>`;
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(() => Promise.resolve(new Response(page))),
-  );
-}
-
 beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
-  sessionStorage.clear();
-  worker.controller = null;
   registration.waiting = null;
   Object.defineProperty(navigator, 'serviceWorker', { value: worker, configurable: true });
   keepUpToDate(reload);
@@ -45,7 +30,6 @@ afterEach(() => {
   newVersion();
   vi.advanceTimersByTime(10_000);
   vi.useRealTimers();
-  vi.unstubAllGlobals();
   Reflect.deleteProperty(navigator, 'serviceWorker');
 });
 
@@ -126,51 +110,30 @@ test('waits while a screen holds an unsaved choice', () => {
   expect(reload).toHaveBeenCalledTimes(1);
 });
 
-test('shows the version that took over before the page could listen', async () => {
-  runs('/assets/old.js', '/assets/new.js');
-  keepUpToDate(reload);
-  await vi.advanceTimersByTimeAsync(0);
-  expect(reload).toHaveBeenCalledTimes(1);
-
-  // The browser gives the old page again and again: no endless loop.
-  for (let page = 0; page < 5; page++) {
-    keepUpToDate(reload);
-    await vi.advanceTimersByTimeAsync(1000);
-  }
-  expect(reload).toHaveBeenCalledTimes(3);
-});
-
-test('stays as it is when it already runs the version of the device', async () => {
-  runs('/assets/new.js', '/assets/new.js');
-  keepUpToDate(reload);
+test('lets a new version take over only when nothing is in progress', async () => {
   await vi.advanceTimersByTimeAsync(10_000);
+  expect(signal).not.toHaveBeenCalled();
+
+  const field = document.body.appendChild(document.createElement('input'));
+  field.focus();
+  registration.waiting = { postMessage: signal };
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(signal).not.toHaveBeenCalled();
+
+  field.blur();
+  await vi.advanceTimersByTimeAsync(500);
+  expect(signal).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+  // The page waits for the new version: the old one would answer again.
   expect(reload).not.toHaveBeenCalled();
 });
 
-test('frees a new version that the browser holds back', async () => {
-  await vi.advanceTimersByTimeAsync(20_000);
-  expect(reload).not.toHaveBeenCalled();
-
-  // No event tells it: a slow page may have missed them.
-  registration.waiting = {};
-  await vi.advanceTimersByTimeAsync(2000);
-  expect(reload).not.toHaveBeenCalled();
-  await vi.advanceTimersByTimeAsync(2000);
-  expect(reload).toHaveBeenCalledTimes(1);
-
-  // Once for each page.
-  await vi.advanceTimersByTimeAsync(120_000);
-  expect(reload).toHaveBeenCalledTimes(1);
-});
-
-test('lets a new version take over by itself', async () => {
-  registration.waiting = {};
-  await vi.advanceTimersByTimeAsync(2000);
-  registration.waiting = null;
-  await vi.advanceTimersByTimeAsync(2000);
-  registration.waiting = {};
-  await vi.advanceTimersByTimeAsync(2000);
-  registration.waiting = null;
+test('lets the page load before a new version takes over', async () => {
+  const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive');
+  registration.waiting = { postMessage: signal };
   await vi.advanceTimersByTimeAsync(10_000);
-  expect(reload).not.toHaveBeenCalled();
+  expect(signal).not.toHaveBeenCalled();
+
+  state.mockRestore();
+  await vi.advanceTimersByTimeAsync(500);
+  expect(signal).toHaveBeenCalled();
 });
