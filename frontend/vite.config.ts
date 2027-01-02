@@ -36,8 +36,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Otherwise a new version waits until every window is closed.
-        skipWaiting: true,
+        // A new version waits for the signal of the page: see update.ts.
+        skipWaiting: false,
         // Interface only: user data is never kept offline.
         globPatterns: ['**/*.{js,css,html,svg,png}'],
         navigateFallback: '/index.html',

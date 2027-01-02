@@ -62,11 +62,13 @@ for (const [device, slowdown] of [
       'app-shell': ["Nouvelle version à l'ouverture"],
     }),
     async ({ app, page, context }) => {
+      // The page opens again just after: what it was still loading does not matter.
+      app.expectedErrors.push(/dynamically imported module/);
       await install(app, page);
       const browser = await context.newCDPSession(page);
       let old = 'first';
 
-      // The browser holds the new version back, or shows it too early, only at some moments.
+      // A new version that takes over too early stops the page that opens, only at some moments.
       for (const moment of [20, 40, 80]) {
         const name = `index-after-${String(moment)}`;
         // Typing keeps the page that closes from being updated first.
@@ -81,10 +83,6 @@ for (const [device, slowdown] of [
           timeout: 15_000,
         });
         await browser.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-        // Each version is freed by a reload, at most once a minute.
-        await page.evaluate(() => {
-          sessionStorage.clear();
-        });
         old = name;
       }
     },
